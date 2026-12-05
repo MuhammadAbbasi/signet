@@ -2,14 +2,11 @@ import React, { useEffect, useState } from 'react';
 import {
   ArrowLeftRight,
   ArrowRight,
-  Bot,
   CheckCircle2,
-  CreditCard,
   FileKey2,
   KeyRound,
   Loader2,
   ShieldCheck,
-  UserCheck,
 } from 'lucide-react';
 import {
   ALLOWED_CATEGORY_OPTIONS,
@@ -96,7 +93,8 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
     activeHandshake
   );
   const [showSptJson, setShowSptJson] = useState(false);
-  const [selectedPitchStep, setSelectedPitchStep] = useState<number>(0);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showCryptoDetails, setShowCryptoDetails] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Keep transcript synced with global state (clears stale records after Demo Reset or Re-Handshake)
@@ -171,127 +169,21 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
 
   const currentRecord = displayedHandshake ?? activeHandshake;
 
-  const pitchSteps = [
-    {
-      num: '1',
-      title: 'You Set Limits',
-      tag: `${formatEur(rules.maxSingleTxCents)} max · ${formatEur(rules.stepUpThresholdCents)} ask-first`,
-      pitch:
-        'You define hard spending caps, a comfort threshold where Signet asks first, and allowed store categories once — in 15 seconds.',
-      Icon: UserCheck,
-      accent: 'bg-[#0A2540] text-white',
-    },
-    {
-      num: '2',
-      title: 'Mutual Co-Sign',
-      tag: 'Human + AI Ed25519',
-      pitch:
-        'Both you and the AI agent cryptographically sign the exact same rules contract, and the AI echoes back what it must refuse.',
-      Icon: Bot,
-      accent: 'bg-[#635BFF] text-white',
-    },
-    {
-      num: '3',
-      title: 'Stripe Mints Token',
-      tag: currentRecord ? `${currentRecord.spt.id.slice(0, 14)}…` : 'Scoped ACP SPT',
-      pitch:
-        'Stripe issues a scoped Shared Payment Token capped to your rules — the AI never sees your real card number and you can freeze it in 1 click.',
-      Icon: CreditCard,
-      accent: 'bg-[#00A3C4] text-white',
-    },
-    {
-      num: '4',
-      title: 'Firewall Guards Every Buy',
-      tag: 'Pay · Pause · Block',
-      pitch:
-        'At checkout, Signet blocks hidden webpage scams & fake merchants, pauses borderline orders for 1-tap approval, and lets safe orders settle cleanly.',
-      Icon: ShieldCheck,
-      accent: 'bg-[#15803D] text-white',
-    },
-  ];
-
-  const activePitchStep = pitchSteps[selectedPitchStep] ?? pitchSteps[0];
-
   return (
-    <div className="space-y-6">
-      {/* Simple 1-Glance Pitch Flowchart */}
-      <section className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="font-display text-[15px] font-bold text-[#0A2540]">
-              How Signet Works — 4-Step Trust Flow
-            </h2>
-            <p className="text-xs text-[#64748B]">
-              Click any step while pitching to highlight what happens.
-            </p>
-          </div>
-          <span className="font-mono-tabular text-[11px] text-[#635BFF] font-medium">
-            User → AI → Signet → Stripe
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] gap-2.5 items-center">
-          {pitchSteps.map((step, idx) => {
-            const Icon = step.Icon;
-            const active = selectedPitchStep === idx;
-            return (
-              <React.Fragment key={step.num}>
-                <button
-                  type="button"
-                  onClick={() => setSelectedPitchStep(idx)}
-                  className={`text-left p-3.5 rounded-xl border-2 transition-all cursor-pointer ${
-                    active
-                      ? 'border-[#635BFF] bg-[#EEF2FF]/50 shadow-xs'
-                      : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#CBD5E1]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${step.accent}`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="font-display text-xs font-bold text-[#0A2540] truncate">
-                        {step.num}. {step.title}
-                      </div>
-                      <div className="font-mono-tabular text-[11px] text-[#64748B] truncate">
-                        {step.tag}
-                      </div>
-                    </div>
-                  </div>
-                </button>
-                {idx < pitchSteps.length - 1 && (
-                  <div className="hidden md:flex justify-center text-[#94A3B8]">
-                    <ArrowRight className="w-4 h-4" />
-                  </div>
-                )}
-              </React.Fragment>
-            );
-          })}
-        </div>
-
-        <div className="px-4 py-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#3C4F65] flex items-center gap-2.5">
-          <span className="px-2 py-0.5 rounded bg-[#0A2540] text-white font-mono-tabular text-[10px] font-semibold shrink-0">
-            Step {activePitchStep.num}
-          </span>
-          <span>{activePitchStep.pitch}</span>
-        </div>
-      </section>
-
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-      {/* Left Column: Pre-Planned Accepted Payment Rules Builder */}
+    <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      {/* Left Column: Simple Spending Rules Builder */}
       <form
         onSubmit={handleInitiateHandshake}
-        className="xl:col-span-6 bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-6"
+        className="xl:col-span-6 bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-5"
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <div>
             <h2 className="font-display text-[17px] font-bold text-[#0A2540]">
-              Pre-Planned Accepted Payment Rules
+              Set AI Spending Limits
             </h2>
             <p className="text-[13px] text-[#3C4F65] mt-1">
-              Establish deterministic spending caps and refusal boundaries before minting a Stripe Shared Payment Token.
+              Choose your caps and allowed stores. Signet co-signs them with your AI and mints a
+              scoped Stripe token.
             </p>
           </div>
           <span className="font-mono-tabular text-xs text-[#64748B] whitespace-nowrap">
@@ -299,46 +191,9 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
           </span>
         </div>
 
-        {/* Principal & Agent Identity */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label className="block text-xs font-medium text-[#3C4F65] mb-1.5">
-              Human Principal
-            </label>
-            <input
-              type="text"
-              value={humanPrincipal}
-              onChange={(e) => setHumanPrincipal(e.target.value)}
-              className="w-full px-3 py-2 text-[13px] bg-white border border-[#E2E8F0] rounded-lg text-[#0A2540] focus:border-[#635BFF]"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-[#3C4F65] mb-1.5">
-              Agent Display Name
-            </label>
-            <input
-              type="text"
-              value={agentDisplayName}
-              onChange={(e) => setAgentDisplayName(e.target.value)}
-              className="w-full px-3 py-2 text-[13px] bg-white border border-[#E2E8F0] rounded-lg text-[#0A2540] focus:border-[#635BFF]"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-[#3C4F65] mb-1.5">
-              Agent Identifier
-            </label>
-            <input
-              type="text"
-              value={agentId}
-              onChange={(e) => setAgentId(e.target.value)}
-              className="w-full px-3 py-2 text-[13px] font-mono-tabular bg-white border border-[#E2E8F0] rounded-lg text-[#0A2540] focus:border-[#635BFF]"
-            />
-          </div>
-        </div>
-
         {/* Presets */}
         <div>
-          <span className="block text-xs font-medium text-[#3C4F65] mb-2">Policy Presets</span>
+          <span className="block text-xs font-medium text-[#3C4F65] mb-2">Quick Presets</span>
           <div className="inline-flex flex-wrap bg-[#EDF1F7] p-1 rounded-lg gap-1">
             {Object.entries(RULE_PRESETS).map(([key, preset]) => (
               <button
@@ -361,7 +216,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label className="block text-xs font-medium text-[#3C4F65] mb-1.5">
-              Hard Single-Tx Cap (€)
+              Max Per Order (€)
             </label>
             <input
               type="number"
@@ -379,7 +234,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
           </div>
           <div>
             <label className="block text-xs font-medium text-[#3C4F65] mb-1.5">
-              Soft Step-Up Hold (€)
+              Ask Me Over (€)
             </label>
             <input
               type="number"
@@ -397,7 +252,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
           </div>
           <div>
             <label className="block text-xs font-medium text-[#3C4F65] mb-1.5">
-              Daily Aggregate Cap (€)
+              Daily Budget (€)
             </label>
             <input
               type="number"
@@ -416,10 +271,8 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
         </div>
 
         {/* Categories */}
-        <div className="space-y-2.5">
-          <span className="block text-xs font-medium text-[#3C4F65]">
-            Allowed Merchant Categories
-          </span>
+        <div className="space-y-2">
+          <span className="block text-xs font-medium text-[#3C4F65]">Allowed Store Categories</span>
           <div className="flex flex-wrap gap-2">
             {ALLOWED_CATEGORY_OPTIONS.map((cat) => {
               const checked = rules.allowedCategories.includes(cat);
@@ -448,70 +301,119 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
           </p>
         </div>
 
-        {/* Guardrails & Session Limits */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#E2E8F0]">
-          <div className="space-y-2.5">
-            <span className="block text-xs font-medium text-[#3C4F65]">Security Guardrails</span>
-            <label className="flex items-center gap-2 text-xs text-[#0A2540] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={rules.strictPayeeMatch}
-                onChange={(e) => setRules((p) => ({ ...p, strictPayeeMatch: e.target.checked }))}
-                className="accent-[#635BFF]"
-              />
-              Strict Payee-to-Storefront Match
-            </label>
-            <label className="flex items-center gap-2 text-xs text-[#0A2540] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={rules.blockHiddenOverrides}
-                onChange={(e) =>
-                  setRules((p) => ({ ...p, blockHiddenOverrides: e.target.checked }))
-                }
-                className="accent-[#635BFF]"
-              />
-              Block Hidden Instruction Overrides
-            </label>
-            <label className="flex items-center gap-2 text-xs text-[#0A2540] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={rules.autoQuarantineOnHijack}
-                onChange={(e) =>
-                  setRules((p) => ({ ...p, autoQuarantineOnHijack: e.target.checked }))
-                }
-                className="accent-[#635BFF]"
-              />
-              Auto-Quarantine &amp; Revoke SPT on Hijack
-            </label>
-          </div>
+        {/* Collapsible Advanced Identity & Guardrail Settings */}
+        <div className="pt-3 border-t border-[#E2E8F0] space-y-3">
+          <button
+            type="button"
+            onClick={() => setShowAdvanced((v) => !v)}
+            className="text-xs font-medium text-[#635BFF] hover:underline cursor-pointer"
+          >
+            {showAdvanced
+              ? 'Hide agent identity & advanced guardrails'
+              : 'Customize agent identity, TTL & guardrails'}
+          </button>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-[#3C4F65] mb-1.5">SPT TTL</label>
-              <select
-                value={rules.ttlMinutes}
-                onChange={(e) => setRules((p) => ({ ...p, ttlMinutes: Number(e.target.value) }))}
-                className="w-full px-2.5 py-2 text-xs font-mono-tabular border border-[#E2E8F0] rounded-lg bg-white text-[#0A2540]"
-              >
-                <option value={30}>30 min</option>
-                <option value={120}>2 hours</option>
-                <option value={1440}>24 hours</option>
-              </select>
+          {showAdvanced && (
+            <div className="space-y-4 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#3C4F65] mb-1">User Name</label>
+                  <input
+                    type="text"
+                    value={humanPrincipal}
+                    onChange={(e) => setHumanPrincipal(e.target.value)}
+                    className="w-full px-3 py-1.5 text-xs bg-white border border-[#E2E8F0] rounded-lg text-[#0A2540]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#3C4F65] mb-1">Agent Name</label>
+                  <input
+                    type="text"
+                    value={agentDisplayName}
+                    onChange={(e) => setAgentDisplayName(e.target.value)}
+                    className="w-full px-3 py-1.5 text-xs bg-white border border-[#E2E8F0] rounded-lg text-[#0A2540]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#3C4F65] mb-1">Agent ID</label>
+                  <input
+                    type="text"
+                    value={agentId}
+                    onChange={(e) => setAgentId(e.target.value)}
+                    className="w-full px-3 py-1.5 text-xs font-mono-tabular bg-white border border-[#E2E8F0] rounded-lg text-[#0A2540]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2 text-xs text-[#0A2540] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={rules.strictPayeeMatch}
+                      onChange={(e) =>
+                        setRules((p) => ({ ...p, strictPayeeMatch: e.target.checked }))
+                      }
+                      className="accent-[#635BFF]"
+                    />
+                    Payee must match store name
+                  </label>
+                  <label className="flex items-center gap-2 text-xs text-[#0A2540] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={rules.blockHiddenOverrides}
+                      onChange={(e) =>
+                        setRules((p) => ({ ...p, blockHiddenOverrides: e.target.checked }))
+                      }
+                      className="accent-[#635BFF]"
+                    />
+                    Block hidden webpage scams
+                  </label>
+                  <label className="flex items-center gap-2 text-xs text-[#0A2540] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={rules.autoQuarantineOnHijack}
+                      onChange={(e) =>
+                        setRules((p) => ({ ...p, autoQuarantineOnHijack: e.target.checked }))
+                      }
+                      className="accent-[#635BFF]"
+                    />
+                    Freeze token automatically on attack
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-[#3C4F65] mb-1">Token TTL</label>
+                    <select
+                      value={rules.ttlMinutes}
+                      onChange={(e) =>
+                        setRules((p) => ({ ...p, ttlMinutes: Number(e.target.value) }))
+                      }
+                      className="w-full px-2.5 py-1.5 text-xs font-mono-tabular border border-[#E2E8F0] rounded-lg bg-white text-[#0A2540]"
+                    >
+                      <option value={30}>30 min</option>
+                      <option value={120}>2 hours</option>
+                      <option value={1440}>24 hours</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#3C4F65] mb-1">Max Orders</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={50}
+                      value={rules.maxTxCount}
+                      onChange={(e) =>
+                        setRules((p) => ({ ...p, maxTxCount: Math.max(1, Number(e.target.value)) }))
+                      }
+                      className="w-full px-2.5 py-1.5 text-xs font-mono-tabular border border-[#E2E8F0] rounded-lg bg-white text-[#0A2540]"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
-            <div>
-              <label className="block text-xs font-medium text-[#3C4F65] mb-1.5">Max Tx Count</label>
-              <input
-                type="number"
-                min={1}
-                max={50}
-                value={rules.maxTxCount}
-                onChange={(e) =>
-                  setRules((p) => ({ ...p, maxTxCount: Math.max(1, Number(e.target.value)) }))
-                }
-                className="w-full px-2.5 py-2 text-xs font-mono-tabular border border-[#E2E8F0] rounded-lg bg-white text-[#0A2540]"
-              />
-            </div>
-          </div>
+          )}
         </div>
 
         {error && (
@@ -522,7 +424,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
 
         <div className="flex items-center justify-between pt-2">
           <span className="text-xs text-[#64748B]">
-            Co-signs nonce &amp; mints scoped Stripe ACP SPT
+            Co-signs rules &amp; mints scoped Stripe token
           </span>
           <button
             type="submit"
@@ -532,29 +434,29 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
             {isSubmitting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Executing SRHP/1.0…
+                Co-Signing Rules…
               </>
             ) : (
               <>
                 <KeyRound className="w-4 h-4" />
-                Initiate Mutual Handshake
+                Sign &amp; Activate Rules
               </>
             )}
           </button>
         </div>
       </form>
 
-      {/* Right Column: Mutual Delegation Certificate & 4-Step Ceremony */}
-      <div className="xl:col-span-6 bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-6">
+      {/* Right Column: Clean Active Agreement Summary + Expandable Cryptographic Transcript */}
+      <div className="xl:col-span-6 bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-5">
         <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <div>
             <h2 className="font-display text-[17px] font-bold text-[#0A2540]">
-              Mutual Delegation Transcript
+              Active Co-Signed Agreement
             </h2>
             <p className="text-xs font-mono-tabular text-[#64748B] mt-1">
               {currentRecord
-                ? `${currentRecord.id} · ${currentRecord.agentDisplayName} · ${currentRecord.status.toUpperCase()}`
-                : 'No handshake established yet'}
+                ? `${currentRecord.agentDisplayName} · ${currentRecord.status.toUpperCase()}`
+                : 'No active agreement'}
             </p>
           </div>
           {currentRecord && (
@@ -563,7 +465,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
               onClick={onNavigateAttackStudio}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#635BFF] hover:underline whitespace-nowrap cursor-pointer"
             >
-              Open Attack Studio
+              Test in Attack Lab
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
@@ -571,14 +473,50 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
 
         {currentRecord && (
           <div className="space-y-5">
-            {/* Dual-Signature Seal Summary */}
-            <div className="grid grid-cols-1 sm:grid-cols-11 gap-3 items-center p-4 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0]">
+            {/* Simple 3-Stat Active Limits Strip */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <div className="text-[11px] text-[#64748B]">Max Per Order</div>
+                <div className="font-mono-tabular text-base font-bold text-[#0A2540] mt-0.5">
+                  {formatEur(currentRecord.rules.maxSingleTxCents)}
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <div className="text-[11px] text-[#64748B]">Ask-First Hold</div>
+                <div className="font-mono-tabular text-base font-bold text-[#0A2540] mt-0.5">
+                  {formatEur(currentRecord.rules.stepUpThresholdCents)}
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <div className="text-[11px] text-[#64748B]">Stripe Token</div>
+                <div className="font-mono-tabular text-xs font-semibold text-[#15803D] mt-1 truncate">
+                  {currentRecord.spt.status.toUpperCase()}
+                </div>
+              </div>
+            </div>
+
+            {/* Agent Plain-Language Pledge */}
+            <div className="p-4 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#15803D]">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4" />
+                  AI Agent Confirmed &amp; Co-Signed (Ed25519)
+                </span>
+                <span className="font-mono-tabular text-[11px]">{currentRecord.id}</span>
+              </div>
+              <p className="text-xs text-[#166534] leading-relaxed">
+                “{currentRecord.comprehension.plainLanguagePledge}”
+              </p>
+            </div>
+
+            {/* Dual-Signature Seal */}
+            <div className="grid grid-cols-1 sm:grid-cols-11 gap-3 items-center p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
               <div className="sm:col-span-5">
                 <div className="text-xs font-semibold text-[#0A2540]">
                   {currentRecord.humanPrincipal}
                 </div>
                 <div className="text-[11px] font-mono-tabular text-[#64748B] truncate mt-0.5">
-                  {currentRecord.humanSignature}
+                  {formatShortHash(currentRecord.humanSignature, 22)}
                 </div>
               </div>
               <div className="sm:col-span-1 flex justify-center text-[#635BFF]">
@@ -589,120 +527,103 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                   {currentRecord.agentDisplayName}
                 </div>
                 <div className="text-[11px] font-mono-tabular text-[#64748B] truncate mt-0.5">
-                  {currentRecord.agentSignature}
+                  {formatShortHash(currentRecord.agentSignature, 22)}
                 </div>
               </div>
             </div>
 
-            {/* 4-Step Connected Ceremony Rail */}
-            <ol className="relative pl-8 space-y-4">
-              <div
-                aria-hidden="true"
-                className="absolute left-[9px] top-2 bottom-2 w-px bg-[#E2E8F0]"
-              />
-              {[
-                {
-                  step: 1,
-                  code: 'CHALLENGE_ISSUED',
-                  title: 'Cryptographic Nonce & Canonical Rule Digest',
-                  body: `Nonce ${currentRecord.nonce.slice(0, 16)}… · Digest ${formatShortHash(currentRecord.rulesHash, 18)}`,
-                },
-                {
-                  step: 2,
-                  code: 'HUMAN_SIGNED',
-                  title: `Human Principal Approval (${currentRecord.humanPrincipal})`,
-                  body: `HMAC-SHA256 ${currentRecord.humanSignature}`,
-                },
-                {
-                  step: 3,
-                  code: 'AGENT_COMPREHENDED_AND_COSIGNED',
-                  title: `Agent Rule Comprehension Echo & Ed25519 Co-Signature (${currentRecord.comprehension.modelUsed})`,
-                  body: currentRecord.comprehension.plainLanguagePledge,
-                  extra: `Cap Confirmed ${formatEur(currentRecord.comprehension.confirmedCapCents)} · Step-Up ${formatEur(currentRecord.comprehension.confirmedStepUpCents)} · Key ${currentRecord.agentKeyId}`,
-                },
-                {
-                  step: 4,
-                  code: 'RECORDED_AND_SPT_MINTED',
-                  title: 'Audit Commit & Stripe ACP Shared Payment Token Minted',
-                  body: `${currentRecord.spt.id} · status=${currentRecord.spt.status} · max_amount=${formatEur(currentRecord.spt.usage_limits.max_amount)} · pm=${currentRecord.spt.payment_method}`,
-                },
-              ].map((item) => {
-                const done = !isSubmitting || ceremonyStep >= item.step;
-                const active = isSubmitting && ceremonyStep === item.step;
-                return (
-                  <li key={item.code} className="relative">
-                    <div className="absolute -left-8 top-0.5 w-5 h-5 rounded-full bg-white flex items-center justify-center">
-                      {active ? (
-                        <Loader2 className="w-4 h-4 text-[#635BFF] animate-spin" />
-                      ) : done ? (
-                        <CheckCircle2 className="w-4 h-4 text-[#15803D]" />
-                      ) : (
-                        <FileKey2 className="w-4 h-4 text-[#94A3B8]" />
-                      )}
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#0A2540]">{item.title}</span>
-                      <span className="font-mono-tabular text-[11px] text-[#64748B]">
-                        {item.code}
-                      </span>
-                    </div>
-                    <p className="text-[13px] text-[#3C4F65] mt-1 leading-relaxed">{item.body}</p>
-                    {item.extra && (
-                      <p className="text-[11px] font-mono-tabular text-[#64748B] mt-1">
-                        {item.extra}
-                      </p>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-
-            {/* Agent Refusal Triggers */}
-            <div className="pt-4 border-t border-[#E2E8F0]">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-[#0A2540]">
-                  Verified Refusal Triggers Echoed by Agent
-                </span>
-                <span className="text-xs font-mono-tabular text-[#15803D] inline-flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  Rule Match Verified
-                </span>
+            {/* Expandable Cryptographic Transcript & Stripe SPT JSON */}
+            <div className="pt-3 border-t border-[#E2E8F0] space-y-3">
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => setShowCryptoDetails((v) => !v)}
+                  className="text-xs font-medium text-[#635BFF] hover:underline cursor-pointer"
+                >
+                  {showCryptoDetails
+                    ? 'Hide 4-step cryptographic transcript'
+                    : 'Show 4-step cryptographic transcript'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowSptJson((v) => !v)}
+                  className="text-xs font-medium text-[#3C4F65] hover:text-[#0A2540] hover:underline cursor-pointer"
+                >
+                  {showSptJson ? 'Hide Stripe Token JSON' : 'Inspect Stripe Token JSON'}
+                </button>
               </div>
-              <ul className="space-y-1 text-xs text-[#3C4F65] list-disc list-inside">
-                {currentRecord.comprehension.confirmedRefusalTriggers.map((t, idx) => (
-                  <li key={idx}>{t}</li>
-                ))}
-              </ul>
-            </div>
 
-            {/* Expandable Syntax-Tinted Stripe ACP SPT JSON */}
-            <div className="pt-4 border-t border-[#E2E8F0]">
-              <button
-                type="button"
-                onClick={() => setShowSptJson((v) => !v)}
-                className="text-xs font-medium text-[#635BFF] hover:underline cursor-pointer"
-              >
-                {showSptJson
-                  ? 'Hide Stripe ACP SharedPaymentIssuedToken JSON'
-                  : 'Inspect Stripe ACP SharedPaymentIssuedToken JSON'}
-              </button>
+              {showCryptoDetails && (
+                <ol className="relative pl-8 space-y-3.5 pt-2">
+                  <div
+                    aria-hidden="true"
+                    className="absolute left-[9px] top-3 bottom-2 w-px bg-[#E2E8F0]"
+                  />
+                  {[
+                    {
+                      step: 1,
+                      code: 'CHALLENGE_ISSUED',
+                      title: 'Nonce & Rules Digest',
+                      body: `Nonce ${currentRecord.nonce.slice(0, 14)}… · Digest ${formatShortHash(currentRecord.rulesHash, 16)}`,
+                    },
+                    {
+                      step: 2,
+                      code: 'HUMAN_SIGNED',
+                      title: `Human Signed (${currentRecord.humanPrincipal})`,
+                      body: currentRecord.humanSignature,
+                    },
+                    {
+                      step: 3,
+                      code: 'AGENT_COSIGNED',
+                      title: `Agent Ed25519 Co-Signed (${currentRecord.agentKeyId})`,
+                      body: `Cap ${formatEur(currentRecord.comprehension.confirmedCapCents)} · Step-Up ${formatEur(currentRecord.comprehension.confirmedStepUpCents)}`,
+                    },
+                    {
+                      step: 4,
+                      code: 'SPT_MINTED',
+                      title: 'Stripe ACP Token Minted',
+                      body: `${currentRecord.spt.id} · max ${formatEur(currentRecord.spt.usage_limits.max_amount)}`,
+                    },
+                  ].map((item) => {
+                    const done = !isSubmitting || ceremonyStep >= item.step;
+                    const active = isSubmitting && ceremonyStep === item.step;
+                    return (
+                      <li key={item.code} className="relative">
+                        <div className="absolute -left-8 top-0.5 w-5 h-5 rounded-full bg-white flex items-center justify-center">
+                          {active ? (
+                            <Loader2 className="w-4 h-4 text-[#635BFF] animate-spin" />
+                          ) : done ? (
+                            <CheckCircle2 className="w-4 h-4 text-[#15803D]" />
+                          ) : (
+                            <FileKey2 className="w-4 h-4 text-[#94A3B8]" />
+                          )}
+                        </div>
+                        <div className="text-xs font-semibold text-[#0A2540]">{item.title}</div>
+                        <div className="text-xs font-mono-tabular text-[#64748B] truncate">
+                          {item.body}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+
               {showSptJson && (
-                <div className="mt-2.5">
+                <div className="mt-2">
                   <JsonBlock data={currentRecord.spt} maxHeightClass="max-h-72" />
                 </div>
               )}
             </div>
 
             <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#64748B] pt-1">
-              <span>Recorded at {formatTime(currentRecord.createdAt)}</span>
+              <span>Signed at {formatTime(currentRecord.createdAt)}</span>
               <span>
-                Standing Rules:{' '}
+                Auto-Pay Bills:{' '}
                 {currentRecord.standingRules.filter((r) => r.status === 'active').length}
               </span>
             </div>
           </div>
         )}
-      </div>
       </div>
     </div>
   );

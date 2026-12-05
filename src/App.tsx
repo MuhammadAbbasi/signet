@@ -28,10 +28,10 @@ const NAV_ITEMS: Array<{
   Icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: 'home', label: 'Home Demo', title: 'Signet', Icon: Home },
-  { id: 'attack', label: 'Live Attack Studio', title: 'Live Attack & Trace Studio', Icon: ShieldAlert },
-  { id: 'handshake', label: 'Handshake Protocol', title: 'Mutual Handshake & Rules', Icon: KeyRound },
-  { id: 'patterns', label: 'Learned Patterns', title: 'Learned Auto-Approval Patterns', Icon: Sparkles },
-  { id: 'ledger', label: 'Ledger & Audit', title: 'Transaction Ledger, Audit & Radar', Icon: FileText },
+  { id: 'attack', label: 'Attack Lab', title: 'Attack & Checkout Lab', Icon: ShieldAlert },
+  { id: 'handshake', label: 'Spending Rules', title: 'Spending Rules & Handshake', Icon: KeyRound },
+  { id: 'patterns', label: 'Auto-Pay Bills', title: 'Auto-Pay Recurring Bills', Icon: Sparkles },
+  { id: 'ledger', label: 'History & Radar', title: 'Payment History & Stripe Radar', Icon: FileText },
 ];
 
 export default function App() {

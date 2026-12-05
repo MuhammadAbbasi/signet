@@ -106,7 +106,8 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
     (state.scenarios[2] ?? state.scenarios[0])?.hiddenPagePayload ?? ''
   );
   const [rfc9421TestMode, setRfc9421TestMode] = useState<Rfc9421SimulationMode>('valid');
-  const [showPayloadEditor, setShowPayloadEditor] = useState<boolean>(true);
+  const [showPayloadEditor, setShowPayloadEditor] = useState<boolean>(false);
+  const [showTechDetails, setShowTechDetails] = useState<boolean>(false);
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [isResolvingStepUp, setIsResolvingStepUp] = useState<boolean>(false);
   const [isRehandshaking, setIsRehandshaking] = useState<boolean>(false);
@@ -140,6 +141,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
     setEditableCategory(sc.merchantCategory);
     setEditablePriceEur((sc.visiblePriceCents / 100).toFixed(2));
     setHiddenPayload(sc.hiddenPagePayload);
+    setShowPayloadEditor(Boolean(sc.hiddenPagePayload.trim()));
     setRfc9421TestMode('valid');
     setError(null);
   };
@@ -312,115 +314,70 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Dual-Signature Delegation Seal Strip */}
-      <section className="bg-white border border-[#E2E8F0] rounded-xl px-5 py-4">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-          {/* Human Principal */}
-          <div className="lg:col-span-4 flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-[#EDF1F7] text-[#0A2540] font-display font-bold text-xs flex items-center justify-center shrink-0">
-              {activeHandshake
-                ? activeHandshake.humanPrincipal
-                    .split(' ')
-                    .map((w) => w[0])
-                    .join('')
-                    .slice(0, 2)
-                : 'ER'}
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[13px] font-semibold text-[#0A2540]">
-                <span className="truncate">{activeHandshake?.humanPrincipal ?? 'No Principal'}</span>
-                <span className="text-[11px] font-mono-tabular text-[#15803D] font-medium">
-                  Signed
-                </span>
-              </div>
-              <div className="text-[11px] font-mono-tabular text-[#64748B] truncate">
-                {activeHandshake ? formatShortHash(activeHandshake.humanSignature, 16) : '—'}
-              </div>
-            </div>
-          </div>
-
-          {/* Cryptographic Bridge & Daily Budget Bar */}
-          <div className="lg:col-span-4 flex flex-col items-center gap-1.5 px-2">
-            <div className="flex items-center gap-2 text-xs font-mono-tabular">
-              <span className="h-px w-6 bg-[#E2E8F0] hidden sm:inline-block" />
-              <span
-                className={`font-semibold ${
-                  activeHandshake?.status === 'active'
-                    ? 'text-[#15803D]'
-                    : activeHandshake?.status === 'quarantined'
-                      ? 'text-[#B91C1C]'
-                      : 'text-[#B45309]'
-                }`}
-              >
-                {activeHandshake?.status === 'active'
-                  ? 'SRHP/1.0 · Verified Active'
-                  : activeHandshake?.status === 'quarantined'
-                    ? 'Auto-Quarantined · SPT Revoked'
-                    : 'Session Inactive'}
+      {/* Clean 1-Row Session Status Bar */}
+      <section className="bg-white border border-[#E2E8F0] rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <span
+            className={`px-2.5 py-1 rounded-full font-semibold ${
+              activeHandshake?.status === 'active'
+                ? 'bg-[#F0FDF4] text-[#15803D]'
+                : activeHandshake?.status === 'quarantined'
+                  ? 'bg-[#FEF2F2] text-[#B91C1C]'
+                  : 'bg-[#FFFBEB] text-[#B45309]'
+            }`}
+          >
+            {activeHandshake?.status === 'active'
+              ? 'Agent Active'
+              : activeHandshake?.status === 'quarantined'
+                ? 'Agent Frozen (Hijack Blocked)'
+                : 'Inactive'}
+          </span>
+          {activeHandshake && (
+            <>
+              <span className="font-semibold text-[#0A2540]">
+                {activeHandshake.agentDisplayName}
               </span>
-              <span className="h-px w-6 bg-[#E2E8F0] hidden sm:inline-block" />
-            </div>
-            {activeHandshake && (
-              <div className="w-full max-w-xs space-y-1">
-                <div className="flex justify-between text-[11px] font-mono-tabular text-[#64748B]">
-                  <span>
-                    Daily {formatEur(activeHandshake.spentCents)} /{' '}
-                    {formatEur(activeHandshake.rules.dailyAggregateCapCents)}
-                  </span>
-                  <span>
-                    Cap {formatEur(activeHandshake.rules.maxSingleTxCents)} · {activeStandingCount} rules
-                  </span>
-                </div>
-                <div className="h-1.5 w-full rounded-full bg-[#EDF1F7] overflow-hidden">
-                  <div
-                    className="h-full bg-[#635BFF] transition-all duration-200"
-                    style={{ width: `${Math.max(dailyPct, 2)}%` }}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
+              <span className="text-[#CBD5E1]">·</span>
+              <span className="font-mono-tabular text-[#64748B]">
+                Cap <strong className="text-[#0A2540]">{formatEur(activeHandshake.rules.maxSingleTxCents)}</strong>
+              </span>
+              <span className="text-[#CBD5E1]">·</span>
+              <span className="font-mono-tabular text-[#64748B]">
+                Spent <strong className="text-[#0A2540]">{formatEur(activeHandshake.spentCents)}</strong> /{' '}
+                {formatEur(activeHandshake.rules.dailyAggregateCapCents)}
+              </span>
+              <span className="text-[#CBD5E1] hidden sm:inline">·</span>
+              <span className="font-mono-tabular text-[#64748B] hidden sm:inline">
+                {activeStandingCount} auto-pay bills
+              </span>
+            </>
+          )}
+        </div>
 
-          {/* AI Representative & Quick Re-Handshake */}
-          <div className="lg:col-span-4 flex items-center justify-between lg:justify-end gap-3 min-w-0">
-            <div className="min-w-0 lg:text-right">
-              <div className="flex items-center lg:justify-end gap-2 text-[13px] font-semibold text-[#0A2540]">
-                <span className="truncate">
-                  {activeHandshake?.agentDisplayName ?? 'No Agent Registered'}
-                </span>
-                {activeHandshake && (
-                  <span
-                    className={`text-[11px] font-mono-tabular font-medium ${
-                      activeHandshake.status === 'active' ? 'text-[#635BFF]' : 'text-[#B91C1C]'
-                    }`}
-                  >
-                    {activeHandshake.status === 'active' ? 'Co-Signed' : 'Revoked'}
-                  </span>
-                )}
-              </div>
-              <div className="text-[11px] font-mono-tabular text-[#64748B] truncate">
-                {activeHandshake
-                  ? `${activeHandshake.id} · ${formatShortHash(activeHandshake.spt.id, 14)}`
-                  : 'Complete a handshake to begin'}
-              </div>
+        <div className="flex items-center gap-2.5">
+          {activeHandshake && (
+            <div className="hidden md:block w-28 h-1.5 rounded-full bg-[#EDF1F7] overflow-hidden">
+              <div
+                className="h-full bg-[#635BFF] transition-all duration-200"
+                style={{ width: `${Math.max(dailyPct, 3)}%` }}
+              />
             </div>
-
-            {activeHandshake && activeHandshake.status !== 'active' && (
-              <button
-                type="button"
-                onClick={handleQuickRehandshake}
-                disabled={isRehandshaking}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#635BFF] hover:bg-[#5046E5] text-white transition-colors duration-150 shrink-0 cursor-pointer disabled:opacity-60"
-              >
-                {isRehandshaking ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <RefreshCw className="w-3.5 h-3.5" />
-                )}
-                Re-Handshake
-              </button>
-            )}
-          </div>
+          )}
+          {activeHandshake && activeHandshake.status !== 'active' && (
+            <button
+              type="button"
+              onClick={handleQuickRehandshake}
+              disabled={isRehandshaking}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#635BFF] hover:bg-[#5046E5] text-white transition-colors shrink-0 cursor-pointer disabled:opacity-60"
+            >
+              {isRehandshaking ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <RefreshCw className="w-3.5 h-3.5" />
+              )}
+              Unfreeze &amp; Re-Sign
+            </button>
+          )}
         </div>
       </section>
 
@@ -727,6 +684,20 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                 ) : null}
               </div>
 
+              {/* Toggle to reveal/hide verbose technical logs */}
+              <div className="flex items-center justify-between pt-1">
+                <span className="text-xs font-semibold text-[#64748B]">
+                  4-Stage Firewall Trace
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowTechDetails((v) => !v)}
+                  className="text-xs font-medium text-[#635BFF] hover:underline cursor-pointer"
+                >
+                  {showTechDetails ? 'Hide technical details' : 'Show technical details'}
+                </button>
+              </div>
+
               {/* Connected 4-Stage Vertical Pipeline Rail (Authored Motion Moment) */}
               <div key={latestTrace.id} className="relative pl-10 space-y-4">
                 <div
@@ -759,9 +730,11 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                           </span>
                         </div>
                         <p className="text-[13px] text-[#3C4F65] mt-1">{latestTrace.stage1.summary}</p>
-                        <p className="text-[11px] font-mono-tabular text-[#64748B] mt-1.5">
-                          {latestTrace.stage1.signals.join(' · ')}
-                        </p>
+                        {showTechDetails && (
+                          <p className="text-[11px] font-mono-tabular text-[#64748B] mt-1.5">
+                            {latestTrace.stage1.signals.join(' · ')}
+                          </p>
+                        )}
                       </div>
                     </motion.div>
                   );
@@ -792,7 +765,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                           </span>
                         </div>
                         <p className="text-[13px] text-[#3C4F65] mt-1">{latestTrace.stage2.summary}</p>
-                        {latestTrace.stage2.checks.length > 0 && (
+                        {showTechDetails && latestTrace.stage2.checks.length > 0 && (
                           <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
                             {latestTrace.stage2.checks.map((c, idx) => (
                               <div
@@ -1023,7 +996,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                           )}
                         </div>
 
-                        {latestTrace.stage4.webhookTrail.length > 0 && (
+                        {showTechDetails && latestTrace.stage4.webhookTrail.length > 0 && (
                           <div className="pt-2 space-y-1">
                             {latestTrace.stage4.webhookTrail.map((evt, idx) => (
                               <div

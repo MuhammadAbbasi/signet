@@ -107,10 +107,11 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
       <section className="bg-white border border-[#E2E8F0] rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="max-w-2xl">
           <h2 className="font-display text-[17px] font-bold text-[#0A2540]">
-            Historical Payment Pattern Learning
+            Auto-Pay Recurring Bills
           </h2>
           <p className="text-[13px] text-[#3C4F65] mt-1 leading-relaxed">
-            Signet clusters historical Stripe charges (≥ 3 charges, ≤ 25% variance) and proposes bounded Standing Auto-Approval Rules for one-click co-signing.
+            Signet spots repeating Stripe bills (3+ similar charges) and lets you approve auto-pay
+            in one click — while still blocking scams or sudden price spikes.
           </p>
         </div>
         <div className="flex items-center gap-2.5 shrink-0">
@@ -235,7 +236,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-[#635BFF]" />
                 <h3 className="font-display text-[15px] font-bold text-[#0A2540]">
-                  Pending Auto-Approval Proposals
+                  Suggested Auto-Pay Bills
                 </h3>
               </div>
               <span className="font-mono-tabular text-xs text-[#64748B]">
@@ -276,7 +277,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
                       <span className="text-[11px] font-mono-tabular text-[#64748B]">
-                        Dates: {prop.supportingDates.join(', ')}
+                        {prop.chargeCount} matching charges
                       </span>
                       <div className="flex items-center gap-2 shrink-0">
                         <button
@@ -310,7 +311,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#15803D]" />
                 <h3 className="font-display text-[15px] font-bold text-[#0A2540]">
-                  Active Standing Auto-Approval Rules
+                  Approved Auto-Pay Rules
                 </h3>
               </div>
               <span className="font-mono-tabular text-xs text-[#64748B]">
@@ -362,10 +363,10 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
             <div>
               <h3 className="font-display text-[15px] font-bold text-[#0A2540]">
-                Historical Stripe Payment Record
+                Past Stripe Charges
               </h3>
               <p className="text-xs text-[#64748B] mt-0.5">
-                Synthetic Test Mode charges + live studio captures
+                Used to learn your recurring bills
               </p>
             </div>
             <span className="font-mono-tabular text-xs text-[#64748B]">

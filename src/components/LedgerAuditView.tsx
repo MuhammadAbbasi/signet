@@ -164,10 +164,10 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
       <div className="inline-flex bg-[#EDF1F7] p-1 rounded-lg gap-1">
         {(
           [
-            ['ledger', 'Transaction Ledger'],
-            ['handshakes', 'Handshake Audit Log'],
-            ['policy', 'Routing Policy & Stripe Radar DSL'],
-            ['webhooks', `Live Webhooks (${state.liveWebhooks.length})`],
+            ['ledger', 'Payments'],
+            ['handshakes', 'Signed Agreements'],
+            ['policy', 'Rules & Stripe Radar'],
+            ['webhooks', `Webhooks (${state.liveWebhooks.length})`],
           ] as [SubTab, string][]
         ).map(([key, label]) => (
           <button
@@ -255,7 +255,11 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
                         {formatDateTime(tx.createdAt)}
                       </td>
                       <td className="py-3 pr-3 font-mono-tabular text-xs text-[#3C4F65]">
-                        {tx.actorType}
+                        {tx.actorType === 'handshaked_agent'
+                          ? 'AI Agent'
+                          : tx.actorType === 'verified_human'
+                            ? 'Human'
+                            : 'Unknown Bot'}
                       </td>
                       <td className="py-3 pr-3">
                         <div className="font-medium text-[#0A2540]">{tx.finalPayee}</div>
@@ -264,9 +268,9 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
                         </div>
                       </td>
                       <td className="py-3 pr-3 font-mono-tabular text-xs text-[#64748B]">
-                        {tx.stage4.paymentIntentId ?? 'not_created'}
+                        {tx.stage4.paymentIntentId ?? 'blocked_at_edge'}
                       </td>
-                      <td className="py-3 pr-3 font-mono-tabular text-xs font-semibold">
+                      <td className="py-3 pr-3 text-xs font-semibold">
                         <span
                           className={
                             tx.outcome === 'captured' || tx.outcome === 'auto_approved_recurring'
@@ -276,7 +280,15 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
                                 : 'text-[#B91C1C]'
                           }
                         >
-                          {tx.outcome}
+                          {tx.outcome === 'captured'
+                            ? 'Paid'
+                            : tx.outcome === 'auto_approved_recurring'
+                              ? 'Auto-Paid'
+                              : tx.outcome === 'held_step_up'
+                                ? 'Paused (1-Tap)'
+                                : tx.outcome === 'blocked_hijack'
+                                  ? 'Scam Blocked'
+                                  : 'Blocked'}
                         </span>
                       </td>
                       <td className="py-3 text-right font-mono-tabular text-xs font-semibold text-[#0A2540]">
