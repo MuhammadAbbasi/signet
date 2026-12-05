@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #F5F7FA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EDF1F7;
+  --rail-bg: #0A2540;
+  --rail-surface: #123152;
+  --rail-border: rgba(255, 255, 255, 0.09);
+  --rail-text: #F0F4F8;
+  --rail-muted: #93A7BE;
+  --border-hairline: #E2E8F0;
+  --text-primary: #0A2540;
+  --text-secondary: #3C4F65;
+  --text-muted: #64748B;
+  --accent-primary: #635BFF;
+  --accent-primary-hover: #5046E5;
+  --status-success: #15803D;
+  --status-success-bg: #F0FDF4;
+  --status-warning: #B45309;
+  --status-warning-bg: #FFFBEB;
+  --status-danger: #B91C1C;
+  --status-danger-bg: #FEF2F2;
+}
+
+/* Browser surfaces: themed selection, caret, scrollbars, focus rings, underlines */
+::selection {
+  background-color: rgba(99, 91, 255, 0.18);
+  color: #0A2540;
+}
+
+html {
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  caret-color: var(--accent-primary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.font-mono-tabular {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+a, button {
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
