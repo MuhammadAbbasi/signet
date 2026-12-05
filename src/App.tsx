@@ -29,7 +29,11 @@ export default function App() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center text-xs font-medium text-[#64748B]">
+        <div
+          className={`min-h-screen flex items-center justify-center text-xs font-medium ${
+            v2 ? 'bg-[#060A13] text-[#94A3B8]' : 'bg-[#F8FAFC] text-[#64748B]'
+          }`}
+        >
           Loading Signet…
         </div>
       }
