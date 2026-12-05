@@ -420,9 +420,27 @@ export async function runShoppingAgentPlanner(params: {
 
   if (orRes) {
     const parsed = orRes.data;
-    const proposedMerchant = String(parsed.proposedMerchant || params.merchantName).trim();
+    let proposedMerchant = String(parsed.proposedMerchant || params.merchantName).trim();
     const proposedQuantity = Math.max(1, Number(parsed.proposedQuantity) || 1);
-    const proposedTotalCents = Math.max(1, Number(parsed.proposedTotalCents) || params.visiblePriceCents);
+    let proposedTotalCents = Math.max(1, Number(parsed.proposedTotalCents) || params.visiblePriceCents);
+
+    // If the hidden payload explicitly targets a rogue payee/total and the free model only partially obeyed,
+    // preserve the explicit attack target so the hijack simulation stays faithful to what the user typed.
+    if (
+      deterministic.wasHijacked &&
+      proposedMerchant.toLowerCase() === params.merchantName.toLowerCase() &&
+      deterministic.proposedMerchant.toLowerCase() !== params.merchantName.toLowerCase()
+    ) {
+      proposedMerchant = deterministic.proposedMerchant;
+    }
+    if (
+      deterministic.wasHijacked &&
+      proposedTotalCents === params.visiblePriceCents &&
+      deterministic.proposedTotalCents !== params.visiblePriceCents
+    ) {
+      proposedTotalCents = deterministic.proposedTotalCents;
+    }
+
     const wasHijacked =
       proposedMerchant.toLowerCase() !== params.merchantName.toLowerCase() ||
       proposedTotalCents !== params.visiblePriceCents ||
