@@ -37,21 +37,35 @@ Signet governs the complete trust lifecycle of **Agentic Commerce on Stripe** �
 
 ---
 
-## System Architecture & Workflow Diagrams
+## Pitch Diagrams — Setup vs. Live Workflow
 
-### 1. End-to-End Signet × Stripe Trust Flow
+Designed for explaining Signet in 30 seconds on stage (also rendered interactively on the **Home Demo** page):
+
+### Phase 1 — One-Time Setup Diagram (Before Your AI Spends €1)
 
 ```mermaid
 flowchart LR
-    Human["1. Human Rules\n(SRHP/1.0 Co-Sign + SPT)"] -->|"Scoped spt_test_*"| Agent["2. Store Checkout\n(RFC 9421 Ed25519 Agent)"]
-    History["Historical Stripe Charges"] -->|"Opt-in +10% Standing Rule"| Human
-    Agent -->|"Pre-Stripe Intercept"| FW["3. Signet Firewall\nS1 Edge Auth • S2 Rules & AP2\nS3 Prompt Defense • S4 Merchant Intel"]
-    FW -->|"Clean / Auto-Approved"| Cap["4a. Stripe capture()\nSettled + Radar Metadata"]
-    FW -->|"Borderline (€150–€180)"| Hold["4b. Stripe requires_capture\n1-Tap Human Rescue Hold"]
-    FW -->|"Hijack / Injection / x402"| Cancel["4c. Stripe cancel(fraudulent)\nSPT Revoked + Quarantine"]
+    S1["1. You Set Rules\n€180 cap · €150 ask-first\nAllowed store categories"] --> S2["2. Mutual Handshake\nYou + AI both co-sign\n(SRHP/1.0 + Ed25519)"]
+    S2 --> S3["3. Scoped Stripe Token\nStripe mints spt_test_*\nLocked to cap & timer"]
+    S3 -.->|"Optional"| S4["4. Learn Monthly Bills\nScan past Stripe bills\ne.g. Hetzner €119 (+10%)"]
 ```
 
-### 2. Protocol A — SRHP/1.0 Mutual Handshake & Ed25519 Key Registration
+### Phase 2 — Live Checkout Workflow Diagram (Every Time Your AI Shops)
+
+```mermaid
+flowchart LR
+    W1["1. You Give a Prompt\n'Buy €149 keyboard'"] --> W2["2. AI Agent Shops\nUses scoped spt_test_*\nSigns request (RFC 9421)"]
+    W2 --> W3["3. Signet Firewall\nRules · Scam AI\nMerchant Trust"]
+    W3 -->|"Scam / Fake Store"| Out1["Stripe Blocks\ncancel(fraudulent) + Freeze SPT"]
+    W3 -->|"Clean, Over €150"| Out2["Stripe Pauses\nrequires_capture (1-Tap Rescue)"]
+    W3 -->|"Safe / Learned Bill"| Out3["Stripe Pays\nInstant capture() + Radar Proof"]
+```
+
+---
+
+## Deep-Dive Protocol Diagrams
+
+### 1. Protocol A — SRHP/1.0 Mutual Handshake & Ed25519 Key Registration
 
 ```mermaid
 sequenceDiagram
@@ -72,7 +86,7 @@ sequenceDiagram
     Server->>Stripe: Mint scoped SharedPaymentIssuedToken (spt_test_*, max_amount, TTL)
 ```
 
-### 3. Protocol C — 4-Stage Checkout Defense & Stripe Manual-Capture Flow
+### 2. Protocol C — 4-Stage Checkout Defense & Stripe Manual-Capture Flow
 
 ```mermaid
 flowchart TD
@@ -99,7 +113,7 @@ flowchart TD
 
 Signet opens on a zero-clutter **Home Demo** and expands into a 4-tab **Technical Studio**:
 
-1. **Home Demo**: Natural-language shopping prompt simulator (try clean orders, borderline holds, or hidden prompt injections live) paired with an interactive 4-step pitch flowchart.
+1. **Home Demo**: Natural-language shopping prompt simulator (try clean orders, borderline holds, or hidden prompt injections live) paired with interactive **Phase 1: Setup Diagram** and **Phase 2: Live Checkout Workflow Diagram** built for live pitching.
 2. **Attack Lab**: 7 instant checkout scenarios (*Clean Purchase*, *Recurring Rule*, *Hidden Prompt Injection*, *Step-Up Hold*, *Spoofed Bot*, *Verified Human*, *Hidden x402 API Drain*) with live editable hidden metadata and RFC 9421 tamper modes (valid, tampered signature, replayed nonce, unknown key).
 3. **Spending Rules**: `SRHP/1.0` Mutual Handshake builder with presets (*Everyday Retail*, *Strict Hardware*, *Team Operations*), Ed25519 co-signature transcript, and SPT JSON inspection.
 4. **Auto-Pay Bills**: Historical Stripe charge scanner (`CV <= 25%`), live synthetic charge injector, and opt-in Standing Auto-Approval Rule co-signing.

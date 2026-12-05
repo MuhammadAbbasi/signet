@@ -7,11 +7,13 @@ import {
   Bot,
   CheckCircle2,
   CreditCard,
+  KeyRound,
   Loader2,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
   ShoppingBag,
+  Sparkles,
   UserCheck,
   XCircle,
 } from 'lucide-react';
@@ -196,6 +198,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
   const [manualDiagramPath, setManualDiagramPath] = useState<'scam' | 'safe' | 'stepup' | null>(
     null
   );
+  const [activeSetupStep, setActiveSetupStep] = useState<0 | 1 | 2 | 3>(0);
 
   const activeDiagramPath: 'scam' | 'safe' | 'stepup' =
     manualDiagramPath ??
@@ -729,23 +732,150 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         )}
       </AnimatePresence>
 
-      {/* 3. UNIFIED SINGLE-DIAGRAM LEFT-TO-RIGHT FLOWCHART (ALL 3 SCENARIOS AT ONCE) */}
-      <section className="max-w-5xl mx-auto pt-4 space-y-4">
+      {/* 3. PITCH DIAGRAMS: PHASE 1 (ONE-TIME SETUP) + PHASE 2 (LIVE CHECKOUT WORKFLOW) */}
+      <section className="max-w-5xl mx-auto pt-4 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="font-display text-xl font-extrabold tracking-tight text-[#0A2540]">
-              How Signet Works — All 3 Outcomes in One Flow
+              How Signet Works — Setup &amp; Live Workflow
             </h2>
             <p className="text-xs text-[#64748B]">
-              Click any outcome on the right to highlight that path during your pitch.
+              Two simple phases for your pitch: set boundaries once, then protect every AI purchase automatically.
             </p>
           </div>
           <span className="font-mono-tabular text-[11px] text-[#635BFF] font-medium">
-            You → AI Agent → Signet → Stripe
+            Phase 1: Setup Once → Phase 2: Every Checkout
           </span>
         </div>
 
+        {/* DIAGRAM 1: ONE-TIME SETUP DIAGRAM */}
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 lg:p-7 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[#635BFF] font-mono-tabular text-[10px] font-bold uppercase tracking-wider">
+                Phase 1 · Setup Diagram
+              </span>
+              <h3 className="font-display text-sm font-extrabold text-[#0A2540]">
+                One-Time Setup (Before Your AI Spends €1)
+              </h3>
+            </div>
+            <span className="font-mono-tabular text-[11px] text-[#64748B]">
+              Click any step to explain
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_24px_1fr_24px_1fr_24px_1fr] gap-y-3 items-center">
+            {(
+              [
+                {
+                  idx: 0 as const,
+                  step: '1. You Set Rules',
+                  title: 'Pick limits & stores',
+                  sub: '€180 cap · €150 ask-first',
+                  Icon: UserCheck,
+                  dashed: false,
+                },
+                {
+                  idx: 1 as const,
+                  step: '2. Mutual Handshake',
+                  title: 'You + AI co-sign',
+                  sub: 'Agent proves it read rules',
+                  Icon: KeyRound,
+                  dashed: false,
+                },
+                {
+                  idx: 2 as const,
+                  step: '3. Stripe Token',
+                  title: 'Scoped card minted',
+                  sub: 'spt_test_* · cap + timer',
+                  Icon: CreditCard,
+                  dashed: false,
+                },
+                {
+                  idx: 3 as const,
+                  step: '4. Auto-Pay (Optional)',
+                  title: 'Learn monthly bills',
+                  sub: 'e.g. Hetzner €119 (+10%)',
+                  Icon: Sparkles,
+                  dashed: true,
+                },
+              ] as const
+            ).map((node, i) => {
+              const selected = activeSetupStep === node.idx;
+              const NodeIcon = node.Icon;
+              return (
+                <React.Fragment key={node.step}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSetupStep(node.idx)}
+                    className={`w-full text-left rounded-xl p-4 space-y-1 transition-all cursor-pointer ${
+                      selected
+                        ? 'border-2 border-[#635BFF] bg-[#EEF2FF]/70 ring-2 ring-[#635BFF]/15'
+                        : node.dashed
+                          ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#635BFF]'
+                          : 'border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#635BFF]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#635BFF]">
+                      <NodeIcon className="w-4 h-4 shrink-0" />
+                      <span>{node.step}</span>
+                    </div>
+                    <div className="font-display text-sm font-bold text-[#0A2540]">
+                      {node.title}
+                    </div>
+                    <div className="text-xs text-[#64748B]">{node.sub}</div>
+                  </button>
+
+                  {i < 3 && (
+                    <div className="flex justify-center text-[#94A3B8]">
+                      <ArrowRight className="w-4 h-4 hidden lg:block" />
+                      <ArrowDown className="w-4 h-4 lg:hidden" />
+                    </div>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </div>
+
+          <div className="px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-xs text-[#3C4F65]">
+            <div className="flex items-center gap-2.5">
+              <KeyRound className="w-4 h-4 text-[#635BFF] shrink-0" />
+              <span>
+                {activeSetupStep === 0
+                  ? 'Step 1: You choose your hard cap (€180), ask-first threshold (€150), and allowed categories once — no raw card number is ever shared with the AI.'
+                  : activeSetupStep === 1
+                    ? 'Step 2: Both you and the AI agent cryptographically co-sign the exact rule hash (SRHP/1.0 + Ed25519), proving the agent understood what it must refuse.'
+                    : activeSetupStep === 2
+                      ? 'Step 3: Stripe issues a scoped Shared Payment Token (spt_test_*) locked to your max amount, merchant rules, and expiry timer.'
+                      : 'Step 4 (Optional): Signet scans past Stripe charges to spot repeating bills (like Hetzner €119/mo) so you can co-sign +10% auto-approval rules.'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate(activeSetupStep === 3 ? 'patterns' : 'handshake')}
+              className="inline-flex items-center gap-1 font-semibold text-[#635BFF] hover:text-[#5046E5] shrink-0 cursor-pointer"
+            >
+              {activeSetupStep === 3 ? 'Open Auto-Pay Bills' : 'Open Spending Rules'}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* DIAGRAM 2: LIVE CHECKOUT WORKFLOW DIAGRAM (ALL 3 OUTCOMES AT ONCE) */}
         <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 lg:p-7 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="px-2 py-0.5 rounded-md bg-[#0A2540] text-white font-mono-tabular text-[10px] font-bold uppercase tracking-wider">
+                Phase 2 · Workflow Diagram
+              </span>
+              <h3 className="font-display text-sm font-extrabold text-[#0A2540]">
+                Live Checkout Workflow (Every Time Your AI Shops)
+              </h3>
+            </div>
+            <span className="font-mono-tabular text-[11px] text-[#64748B]">
+              Click any outcome to highlight
+            </span>
+          </div>
           {/* Single Unified Left-to-Right Flow: 1. You -> 2. AI Agent -> 3. Signet -> 3-way Fork -> 4. Stripe (all 3 outcomes) */}
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_24px_1fr_24px_1.15fr_64px_1.55fr] gap-y-3 items-center">
             {/* 1. You */}
