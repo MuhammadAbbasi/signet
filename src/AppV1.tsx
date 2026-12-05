@@ -100,16 +100,6 @@ export default function AppV1({ onSwitchToV2 }: { onSwitchToV2?: () => void }) {
                   </strong>
                 </span>
               </div>
-              {onSwitchToV2 && (
-                <button
-                  type="button"
-                  onClick={onSwitchToV2}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-[#EEF2FF] hover:bg-[#E0E7FF] border border-[#C7D2FE] text-[#4F46E5] transition-colors cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  v2 UI
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setActiveView('attack')}
@@ -276,16 +266,6 @@ export default function AppV1({ onSwitchToV2 }: { onSwitchToV2?: () => void }) {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {onSwitchToV2 && (
-              <button
-                type="button"
-                onClick={onSwitchToV2}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-[#EEF2FF] hover:bg-[#E0E7FF] border border-[#C7D2FE] text-[#4F46E5] transition-colors cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                v2 UI
-              </button>
-            )}
             <button
               type="button"
               onClick={() => setActiveView(activeView === 'attack' ? 'handshake' : 'attack')}

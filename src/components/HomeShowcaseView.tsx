@@ -7,6 +7,7 @@ import {
   Bot,
   Check,
   CheckCircle2,
+  ChevronDown,
   CreditCard,
   KeyRound,
   ListChecks,
@@ -17,6 +18,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   ShoppingBag,
+  SlidersHorizontal,
   Sparkles,
   Store,
   UserCheck,
@@ -219,6 +221,8 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
     null
   );
   const [activeSetupStep, setActiveSetupStep] = useState<0 | 1 | 2 | 3>(0);
+  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
+  const [showApprovedStores, setShowApprovedStores] = useState<boolean>(false);
   const [isUpdatingList, setIsUpdatingList] = useState<boolean>(false);
   const [newStoreName, setNewStoreName] = useState<string>('');
   const [newStoreCapEur, setNewStoreCapEur] = useState<string>('180');
@@ -588,26 +592,20 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
   return (
     <div className="space-y-10">
       {/* 1. CRISP FULL-WIDTH HERO HEADER */}
-      <section className="space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E2E8F0] text-[11px] font-semibold text-[#635BFF] shadow-2xs">
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Agent Payment Firewall for Stripe</span>
-        </div>
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-[#0A2540] max-w-3xl">
-            Tell your AI what to buy. Watch Signet protect your card.
-          </h1>
-          <p className="text-sm text-[#425466] leading-relaxed max-w-md lg:text-right">
-            Customize your <strong className="text-[#0A2540]">Approved List</strong> on the right,
-            send your AI shopping on the left, and see Stripe enforce every boundary live.
-          </p>
-        </div>
+      <section className="space-y-2.5">
+        <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-[#0A2540] max-w-3xl">
+          Tell your AI what to buy. Watch Signet protect your card.
+        </h1>
+        <p className="text-sm text-[#425466] leading-relaxed max-w-2xl">
+          Customize your <strong className="text-[#0A2540]">Approved List</strong> on the right,
+          send your AI shopping on the left, and see Stripe enforce every rule live.
+        </p>
       </section>
 
-      {/* 2. BALANCED 2-COLUMN WORKSPACE (ALIGNED TOP-TO-BOTTOM, ZERO BLANK GAPS) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* LEFT COLUMN (7/12): Prompt Studio + Live Active Protection Card */}
-        <div className="lg:col-span-7 flex flex-col gap-4">
+      {/* 2. BALANCED 2-COLUMN WORKSPACE (CLEAN & COMPACT) */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* LEFT COLUMN (7/12): Prompt Studio */}
+        <div className="lg:col-span-7 flex flex-col gap-3.5">
           <form onSubmit={handleSendAgent} className="space-y-4">
             <div className="bg-white rounded-2xl border border-[#E2E8F0] focus-within:border-[#635BFF] shadow-[0_14px_36px_-16px_rgba(10,37,64,0.12)] transition-colors overflow-hidden">
               {/* Scenario Presets Header Bar */}
@@ -647,25 +645,21 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                 />
               </div>
 
-              {/* Clean Parsed Order Pills Row */}
-              <div className="px-5 pb-4 flex flex-wrap items-center gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#425466]">
-                  <span className="text-[#64748B]">Price</span>
-                  <strong className="font-mono-tabular font-bold text-[#0A2540]">
-                    {formatEur(parsedOrder.priceCents)}
-                  </strong>
+              {/* Single Clean Parsed Order Summary Line */}
+              <div className="px-5 pb-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono-tabular text-[#64748B]">
+                <strong className="text-[#0A2540] font-bold">
+                  {formatEur(parsedOrder.priceCents)}
+                </strong>
+                <span className="text-[#CBD5E1]">·</span>
+                <span className="truncate max-w-[200px] text-[#0A2540] font-medium">
+                  {parsedOrder.itemTitle}
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#0A2540] font-medium max-w-[200px]">
-                  <ShoppingBag className="w-3.5 h-3.5 text-[#635BFF] shrink-0" />
-                  <span className="truncate">{parsedOrder.itemTitle}</span>
+                <span className="text-[#CBD5E1]">·</span>
+                <span className="truncate max-w-[210px] text-[#3C4F65]">
+                  {parsedOrder.merchantName}
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#0A2540] font-medium max-w-[210px]">
-                  <Store className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
-                  <span className="truncate">{parsedOrder.merchantName}</span>
-                </span>
-                <span className="px-2.5 py-1 rounded-lg bg-[#EEF2FF] text-[#4F46E5] font-mono-tabular text-[11px] font-semibold">
-                  {parsedOrder.merchantCategory}
-                </span>
+                <span className="text-[#CBD5E1]">·</span>
+                <span className="text-[#4F46E5] font-semibold">{parsedOrder.merchantCategory}</span>
               </div>
 
               {/* Bottom Action Footer: Scam Switch Left, Primary CTA Right */}
@@ -746,102 +740,32 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
             </p>
           )}
 
-          {/* Active Protection & Live Token Card — neatly fills the left column to align with Approved List */}
-          <div className="flex-1 bg-white rounded-2xl border border-[#E2E8F0] p-5 flex flex-col justify-between gap-4 shadow-[0_10px_30px_-16px_rgba(10,37,64,0.08)]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] text-[#635BFF] flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <div className="font-display text-xs font-extrabold text-[#0A2540] leading-tight">
-                    Active Agent Protection
-                  </div>
-                  <div className="font-mono-tabular text-[11px] text-[#64748B] truncate">
-                    Token: {activeHandshake?.spt.id ?? 'spt_test_pending'} ·{' '}
-                    {activeHandshake?.agentDisplayName ?? 'Atlas Shopping Agent'}
-                  </div>
-                </div>
-              </div>
+          {/* Compact 1-Line Live Token Status Strip (Full Telemetry lives under View Advanced) */}
+          <div className="px-4 py-3 rounded-xl bg-white border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 text-xs text-[#64748B]">
+            <div className="flex items-center gap-2 min-w-0">
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${
-                  activeHandshake?.status === 'quarantined'
-                    ? 'bg-[#FEF2F2] text-[#B91C1C]'
-                    : 'bg-[#F0FDF4] text-[#15803D]'
+                className={`w-2 h-2 rounded-full shrink-0 ${
+                  activeHandshake?.status === 'quarantined' ? 'bg-[#DC2626]' : 'bg-[#16A34A]'
                 }`}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    activeHandshake?.status === 'quarantined' ? 'bg-[#DC2626]' : 'bg-[#16A34A]'
-                  }`}
-                />
-                {activeHandshake?.status === 'quarantined' ? 'Frozen (Auto-renews)' : 'Token Active'}
+              />
+              <span className="font-mono-tabular text-[#0A2540] font-semibold truncate">
+                {activeHandshake?.spt.id ?? 'spt_test_pending'}
+              </span>
+              <span className="text-[#CBD5E1] hidden sm:inline">·</span>
+              <span className="hidden sm:inline">
+                Saved <strong className="font-mono-tabular text-[#15803D]">{formatEur(state.metrics.attackValueBlockedCents)}</strong>
               </span>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#635BFF]">
-                  <KeyRound className="w-3.5 h-3.5 shrink-0" />
-                  <span>Identity &amp; Cap</span>
-                </div>
-                <div className="text-xs font-semibold text-[#0A2540]">Ed25519 · RFC 9421</div>
-                <div className="text-[11px] text-[#64748B]">
-                  Max {formatEur(activeRules.maxSingleTxCents)} / buy
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#635BFF]">
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                  <span>5-Layer Scam AI</span>
-                </div>
-                <div className="text-xs font-semibold text-[#0A2540]">
-                  {state.geminiMode === 'openrouter_free'
-                    ? 'OpenRouter Free'
-                    : state.geminiMode === 'live_gemini'
-                      ? 'Gemini Live'
-                      : 'Local Defense v2'}
-                </div>
-                <div className="text-[11px] text-[#64748B]">Catches DOM &amp; x402 traps</div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#635BFF]">
-                  <Store className="w-3.5 h-3.5 shrink-0" />
-                  <span>Merchant Intel</span>
-                </div>
-                <div className="text-xs font-semibold text-[#0A2540]">Stripe KYC + DGA</div>
-                <div className="text-[11px] text-[#64748B]">Blocks fake &amp; spoofed stores</div>
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-[#F1F5F9] grid grid-cols-3 gap-3 text-xs">
-              <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
-                  Saved from fraud
-                </div>
-                <div className="font-mono-tabular text-sm font-extrabold text-[#15803D] mt-0.5">
-                  {formatEur(state.metrics.attackValueBlockedCents)}
-                </div>
-              </div>
-              <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
-                  Orders checked
-                </div>
-                <div className="font-mono-tabular text-sm font-extrabold text-[#0A2540] mt-0.5">
-                  {state.metrics.totalTransactionsCount}
-                </div>
-              </div>
-              <div className="text-right">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
-                  False declines saved
-                </div>
-                <div className="font-mono-tabular text-sm font-extrabold text-[#635BFF] mt-0.5">
-                  {state.metrics.falseDeclinesRescuedCount}
-                </div>
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowAdvanced((v) => !v)}
+              className="inline-flex items-center gap-1 font-semibold text-[#635BFF] hover:text-[#5046E5] cursor-pointer shrink-0"
+            >
+              {showAdvanced ? 'Hide Advanced' : 'View Advanced'}
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform ${showAdvanced ? 'rotate-180' : ''}`}
+              />
+            </button>
           </div>
         </div>
 
@@ -993,139 +917,142 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                   );
                 })}
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#B91C1C]">
-                  <Lock className="w-3 h-3" />
-                  Always blocked:
-                </span>
-                {BLOCKED_CATEGORY_OPTIONS.map((cat) => (
-                  <span
-                    key={cat}
-                    className="px-2 py-0.5 rounded-md bg-[#FEF2F2] text-[#B91C1C] text-[10px] font-medium"
-                  >
-                    {cat === 'Offshore Shell / Unverified' ? 'Offshore' : cat}
-                  </span>
-                ))}
-              </div>
+              <p className="flex items-center gap-1.5 text-[11px] text-[#64748B] pt-0.5">
+                <Lock className="w-3 h-3 text-[#B91C1C] shrink-0" />
+                <span>Always blocked: Gift Cards · Crypto &amp; Wire · Offshore</span>
+              </p>
             </div>
 
-            {/* 3. Approved Stores (Auto-Pay) */}
-            <div className="space-y-2.5 pt-3 border-t border-[#F1F5F9]">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+            {/* 3. Approved Stores (Auto-Pay) — Clean Collapsible Drawer */}
+            <div className="pt-3 border-t border-[#F1F5F9] space-y-2.5">
+              <button
+                type="button"
+                onClick={() => setShowApprovedStores((v) => !v)}
+                className="w-full flex items-center justify-between gap-2 text-left cursor-pointer group"
+              >
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B] group-hover:text-[#0A2540]">
                   <Store className="w-3.5 h-3.5 text-[#635BFF]" />
                   Approved Stores (Auto-Pay)
                 </span>
-                <span className="font-mono-tabular text-[11px] font-medium text-[#64748B]">
-                  {activeApprovedStores.length} active
+                <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-medium text-[#64748B]">
+                  <span>{activeApprovedStores.length} active</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${
+                      showApprovedStores ? 'rotate-180 text-[#635BFF]' : ''
+                    }`}
+                  />
                 </span>
-              </div>
+              </button>
 
-              {activeApprovedStores.length > 0 && (
-                <div className="space-y-1.5 max-h-28 overflow-y-auto pr-0.5">
-                  {activeApprovedStores.map((rule) => (
-                    <div
-                      key={rule.id}
-                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#EEF2FF]/70 border border-[#C7D2FE] text-xs"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-semibold text-[#0A2540] truncate">
-                          {rule.merchantName}
+              {showApprovedStores && (
+                <div className="space-y-2.5 pt-1">
+                  {activeApprovedStores.length > 0 && (
+                    <div className="space-y-1.5 max-h-28 overflow-y-auto pr-0.5">
+                      {activeApprovedStores.map((rule) => (
+                        <div
+                          key={rule.id}
+                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#EEF2FF]/70 border border-[#C7D2FE] text-xs"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[#0A2540] truncate">
+                              {rule.merchantName}
+                            </div>
+                            <div className="text-[10px] text-[#4F46E5] font-mono-tabular">
+                              Auto-pay up to {formatEur(rule.maxApprovedAmountCents)}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={isUpdatingList}
+                            onClick={() => handleRemoveApprovedStore(rule.id)}
+                            title="Remove from approved stores"
+                            className="p-1 rounded-md hover:bg-white text-[#64748B] hover:text-[#DC2626] transition-colors cursor-pointer shrink-0"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
                         </div>
-                        <div className="text-[10px] text-[#4F46E5] font-mono-tabular">
-                          Auto-pay up to {formatEur(rule.maxApprovedAmountCents)}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={isUpdatingList}
-                        onClick={() => handleRemoveApprovedStore(rule.id)}
-                        title="Remove from approved stores"
-                        className="p-1 rounded-md hover:bg-white text-[#64748B] hover:text-[#DC2626] transition-colors cursor-pointer shrink-0"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              )}
+                  )}
 
-              {/* Quick 1-Click Approve Chips */}
-              {QUICK_STORE_SUGGESTIONS.some(
-                (s) =>
-                  !activeApprovedStores.some(
-                    (r) => r.merchantName.toLowerCase() === s.name.toLowerCase()
-                  )
-              ) && (
-                <div className="flex flex-wrap gap-1.5">
-                  {QUICK_STORE_SUGGESTIONS.filter(
+                  {/* Quick 1-Click Approve Chips */}
+                  {QUICK_STORE_SUGGESTIONS.some(
                     (s) =>
                       !activeApprovedStores.some(
                         (r) => r.merchantName.toLowerCase() === s.name.toLowerCase()
                       )
-                  ).map((s) => (
+                  ) && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {QUICK_STORE_SUGGESTIONS.filter(
+                        (s) =>
+                          !activeApprovedStores.some(
+                            (r) => r.merchantName.toLowerCase() === s.name.toLowerCase()
+                          )
+                      ).map((s) => (
+                        <button
+                          key={s.name}
+                          type="button"
+                          disabled={isUpdatingList}
+                          onClick={() => handleAddApprovedStore(s.name, s.capCents, s.category)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F8FAFC] hover:bg-[#EEF2FF] border border-[#E2E8F0] hover:border-[#C7D2FE] text-[10px] font-medium text-[#3C4F65] hover:text-[#4F46E5] transition-colors cursor-pointer disabled:opacity-60"
+                        >
+                          <Plus className="w-3 h-3 shrink-0" />
+                          <span>{s.name}</span>
+                          <span className="font-mono-tabular text-[#64748B]">
+                            {formatEur(s.capCents)}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Inline Add Custom Approved Store */}
+                  <div className="flex items-center gap-2 pt-0.5">
+                    <input
+                      type="text"
+                      value={newStoreName}
+                      onChange={(e) => setNewStoreName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddApprovedStore(
+                            newStoreName,
+                            Math.round((parseFloat(newStoreCapEur) || 180) * 100),
+                            parsedOrder.merchantCategory
+                          );
+                        }
+                      }}
+                      placeholder="Add trusted store…"
+                      className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#635BFF] focus:bg-white text-xs text-[#0A2540] placeholder:text-[#94A3B8] focus:outline-none"
+                    />
+                    <div className="w-[76px] shrink-0 flex items-center px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#635BFF] focus-within:bg-white">
+                      <span className="text-[11px] font-mono-tabular text-[#64748B]">€</span>
+                      <input
+                        type="number"
+                        min={1}
+                        value={newStoreCapEur}
+                        onChange={(e) => setNewStoreCapEur(e.target.value)}
+                        className="no-spinner w-full bg-transparent text-xs font-mono-tabular font-semibold text-[#0A2540] focus:outline-none ml-0.5"
+                      />
+                    </div>
                     <button
-                      key={s.name}
                       type="button"
-                      disabled={isUpdatingList}
-                      onClick={() => handleAddApprovedStore(s.name, s.capCents, s.category)}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F8FAFC] hover:bg-[#EEF2FF] border border-[#E2E8F0] hover:border-[#C7D2FE] text-[10px] font-medium text-[#3C4F65] hover:text-[#4F46E5] transition-colors cursor-pointer disabled:opacity-60"
+                      disabled={isUpdatingList || !newStoreName.trim()}
+                      onClick={() =>
+                        handleAddApprovedStore(
+                          newStoreName,
+                          Math.round((parseFloat(newStoreCapEur) || 180) * 100),
+                          parsedOrder.merchantCategory
+                        )
+                      }
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#635BFF] hover:bg-[#5046E5] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 shrink-0"
                     >
-                      <Plus className="w-3 h-3 shrink-0" />
-                      <span>{s.name}</span>
-                      <span className="font-mono-tabular text-[#64748B]">
-                        {formatEur(s.capCents)}
-                      </span>
+                      <Plus className="w-3.5 h-3.5" />
+                      Add
                     </button>
-                  ))}
+                  </div>
                 </div>
               )}
-
-              {/* Inline Add Custom Approved Store */}
-              <div className="flex items-center gap-2 pt-0.5">
-                <input
-                  type="text"
-                  value={newStoreName}
-                  onChange={(e) => setNewStoreName(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleAddApprovedStore(
-                        newStoreName,
-                        Math.round((parseFloat(newStoreCapEur) || 180) * 100),
-                        parsedOrder.merchantCategory
-                      );
-                    }
-                  }}
-                  placeholder="Add trusted store…"
-                  className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#635BFF] focus:bg-white text-xs text-[#0A2540] placeholder:text-[#94A3B8] focus:outline-none"
-                />
-                <div className="w-[76px] shrink-0 flex items-center px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#635BFF] focus-within:bg-white">
-                  <span className="text-[11px] font-mono-tabular text-[#64748B]">€</span>
-                  <input
-                    type="number"
-                    min={1}
-                    value={newStoreCapEur}
-                    onChange={(e) => setNewStoreCapEur(e.target.value)}
-                    className="no-spinner w-full bg-transparent text-xs font-mono-tabular font-semibold text-[#0A2540] focus:outline-none ml-0.5"
-                  />
-                </div>
-                <button
-                  type="button"
-                  disabled={isUpdatingList || !newStoreName.trim()}
-                  onClick={() =>
-                    handleAddApprovedStore(
-                      newStoreName,
-                      Math.round((parseFloat(newStoreCapEur) || 180) * 100),
-                      parsedOrder.merchantCategory
-                    )
-                  }
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#635BFF] hover:bg-[#5046E5] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 shrink-0"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  Add
-                </button>
-              </div>
             </div>
           </div>
         </aside>
@@ -1320,136 +1247,23 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         )}
       </AnimatePresence>
 
-      {/* 4. PITCH DIAGRAMS: PHASE 1 (ONE-TIME SETUP) + PHASE 2 (LIVE CHECKOUT WORKFLOW) */}
-      <section className="pt-2 space-y-5">
+      {/* 4. CLEAN LIVE CHECKOUT FLOWCHART (PRIMARY PITCH DIAGRAM) */}
+      <section className="pt-2 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="font-display text-xl font-extrabold tracking-tight text-[#0A2540]">
-              How Signet Works — Setup &amp; Live Workflow
+              How Signet Works
             </h2>
             <p className="text-xs text-[#64748B]">
-              Two simple phases for your pitch: set boundaries once, then protect every AI purchase automatically.
+              Click any Stripe outcome on the right to highlight that path during your pitch.
             </p>
           </div>
           <span className="font-mono-tabular text-[11px] text-[#635BFF] font-medium">
-            Phase 1: Setup Once → Phase 2: Every Checkout
+            You → AI Agent → Signet → Stripe
           </span>
         </div>
 
-        {/* DIAGRAM 1: ONE-TIME SETUP DIAGRAM */}
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[#635BFF] font-mono-tabular text-[10px] font-bold uppercase tracking-wider">
-                Phase 1 · Setup Diagram
-              </span>
-              <h3 className="font-display text-sm font-extrabold text-[#0A2540]">
-                One-Time Setup (Before Your AI Spends €1)
-              </h3>
-            </div>
-            <span className="font-mono-tabular text-[11px] text-[#64748B]">
-              Click any step to explain
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_24px_1fr_24px_1fr_24px_1fr] gap-y-3 items-center">
-            {(
-              [
-                {
-                  idx: 0 as const,
-                  step: '1. You Set Rules',
-                  title: 'Pick limits & stores',
-                  sub: `${formatEur(activeRules.maxSingleTxCents)} cap · ${formatEur(activeRules.stepUpThresholdCents)} ask-first`,
-                  Icon: UserCheck,
-                  dashed: false,
-                },
-                {
-                  idx: 1 as const,
-                  step: '2. Mutual Handshake',
-                  title: 'You + AI co-sign',
-                  sub: 'Agent proves it read rules',
-                  Icon: KeyRound,
-                  dashed: false,
-                },
-                {
-                  idx: 2 as const,
-                  step: '3. Stripe Token',
-                  title: 'Scoped card minted',
-                  sub: 'spt_test_* · cap + timer',
-                  Icon: CreditCard,
-                  dashed: false,
-                },
-                {
-                  idx: 3 as const,
-                  step: '4. Auto-Pay (Optional)',
-                  title: 'Learn monthly bills',
-                  sub: 'e.g. Hetzner €119 (+10%)',
-                  Icon: Sparkles,
-                  dashed: true,
-                },
-              ] as const
-            ).map((node, i) => {
-              const selected = activeSetupStep === node.idx;
-              const NodeIcon = node.Icon;
-              return (
-                <React.Fragment key={node.step}>
-                  <button
-                    type="button"
-                    onClick={() => setActiveSetupStep(node.idx)}
-                    className={`w-full text-left rounded-xl p-4 space-y-1 transition-all cursor-pointer ${
-                      selected
-                        ? 'border-2 border-[#635BFF] bg-[#EEF2FF]/70 ring-2 ring-[#635BFF]/15'
-                        : node.dashed
-                          ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#635BFF]'
-                          : 'border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#635BFF]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#635BFF]">
-                      <NodeIcon className="w-4 h-4 shrink-0" />
-                      <span>{node.step}</span>
-                    </div>
-                    <div className="font-display text-sm font-bold text-[#0A2540]">
-                      {node.title}
-                    </div>
-                    <div className="text-xs text-[#64748B]">{node.sub}</div>
-                  </button>
-
-                  {i < 3 && (
-                    <div className="flex justify-center text-[#94A3B8]">
-                      <ArrowRight className="w-4 h-4 hidden lg:block" />
-                      <ArrowDown className="w-4 h-4 lg:hidden" />
-                    </div>
-                  )}
-                </React.Fragment>
-              );
-            })}
-          </div>
-
-          <div className="px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-xs text-[#3C4F65]">
-            <div className="flex items-center gap-2.5">
-              <KeyRound className="w-4 h-4 text-[#635BFF] shrink-0" />
-              <span>
-                {activeSetupStep === 0
-                  ? 'Step 1: You choose your hard cap (€180), ask-first threshold (€150), and allowed categories once — no raw card number is ever shared with the AI.'
-                  : activeSetupStep === 1
-                    ? 'Step 2: Both you and the AI agent cryptographically co-sign the exact rule hash (SRHP/1.0 + Ed25519), proving the agent understood what it must refuse.'
-                    : activeSetupStep === 2
-                      ? 'Step 3: Stripe issues a scoped Shared Payment Token (spt_test_*) locked to your max amount, merchant rules, and expiry timer.'
-                      : 'Step 4 (Optional): Signet scans past Stripe charges to spot repeating bills (like Hetzner €119/mo) so you can co-sign +10% auto-approval rules.'}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate(activeSetupStep === 3 ? 'patterns' : 'handshake')}
-              className="inline-flex items-center gap-1 font-semibold text-[#635BFF] hover:text-[#5046E5] shrink-0 cursor-pointer"
-            >
-              {activeSetupStep === 3 ? 'Open Auto-Pay Bills' : 'Open Spending Rules'}
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-
-        {/* DIAGRAM 2: LIVE CHECKOUT WORKFLOW DIAGRAM (ALL 3 OUTCOMES AT ONCE) */}
+        {/* LIVE CHECKOUT WORKFLOW DIAGRAM (ALL 3 OUTCOMES AT ONCE) */}
         <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 lg:p-7 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -1659,40 +1473,267 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         </div>
       </section>
 
-      {/* 5. CLEAN DEEP-DIVE BAR FOR TECHNICAL & STRIPE JUDGES (FULL WIDTH) */}
-      <section className="pt-2">
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-0.5">
-            <div className="font-display text-sm font-bold text-[#0A2540]">
-              Want to inspect the cryptography &amp; Stripe APIs under the hood?
+      {/* 5. VIEW ADVANCED COLLAPSIBLE DRAWER (SETUP DIAGRAM + ACTIVE PROTECTION + STUDIO LINKS) */}
+      <section className="pt-1 space-y-4">
+        <button
+          type="button"
+          onClick={() => setShowAdvanced((v) => !v)}
+          className="w-full bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#635BFF]/60 px-5 py-4 flex flex-wrap items-center justify-between gap-3 transition-colors cursor-pointer"
+        >
+          <div className="flex items-center gap-3 text-left">
+            <div className="w-8 h-8 rounded-xl bg-[#EEF2FF] text-[#635BFF] flex items-center justify-center shrink-0">
+              <SlidersHorizontal className="w-4 h-4" />
             </div>
-            <div className="text-xs text-[#64748B]">
-              Real Ed25519 RFC 9421 signatures, AP2 cart hashes, learned monthly bills, Stripe Radar
-              DSL, and live webhooks.
+            <div>
+              <div className="font-display text-sm font-bold text-[#0A2540]">
+                {showAdvanced ? 'Hide Advanced Details' : 'View Advanced'}
+              </div>
+              <div className="text-xs text-[#64748B]">
+                One-time setup diagram, live Ed25519 &amp; OpenRouter telemetry, and technical
+                studio tools
+              </div>
             </div>
           </div>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold text-[#0A2540]">
+            {showAdvanced ? 'Collapse' : 'Expand'}
+            <ChevronDown
+              className={`w-4 h-4 text-[#635BFF] transition-transform ${
+                showAdvanced ? 'rotate-180' : ''
+              }`}
+            />
+          </span>
+        </button>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {(
-              [
-                ['handshake', 'Spending Rules & SPT'],
-                ['attack', '4-Stage Attack Lab'],
-                ['patterns', 'Auto-Pay Bills'],
-                ['ledger', 'History & Radar'],
-              ] as const
-            ).map(([view, label]) => (
-              <button
-                key={view}
-                type="button"
-                onClick={() => onNavigate(view)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#635BFF] hover:text-[#635BFF] text-[#0A2540] transition-colors cursor-pointer"
-              >
-                {label}
-                <ArrowRight className="w-3 h-3" />
-              </button>
-            ))}
-          </div>
-        </div>
+        <AnimatePresence>
+          {showAdvanced && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.22 }}
+              className="overflow-hidden space-y-5"
+            >
+              {/* A. Active Protection & Live Metrics */}
+              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-display text-sm font-extrabold text-[#0A2540]">
+                      Active Protection &amp; Session Telemetry
+                    </h3>
+                    <p className="font-mono-tabular text-[11px] text-[#64748B] mt-0.5">
+                      Token: {activeHandshake?.spt.id ?? 'spt_test_pending'} ·{' '}
+                      {activeHandshake?.agentDisplayName ?? 'Atlas Shopping Agent'}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-4 text-xs">
+                    <span>
+                      Fraud saved:{' '}
+                      <strong className="font-mono-tabular text-[#15803D]">
+                        {formatEur(state.metrics.attackValueBlockedCents)}
+                      </strong>
+                    </span>
+                    <span>
+                      Orders:{' '}
+                      <strong className="font-mono-tabular text-[#0A2540]">
+                        {state.metrics.totalTransactionsCount}
+                      </strong>
+                    </span>
+                    <span>
+                      Rescued:{' '}
+                      <strong className="font-mono-tabular text-[#635BFF]">
+                        {state.metrics.falseDeclinesRescuedCount}
+                      </strong>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#635BFF]">
+                      <KeyRound className="w-3.5 h-3.5 shrink-0" />
+                      <span>Identity &amp; Cap</span>
+                    </div>
+                    <div className="text-xs font-semibold text-[#0A2540]">Ed25519 · RFC 9421</div>
+                    <div className="text-[11px] text-[#64748B]">
+                      Max {formatEur(activeRules.maxSingleTxCents)} / order
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#635BFF]">
+                      <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                      <span>5-Layer Scam AI</span>
+                    </div>
+                    <div className="text-xs font-semibold text-[#0A2540]">
+                      {state.geminiMode === 'openrouter_free'
+                        ? 'OpenRouter Free'
+                        : state.geminiMode === 'live_gemini'
+                          ? 'Gemini Live'
+                          : 'Local Defense v2'}
+                    </div>
+                    <div className="text-[11px] text-[#64748B]">Catches hidden DOM &amp; x402 traps</div>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#635BFF]">
+                      <Store className="w-3.5 h-3.5 shrink-0" />
+                      <span>Merchant Intel</span>
+                    </div>
+                    <div className="text-xs font-semibold text-[#0A2540]">Stripe KYC + DGA</div>
+                    <div className="text-[11px] text-[#64748B]">Blocks fake &amp; spoofed stores</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* B. Phase 1: One-Time Setup Diagram */}
+              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[#635BFF] font-mono-tabular text-[10px] font-bold uppercase tracking-wider">
+                      Setup Diagram
+                    </span>
+                    <h3 className="font-display text-sm font-extrabold text-[#0A2540]">
+                      One-Time Setup (Before Your AI Spends €1)
+                    </h3>
+                  </div>
+                  <span className="font-mono-tabular text-[11px] text-[#64748B]">
+                    Click any step to explain
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-[1fr_24px_1fr_24px_1fr_24px_1fr] gap-y-3 items-center">
+                  {(
+                    [
+                      {
+                        idx: 0 as const,
+                        step: '1. You Set Rules',
+                        title: 'Pick limits & stores',
+                        sub: `${formatEur(activeRules.maxSingleTxCents)} cap · ${formatEur(activeRules.stepUpThresholdCents)} ask-first`,
+                        Icon: UserCheck,
+                        dashed: false,
+                      },
+                      {
+                        idx: 1 as const,
+                        step: '2. Mutual Handshake',
+                        title: 'You + AI co-sign',
+                        sub: 'Agent proves it read rules',
+                        Icon: KeyRound,
+                        dashed: false,
+                      },
+                      {
+                        idx: 2 as const,
+                        step: '3. Stripe Token',
+                        title: 'Scoped card minted',
+                        sub: 'spt_test_* · cap + timer',
+                        Icon: CreditCard,
+                        dashed: false,
+                      },
+                      {
+                        idx: 3 as const,
+                        step: '4. Auto-Pay (Optional)',
+                        title: 'Learn monthly bills',
+                        sub: 'e.g. Hetzner €119 (+10%)',
+                        Icon: Sparkles,
+                        dashed: true,
+                      },
+                    ] as const
+                  ).map((node, i) => {
+                    const selected = activeSetupStep === node.idx;
+                    const NodeIcon = node.Icon;
+                    return (
+                      <React.Fragment key={node.step}>
+                        <button
+                          type="button"
+                          onClick={() => setActiveSetupStep(node.idx)}
+                          className={`w-full text-left rounded-xl p-4 space-y-1 transition-all cursor-pointer ${
+                            selected
+                              ? 'border-2 border-[#635BFF] bg-[#EEF2FF]/70 ring-2 ring-[#635BFF]/15'
+                              : node.dashed
+                                ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#635BFF]'
+                                : 'border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#635BFF]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-1.5 text-xs font-bold text-[#635BFF]">
+                            <NodeIcon className="w-4 h-4 shrink-0" />
+                            <span>{node.step}</span>
+                          </div>
+                          <div className="font-display text-sm font-bold text-[#0A2540]">
+                            {node.title}
+                          </div>
+                          <div className="text-xs text-[#64748B]">{node.sub}</div>
+                        </button>
+
+                        {i < 3 && (
+                          <div className="flex justify-center text-[#94A3B8]">
+                            <ArrowRight className="w-4 h-4 hidden lg:block" />
+                            <ArrowDown className="w-4 h-4 lg:hidden" />
+                          </div>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+
+                <div className="px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-xs text-[#3C4F65]">
+                  <div className="flex items-center gap-2.5">
+                    <KeyRound className="w-4 h-4 text-[#635BFF] shrink-0" />
+                    <span>
+                      {activeSetupStep === 0
+                        ? 'Step 1: You choose your hard cap (€180), ask-first threshold (€150), and allowed categories once — no raw card number is ever shared with the AI.'
+                        : activeSetupStep === 1
+                          ? 'Step 2: Both you and the AI agent cryptographically co-sign the exact rule hash (SRHP/1.0 + Ed25519), proving the agent understood what it must refuse.'
+                          : activeSetupStep === 2
+                            ? 'Step 3: Stripe issues a scoped Shared Payment Token (spt_test_*) locked to your max amount, merchant rules, and expiry timer.'
+                            : 'Step 4 (Optional): Signet scans past Stripe charges to spot repeating bills (like Hetzner €119/mo) so you can co-sign +10% auto-approval rules.'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(activeSetupStep === 3 ? 'patterns' : 'handshake')}
+                    className="inline-flex items-center gap-1 font-semibold text-[#635BFF] hover:text-[#5046E5] shrink-0 cursor-pointer"
+                  >
+                    {activeSetupStep === 3 ? 'Open Auto-Pay Bills' : 'Open Spending Rules'}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* C. Deep-Dive Technical Judge Studio Bar */}
+              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-0.5">
+                  <div className="font-display text-sm font-bold text-[#0A2540]">
+                    Inspect Cryptography &amp; Stripe APIs
+                  </div>
+                  <div className="text-xs text-[#64748B]">
+                    Ed25519 RFC 9421 signatures, AP2 cart hashes, learned monthly bills, Radar DSL,
+                    and live webhooks.
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {(
+                    [
+                      ['handshake', 'Spending Rules & SPT'],
+                      ['attack', '4-Stage Attack Lab'],
+                      ['patterns', 'Auto-Pay Bills'],
+                      ['ledger', 'History & Radar'],
+                    ] as const
+                  ).map(([view, label]) => (
+                    <button
+                      key={view}
+                      type="button"
+                      onClick={() => onNavigate(view)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#635BFF] hover:text-[#635BFF] text-[#0A2540] transition-colors cursor-pointer"
+                    >
+                      {label}
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
     </div>
   );
