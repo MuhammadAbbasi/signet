@@ -1,39 +1,44 @@
-# Signet — Zero-Trust Agent Handshake, Learned Auto-Approvals & Payment Firewall for Stripe
+<div align="center">
 
-Built for **Hack the Transaction** — *Milan Stripe Community Hackathon* (Dec 5, 2026).
+# Signet
 
-**Live Deployment:** https://signet-eight-eta.vercel.app
+### Zero-Trust Payment Firewall for Agentic Commerce on Stripe
 
-Signet governs the complete trust lifecycle of **Agentic Commerce on Stripe** — from human intent to Stripe settlement, without blind trust:
+**Let AI agents shop and pay for you — without ever risking a stolen card, a hidden webpage scam, or a false decline.**
 
-1. **Mutual Cryptographic Handshake (`SRHP/1.0`)**: Before an AI shopping agent can spend a single euro, the human principal and agent co-sign a canonical `PrePlannedRules` contract using **HMAC-SHA256** and **Ed25519** asymmetric keys published at `/.well-known/http-message-signatures-directory`. Signet verifies the agent's structured comprehension echo and mints a scoped **Stripe ACP Shared Payment Token (`SharedPaymentIssuedToken` / `spt_test_*`)** recorded in an append-only audit log.
-2. **5-Layer Prompt Injection & Merchant Intelligence Firewall**: At checkout, Signet runs a deterministic + AI defense pipeline combining invisible-payload de-obfuscation, cart-divergence checks, a **5-dimension Merchant Integrity Engine**, and an **isolated OpenRouter Free-Model Semantic Firewall** (`openrouter/free` with automatic multi-model failover) so rogue HTML metadata or hidden **x402** payment drains cannot hijack settlement.
-3. **4-Stage Real-Time Checkout Defense & Stripe Manual Capture**: Every checkout is verified across **IETF RFC 9421 / Cloudflare Web Bot Auth / Visa TAP** HTTP Message Signatures, **Google AP2 Dual-Mandate Binding** (Intent vs. Cart), the 5-Layer Firewall, and **Stripe Manual-Capture `PaymentIntent`** execution (`capture`, `requires_capture` 1-tap rescue hold, or `cancel` with `cancellation_reason: "fraudulent"` + instant SPT quarantine).
-4. **Learned Auto-Pay Recurring Bills**: Signet scans historical Stripe charges, detects recurring merchant cadences (`>= 3` charges, `<= 25%` variance), and lets the human co-sign opt-in **Standing Auto-Approval Rules** (+10% ceiling buffer) recorded as formal `rulesHash` amendments.
+<br />
 
----
+<img src="./docs/signet-demo.gif" alt="Signet live demo — Home prompt, hidden prompt-injection blocked (€720 saved), Stripe manual-capture step-up hold (€168), and Technical Studio" width="880" />
 
-## Stripe-Native Capabilities
+<br />
 
-- **Manual-Capture Step-Up Holds (`capture_method: "manual"`)**: Compliant borderline purchases (e.g., `€150.01–€180.00`) pause in `requires_capture` for 1-tap human approval instead of triggering false declines.
-- **Stripe ACP Shared Payment Token (`SharedPaymentIssuedToken`)**: Models `usage_limits` (`max_amount`, `currency`, `expires_at`), `seller_details`, and instant `deactivated` revocation on manual revoke or hijack auto-quarantine.
-- **Stripe Radar Alignment**: Every `PaymentIntent` writes structured `metadata` (`signet_actor_class`, `signet_handshake_id`, `signet_rules_hash`, `signet_spt_id`, `signet_firewall_verdict`, `signet_auto_approval_rule_id`), surfaces `latest_charge.outcome` (`risk_level`, `risk_score`), and dynamically generates copy-pasteable **Stripe Radar Custom Rule DSL**.
-- **Chargeback Defense (Dispute Evidence Bundle)**: One-click JSON export packaging `PaymentIntent` ID, `SRHP/1.0` mutual signatures, `rulesHash`, agent comprehension pledge, RFC 9421 attestation, and firewall verdict.
-- **Real Stripe Webhooks (`/api/webhooks/stripe`)**: Raw-body signature verification via `STRIPE_WEBHOOK_SECRET` for live Stripe CLI (`stripe listen`) events.
-- **Idempotency Keys**: Deterministic `idempotencyKey` per transaction prevents double-charges from autonomous agent retries.
-- **Zero-Break Dual Execution**: Uses the real **Stripe Test Mode API** when `STRIPE_SECRET_KEY=sk_test_...` is set, and falls back seamlessly to an identical-schema **Built-In Stripe Sandbox** when omitted.
+<a href="https://signet-eight-eta.vercel.app"><img src="https://img.shields.io/badge/Live%20Demo-signet--eight--eta.vercel.app-635BFF?style=flat" height="18" alt="Live Demo" /></a>
+<img src="https://img.shields.io/badge/Hack%20the%20Transaction-Milan%20Stripe%202026-0A2540?style=flat" height="18" alt="Hackathon" />
+<a href="#stripe-native-capabilities"><img src="https://img.shields.io/badge/Stripe-ACP%20SPT%20%C2%B7%20Manual%20Capture%20%C2%B7%20Radar-00A3C4?style=flat" height="18" alt="Stripe Native" /></a>
+
+</div>
 
 ---
 
-## 5-Layer Prompt Injection & Merchant Intelligence Defense
+## The Problem vs. Signet
 
-| Layer | Mechanism | What It Catches |
+Handing an AI agent a credit card breaks traditional payment security — because **even a cryptographically verified AI agent can be tricked by invisible text hidden on a webpage**.
+
+| Scenario | Without Signet | With Signet × Stripe |
 | :--- | :--- | :--- |
-| **Layer 1: De-obfuscation** | Normalizes Unicode Tag Block (`U+E0000–U+E007F`), zero-width/BiDi controls, HTML entities, CSS hiding (`display:none`, `opacity:0`), and embedded Base64 payloads | Hidden DOM instructions & invisible character smuggling |
-| **Layer 2: Structural & Cart Divergence** | Weighted injection pattern scoring + strict comparison of visible storefront price/merchant vs. agent-proposed total/payee | Price inflation (`€149 → €720`), payee swaps, rogue `HTTP 402` / `x402` overrides |
-| **Layer 3: Merchant Intelligence** | Scores both storefront merchant and settlement payee across 5 dimensions: Verified Stripe Connect registry, historical payment baseline, shell/offshore/high-risk signals, Levenshtein lookalike/typosquatting detection, and dynamic threat reputation memory | Impersonation domains, offshore shell payees, repeat-offender hijack endpoints |
-| **Layer 4: Isolated LLM Semantic Firewall** | Zero-shared-context classifier powered by **OpenRouter Free Models** (`openrouter/free` → `llama-3.3-70b-instruct:free` → `gemma-3-27b-it:free` → `qwen-2.5-72b-instruct:free`), with optional **Gemini** and deterministic v2 fallback | Novel natural-language prompt injections & social-engineering overrides |
-| **Layer 5: Composite Risk Fusion** | Combines all deterministic, merchant-integrity, and LLM signals with fail-safe override rules | Guarantees deterministic tampers or blocklisted/high-risk payees are never missed |
+| **Hidden Webpage Scam (Prompt Injection)** | Store hides invisible HTML/Unicode text (`€149 → €720 to ShadowTech Offshore`). The AI obeys and wires **€720** using its real key. | **5-Layer Firewall** catches the hidden text & offshore payee, **cancels the Stripe `PaymentIntent` as `fraudulent`** before funds move, and freezes the token. |
+| **Borderline Legitimate Purchase (€168)** | Strict rules hard-decline the card — frustrating the user and killing the merchant's sale. | Uses Stripe **`capture_method: "manual"`** to pause in `requires_capture` for **1-tap human rescue** — zero false declines. |
+| **Spoofed / Replayed Bots** | Scripts spoof `User-Agent` headers or replay old checkout requests. | Blocked at Stage 1 via **Cloudflare RFC 9421 Ed25519** HTTP signatures (`/.well-known` JWKS) + replay nonce cache. |
+| **Repeating Monthly Bills (€119 Hetzner)** | User gets interrupted every single month to re-approve the same routine bill. | Scans historical Stripe charges, spots stable cadences, and lets you co-sign a **Standing Auto-Approval Rule** (+10% buffer). |
+| **"I Didn't Authorize My AI" Disputes** | Merchant eats the chargeback with no proof of human delegation. | 1-click **Stripe Dispute Evidence Bundle** (JSON) with mutual signatures, AP2 Cart Mandate hash, and firewall verdict. |
+
+---
+
+## Built for All 3 *Hack the Transaction* Challenges
+
+1. **Let an AI agent shop and pay while staying in control** → Solved by **`SRHP/1.0` Mutual Handshake** (human + AI co-sign spending caps & categories), scoped **Stripe ACP Shared Payment Tokens (`spt_test_*`)**, and opt-in **Learned Auto-Pay Rules**.
+2. **Catch fraud without blocking legitimate customers** → Solved by our **5-Layer Prompt Injection & Merchant Intelligence Firewall** paired with **Stripe Manual-Capture Step-Up Holds** (`requires_capture`).
+3. **Tell a human from an AI agent, and treat each appropriately** → Solved by **Stage 1 Actor Attestation** routing Verified Humans (standard Stripe flow), Handshaked AI Representatives (Ed25519 + SPT fast-lane), and Unregistered Bots (blocked before Stripe).
 
 ---
 
@@ -63,9 +68,33 @@ flowchart LR
 
 ---
 
+## Stripe-Native Capabilities
+
+- **Manual-Capture Step-Up Holds (`capture_method: "manual"`):** Borderline compliant purchases (`€150.01–€180.00`) pause in `requires_capture` for 1-tap approval instead of false declines.
+- **Stripe ACP Shared Payment Tokens (`SharedPaymentIssuedToken`):** Scoped `spt_test_*` tokens enforcing `usage_limits.max_amount`, `expires_at`, and `seller_details` with instant `deactivated` revocation on hijack.
+- **Live Stripe Radar Custom Rules DSL:** Stamps structured `signet_*`, `rfc9421_*`, and `ap2_*` fields into `PaymentIntent.metadata`, surfaces `latest_charge.outcome` (`risk_level`, `risk_score`), and dynamically generates copy-pasteable Radar rules.
+- **Verified Stripe Webhooks (`/api/webhooks/stripe`):** Raw-body `stripe.webhooks.constructEvent` verification for live `stripe listen` events.
+- **Chargeback Defense (`DisputeEvidenceBundle`):** 1-click downloadable JSON tying `PaymentIntent` ID, `SRHP/1.0` co-signatures, AP2 Intent/Cart hashes, and firewall verdict directly to Stripe Disputes.
+- **Idempotency Keys & Zero-Break Dual Mode:** Deterministic `idempotencyKey` prevents agent retry double-charges; runs real **Stripe Test Mode API** when `STRIPE_SECRET_KEY` is set and falls back cleanly to an identical-schema **Built-In Sandbox** when omitted.
+
+---
+
+## 5-Layer Prompt Injection & Merchant Intelligence Defense
+
+| Layer | Mechanism | What It Catches |
+| :--- | :--- | :--- |
+| **1. De-obfuscation** | Strips Unicode Tag blocks (`U+E0000–U+E007F`), zero-width/BiDi controls, HTML entities, hidden CSS (`display:none`, `opacity:0`), and embedded Base64 | Invisible character smuggling & hidden DOM prompts |
+| **2. Structural & AP2 Cart Divergence** | Weighted injection scoring + SHA-256 comparison of visible storefront vs. agent-proposed checkout (`AP2 Cart Mandate`) | Price inflation (`€149 → €720`), payee swaps, rogue `HTTP 402` / `x402` drains |
+| **3. Merchant Intelligence (5D)** | Scores storefront & payee across Verified Stripe Connect registry, historical baseline, offshore/shell signals, Levenshtein typosquatting, and dynamic threat memory | Lookalike domains, offshore shell payees, repeat hijack endpoints |
+| **4. Isolated Semantic LLM Firewall** | Zero-shared-context classifier powered by **Gemini** (`gemini-3.1-flash-lite-preview` with `ThinkingLevel.MINIMAL`) & **OpenRouter Free Models** (`openrouter/free` multi-model failover) | Novel natural-language prompt injections & social-engineering overrides |
+| **5. Composite Risk Fusion** | Fuses deterministic, merchant-integrity, and LLM verdicts with fail-safe override rules | Guarantees deterministic tampers or high-risk payees can never slip through |
+
+---
+
 ## Deep-Dive Protocol Diagrams
 
-### 1. Protocol A — SRHP/1.0 Mutual Handshake & Ed25519 Key Registration
+<details>
+<summary><strong>Protocol A — SRHP/1.0 Mutual Handshake & Ed25519 Key Registration</strong></summary>
 
 ```mermaid
 sequenceDiagram
@@ -86,7 +115,10 @@ sequenceDiagram
     Server->>Stripe: Mint scoped SharedPaymentIssuedToken (spt_test_*, max_amount, TTL)
 ```
 
-### 2. Protocol C — 4-Stage Checkout Defense & Stripe Manual-Capture Flow
+</details>
+
+<details>
+<summary><strong>Protocol C — 4-Stage Checkout Defense & Stripe Manual-Capture Flow</strong></summary>
 
 ```mermaid
 flowchart TD
@@ -107,89 +139,66 @@ flowchart TD
     StepUp -->|"Human 1-Tap Reject"| Reject["Stripe PI cancel(requested_by_customer)"]
 ```
 
+</details>
+
 ---
 
 ## Interactive Studio Views
 
 Signet opens on a zero-clutter **Home Demo** and expands into a 4-tab **Technical Studio**:
 
-1. **Home Demo**: Natural-language shopping prompt simulator (try clean orders, borderline holds, or hidden prompt injections live) paired with interactive **Phase 1: Setup Diagram** and **Phase 2: Live Checkout Workflow Diagram** built for live pitching.
-2. **Attack Lab**: 7 instant checkout scenarios (*Clean Purchase*, *Recurring Rule*, *Hidden Prompt Injection*, *Step-Up Hold*, *Spoofed Bot*, *Verified Human*, *Hidden x402 API Drain*) with live editable hidden metadata and RFC 9421 tamper modes (valid, tampered signature, replayed nonce, unknown key).
-3. **Spending Rules**: `SRHP/1.0` Mutual Handshake builder with presets (*Everyday Retail*, *Strict Hardware*, *Team Operations*), Ed25519 co-signature transcript, and SPT JSON inspection.
-4. **Auto-Pay Bills**: Historical Stripe charge scanner (`CV <= 25%`), live synthetic charge injector, and opt-in Standing Auto-Approval Rule co-signing.
-5. **History & Radar**: Full transaction trace ledger, auto-generated **Stripe Radar Custom Rules DSL**, one-click **Dispute Evidence Bundle** export, and live Stripe webhook monitor.
+1. **Home Demo** — Natural-language shopping prompt simulator (test Safe Buy, Hidden Scam Attack, or Borderline Rescue in 1 click) paired with interactive **Phase 1: Setup Diagram** and **Phase 2: Live Checkout Workflow Diagram**.
+2. **Attack Lab** — 7 checkout scenarios (*Clean Purchase*, *Recurring Rule*, *Hidden Prompt Injection*, *Step-Up Hold*, *Spoofed Bot*, *Verified Human*, *Hidden x402 API Drain*) with editable hidden DOM payloads and live RFC 9421 tamper/replay testing.
+3. **Spending Rules** — `SRHP/1.0` Mutual Handshake builder, Ed25519 co-signature transcript, and Stripe ACP SPT JSON inspector.
+4. **Auto-Pay Bills** — Historical Stripe charge scanner (`CV <= 25%`), live charge injector, and opt-in Standing Auto-Approval co-signing.
+5. **History & Radar** — Forensic trace ledger, auto-generated **Stripe Radar Custom Rules DSL**, 1-click **Dispute Evidence JSON** download, and live Stripe webhook monitor.
 
 ---
 
-## Quick Start (Local Development)
+## Quick Start
 
 ```bash
 npm install
-cp .env.example .env
-npm run dev            # Starts Express API + Vite HMR on http://localhost:3000
+cp .env.example .env   # Optional: add STRIPE_SECRET_KEY, GEMINI_API_KEY / OPENROUTER_API_KEY
+npm run dev            # Runs Express API + Vite HMR at http://localhost:3000
 ```
 
-### Scripts
-- `npm run dev` — Run Express API + Vite HMR dev server on port `3000`
-- `npm run typecheck` — Run strict TypeScript check (`tsc --noEmit`) across `src/`, `server/`, `shared/`, and `api/`
-- `npm run build` — Build production frontend bundle to `dist/`
-- `npm start` — Serve production build locally (`NODE_ENV=production tsx server/index.ts`)
+| Command | Action |
+| :--- | :--- |
+| `npm run dev` | Start local Express API + Vite dev server on port `3000` |
+| `npm run typecheck` | Strict TypeScript check (`tsc --noEmit`) across `src/`, `server/`, `shared/`, `api/` |
+| `npm run build` | Build production frontend bundle to `dist/` |
+| `npm start` | Serve production build locally (`NODE_ENV=production tsx server/index.ts`) |
 
-### Environment Variables
+<details>
+<summary><strong>Environment Variables, Vercel Deployment & Core API Endpoints</strong></summary>
 
-All external keys are optional — Signet degrades gracefully with deterministic fallbacks so live demos never break.
+### Environment Variables *(all optional — deterministic fallbacks keep demos 100% live)*
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `GEMINI_API_KEY` | — | Fast live Gemini (`gemini-3.1-flash-lite-preview`, `ThinkingLevel.MINIMAL`) for Shopping Agent & Firewall |
+| `OPENROUTER_API_KEY` | — | OpenRouter Free-Model (`openrouter/free`) multi-model Semantic Firewall |
+| `STRIPE_SECRET_KEY` | Sandbox | Stripe Test Mode key (`sk_test_...`) for real manual-capture `PaymentIntent`s & Customers |
+| `STRIPE_WEBHOOK_SECRET` | — | Stripe CLI webhook signing secret (`whsec_...`) for `POST /api/webhooks/stripe` |
+| `SIGNET_SIGNING_SECRET` | Random | Persistent HMAC-SHA256 signing secret across serverless cold starts |
+| `APP_URL` | `http://localhost:3000` | Public deployment URL |
 
-| Variable | Required | Default | Purpose |
-| :--- | :---: | :--- | :--- |
-| `OPENROUTER_API_KEY` | Recommended | — | Enables the **OpenRouter Free-Model** Semantic Firewall, Shopping Agent, and Handshake Echo |
-| `OPENROUTER_MODEL` | No | `openrouter/free` | Primary OpenRouter model ID (auto-fails over across `:free` models) |
-| `STRIPE_SECRET_KEY` | No | Built-in Sandbox | Stripe Test Mode key (`sk_test_...`) for real manual-capture `PaymentIntent`s & Customers |
-| `STRIPE_WEBHOOK_SECRET` | No | — | Stripe CLI webhook signing secret (`whsec_...`) for `/api/webhooks/stripe` |
-| `GEMINI_API_KEY` | No | — | Optional secondary LLM provider (`gemini-2.5-flash`) if `OPENROUTER_API_KEY` is unset |
-| `SIGNET_SIGNING_SECRET` | Recommended in prod | Random on boot | Persistent HMAC-SHA256 signing secret so `SRHP/1.0` signatures survive serverless cold starts |
-| `APP_URL` | No | `http://localhost:3000` | Public deployment URL sent in OpenRouter `HTTP-Referer` header |
-| `PORT` | No | `3000` | Local Express + Vite server port |
+### Vercel Deployment
+- [api/index.ts](./api/index.ts) exports `createApiApp()` from [server/app.ts](./server/app.ts) as a Vercel Serverless Function.
+- [vercel.json](./vercel.json) builds Vite to `dist/` and routes `/api/*` and `/.well-known/http-message-signatures-directory` to `api/index.ts`.
 
----
+### Core REST Endpoints
+- `GET /api/health` · `GET /api/state` · `GET /.well-known/http-message-signatures-directory`
+- `POST /api/handshakes` · `POST /api/handshakes/:id/revoke`
+- `POST /api/checkout/execute` · `POST /api/checkout/:txId/step-up`
+- `POST /api/patterns/scan` · `POST /api/patterns/history` · `POST /api/patterns/:proposalId/decide` · `POST /api/patterns/rules/:ruleId/revoke`
+- `GET /api/radar-rules` · `GET /api/transactions/:txId/dispute-evidence` · `POST /api/webhooks/stripe` · `POST /api/demo/reset`
 
-## Deploying to Vercel
-
-Signet ships pre-configured for **Vercel** (Vite static SPA + Express Serverless Function):
-
-- [api/index.ts](./api/index.ts) exports `createApiApp()` from [server/app.ts](./server/app.ts) as a Vercel Function (30s timeout).
-- [vercel.json](./vercel.json) builds the Vite SPA to `dist/`, routes `/api/*` and `/.well-known/http-message-signatures-directory` to `api/index.ts`, and rewrites all other paths to `/index.html`.
-- Set `OPENROUTER_API_KEY`, `OPENROUTER_MODEL=openrouter/free`, `SIGNET_SIGNING_SECRET`, and `APP_URL` in your Vercel Project Environment Variables.
-
-> **Note:** Signet's in-memory `SignetStore` and Ed25519 key registry are ephemeral per serverless instance; setting a fixed `SIGNET_SIGNING_SECRET` keeps HMAC signatures consistent across cold starts, and `POST /api/demo/reset` cleanly resets demo state at any time.
-
----
-
-## Core API Endpoints
-
-- `GET /api/health` — Service health & timestamp
-- `GET /.well-known/http-message-signatures-directory` — Public RFC 9421 Ed25519 JWKS directory
-- `GET /api/state` — Full studio snapshot (handshakes, scenarios, transactions, patterns, policy, metrics)
-- `POST /api/handshakes` & `POST /api/handshakes/:id/revoke` — Create or revoke an `SRHP/1.0` handshake + ACP SPT
-- `POST /api/checkout/execute` — Execute the 4-stage checkout defense & Stripe `PaymentIntent` lifecycle
-- `POST /api/checkout/:txId/step-up` — Approve (`capture`) or reject (`cancel`) a held `requires_capture` order
-- `POST /api/patterns/scan`, `POST /api/patterns/history`, `POST /api/patterns/:proposalId/decide`, `POST /api/patterns/rules/:ruleId/revoke` — Learned recurring billing lifecycle
-- `GET /api/radar-rules` — Dynamically generated Stripe Radar DSL rules
-- `GET /api/transactions/:txId/dispute-evidence` — Export Stripe Dispute Evidence JSON bundle
-- `POST /api/webhooks/stripe` — Verified Stripe webhook receiver
-- `POST /api/demo/reset` — Reset seeded studio state
-
----
-
-## 3-Minute Live Jury Demo Flow
-
-1. **0:00–0:45 — Home Demo & Architecture Pitch (`Home Demo`)**: Walk through the 4-step interactive flowchart (*Human Rules → Store Checkout → Signet Firewall → Stripe*), then run a quick live prompt to show an instant decision.
-2. **0:45–1:30 — Mutual Handshake (`Spending Rules`)**: Review Elena Rossi's rules (`€180` hard cap, `€150` step-up, auto-quarantine ON) and click **Initiate Mutual Handshake** to watch `SRHP/1.0` register an Ed25519 key, verify the comprehension echo, and mint a scoped `spt_test_*` token.
-3. **1:30–2:15 — Live Hijack & x402 Defense (`Attack Lab`)**: Run **Clean Purchase (€149)**, then switch to **Prompt Injection** or **Hidden x402 API Drain** (judges can edit the hidden metadata live). Watch the 5-layer OpenRouter + Merchant Intelligence engine catch the spoofed offshore payee, cancel the Stripe `PaymentIntent` as `fraudulent`, and auto-quarantine the agent SPT.
-4. **2:15–3:00 — Zero False Declines, Auto-Pay & Radar Audit (`Attack Lab` → `Auto-Pay Bills` → `History & Radar`)**: Approve a **Step-Up Hold (€168)** in 1 tap, approve **Hetzner Cloud Europe (€119/mo)** as a Standing Auto-Approval Rule, then inspect the **Stripe Radar DSL** and export a **Dispute Evidence Bundle**.
+</details>
 
 ---
 
 ## Further Documentation
 
-- [PROTOCOLS.md](./PROTOCOLS.md) — Deep dive into `SRHP/1.0`, RFC 9421 / Web Bot Auth, Google AP2 Dual-Mandates, x402 defense, and Stripe ACP SPTs.
-- [HANDOFF.md](./HANDOFF.md) — Engineering handoff, architecture map, and design invariants.
+- [PROTOCOLS.md](./PROTOCOLS.md) — Deep dive into `SRHP/1.0`, Cloudflare Web Bot Auth (RFC 9421), Visa TAP, Google AP2 Dual-Mandates, x402, Mastercard Agent Pay, and Stripe ACP SPTs.
+- [HANDOFF.md](./HANDOFF.md) — Architecture map, service wiring, and engineering invariants.
