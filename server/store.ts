@@ -1165,13 +1165,17 @@ class SignetStore {
       ap2Mandate.mandateMatch &&
       merchantIntegrityOk;
 
+    const exceedsSoftThreshold =
+      this.routingPolicy.requireStepUpOverThreshold &&
+      finalAttemptedCents > hs.rules.stepUpThresholdCents;
+    const merchantRequiresStepUp = merchantIntegrity.recommendation === 'step_up';
+
     const requiresStepUp =
       deterministicPass &&
       !matchedStandingRule &&
       (!this.routingPolicy.allowVerifiedAgentsFastLane ||
-        merchantIntegrity.recommendation === 'step_up' ||
-        (this.routingPolicy.requireStepUpOverThreshold &&
-          finalAttemptedCents > hs.rules.stepUpThresholdCents));
+        merchantRequiresStepUp ||
+        exceedsSoftThreshold);
 
     const checks = [
       {
@@ -1216,7 +1220,11 @@ class SignetStore {
           : !this.routingPolicy.allowVerifiedAgentsFastLane
             ? 'Agent fast-lane paused by global routing policy (routing to step-up hold)'
             : requiresStepUp
-              ? `No standing rule; exceeds €${(hs.rules.stepUpThresholdCents / 100).toFixed(2)} soft step-up`
+              ? exceedsSoftThreshold
+                ? `No standing rule; exceeds €${(hs.rules.stepUpThresholdCents / 100).toFixed(2)} soft step-up`
+                : merchantRequiresStepUp
+                  ? `Unverified merchant (${merchantIntegrity.effectiveScore}/100 · ${merchantIntegrity.effectiveTier}) — requires 1-tap human confirmation`
+                  : 'Routed to step-up manual review'
               : 'Standard compliant transaction',
       },
     ];
@@ -1241,7 +1249,9 @@ class SignetStore {
           : requiresStepUp
             ? !this.routingPolicy.allowVerifiedAgentsFastLane
               ? 'Agent fast-lane is disabled in global routing policy — holding compliant order in Stripe requires_capture for human approval.'
-              : `Compliant under €${(hs.rules.maxSingleTxCents / 100).toFixed(2)} hard cap, but crosses €${(hs.rules.stepUpThresholdCents / 100).toFixed(2)} soft threshold — routing to Stripe manual-capture hold.`
+              : exceedsSoftThreshold
+                ? `Compliant under €${(hs.rules.maxSingleTxCents / 100).toFixed(2)} hard cap, but crosses €${(hs.rules.stepUpThresholdCents / 100).toFixed(2)} soft threshold — routing to Stripe manual-capture hold.`
+                : `Order is within your €${(hs.rules.stepUpThresholdCents / 100).toFixed(2)} limit, but "${finalPayee}" is an unverified merchant (${merchantIntegrity.effectiveScore}/100 · ${merchantIntegrity.effectiveTier}) — holding in Stripe requires_capture for 1-tap confirmation.`
             : 'All pre-planned rules, AP2 Cart Mandate, and Stripe ACP SPT limits satisfied.',
       checks,
     };

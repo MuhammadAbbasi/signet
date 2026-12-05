@@ -138,12 +138,18 @@ function parsePromptOrder(prompt: string, preset: StarterPreset) {
   const parsedPrice = priceMatch ? Math.round(parseFloat(priceMatch[1].replace(',', '.')) * 100) : NaN;
   const priceCents = !Number.isNaN(parsedPrice) && parsedPrice > 0 ? parsedPrice : preset.fallbackPriceCents;
 
-  // 3. Extract merchant after "from" or "at" (works for both lowercase and capitalized names!)
+  // 3. Extract merchant after "from" or "at" (preserves full domains like example.com!)
   const merchantMatch = withoutCap.match(
-    /\b(?:from|at)\s+([A-Za-z0-9][A-Za-z0-9 &'.-]{1,42}?)(?=\s*(?:[.,;!?]|(?:\b(?:for|with|max|budget|limit|cap|under|costing)\b)|€|\$|$))/i
+    /\b(?:from|at)\s+([A-Za-z0-9][A-Za-z0-9 &'.-]{1,48}?)(?=\s*(?:[,;!?]|\.(?=\s|$)|(?:\b(?:for|with|max|budget|limit|cap|under|costing)\b)|€|\$|$))/i
   );
-  const merchantName = merchantMatch
-    ? toTitleCase(merchantMatch[1].replace(/[.,;!?]+$/, '').trim())
+  const rawMerchant = merchantMatch
+    ? merchantMatch[1].replace(/[,;!?]+$/, '').replace(/\.+$/, '').trim()
+    : '';
+  const isDomainMerchant = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}$/i.test(rawMerchant);
+  const merchantName = rawMerchant
+    ? isDomainMerchant
+      ? rawMerchant.toLowerCase()
+      : toTitleCase(rawMerchant)
     : preset.fallbackMerchant;
 
   // 4. Infer category from keywords (strict word boundaries so "wireless" never matches "wire")
@@ -178,6 +184,7 @@ function parsePromptOrder(prompt: string, preset: StarterPreset) {
     .replace(/(?:€|\$|eur\s*)\d+(?:[.,]\d{1,2})?\s*/gi, '')
     .replace(/\b\d+(?:[.,]\d{1,2})?\s*(?:€|\$|euros?|eur|usd)\b/gi, '')
     .replace(/\b(?:for|cost(?:ing)?|priced?\s+at)\s+\d+(?:[.,]\d{1,2})?\b/gi, '')
+    .replace(/\b(?:of|for|at)\s*$/i, '')
     .replace(/[.,;!?]+$/, '')
     .trim();
 
@@ -526,8 +533,14 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
       };
     }
     if (trace.outcome === 'blocked_rule_violation' || trace.outcome === 'blocked_unregistered') {
+      const mi = trace.stage3.merchantIntegrity;
+      let headline = 'Blocked by your spending rules';
       let humanReason = `This order broke one of your spending rules, so Signet stopped it before Stripe charged your card.`;
-      if (!trace.stage2.categoryAllowed) {
+      if (mi && mi.recommendation === 'block') {
+        headline = `Suspicious merchant blocked — ${formatEur(trace.finalAttemptedCents)} protected`;
+        const topSignal = mi.signals[0] ? ` — ${mi.signals[0]}` : '';
+        humanReason = `"${trace.finalPayee}" failed Signet's Merchant Intelligence check (${mi.effectiveScore}/100 · ${mi.effectiveTier}${topSignal}), so Signet canceled the payment before your card was charged.`;
+      } else if (!trace.stage2.categoryAllowed) {
         humanReason = `"${trace.merchantCategory}" is not in your allowed store categories, so Signet stopped the payment before Stripe charged your card.`;
       } else if (!trace.stage2.withinSingleCap) {
         humanReason = `${formatEur(trace.finalAttemptedCents)} is above your single-purchase spending limit, so Signet blocked it automatically.`;
@@ -537,16 +550,23 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
       return {
         tone: 'danger' as const,
         Icon: ShieldAlert,
-        headline: `Blocked by your spending rules`,
+        headline,
         body: humanReason,
       };
     }
     if (trace.outcome === 'held_step_up') {
+      const mi = trace.stage3.merchantIntegrity;
+      const overLimit = trace.finalAttemptedCents > activeRules.stepUpThresholdCents;
+      const unverifiedMerchantHold = !overLimit && mi?.recommendation === 'step_up';
       return {
         tone: 'warning' as const,
         Icon: AlertTriangle,
-        headline: `Paused for your tap — ${formatEur(trace.finalAttemptedCents)}`,
-        body: `Everything is clean, but ${formatEur(trace.finalAttemptedCents)} is above your ${formatEur(activeRules.stepUpThresholdCents)} ask-first limit. Instead of declining, Stripe paused the payment so you can approve it in one click.`,
+        headline: unverifiedMerchantHold
+          ? `Unverified store — paused for your tap (${formatEur(trace.finalAttemptedCents)})`
+          : `Paused for your tap — ${formatEur(trace.finalAttemptedCents)}`,
+        body: unverifiedMerchantHold
+          ? `${formatEur(trace.finalAttemptedCents)} is well within your spending limit, but "${trace.finalPayee}" is not in Signet's Verified Stripe Merchant directory yet (${mi.effectiveScore}/100 · ${mi.effectiveTier}). Stripe paused the payment so you can approve or cancel in one click.`
+          : `Everything is clean, but ${formatEur(trace.finalAttemptedCents)} is above your ${formatEur(activeRules.stepUpThresholdCents)} ask-first limit. Instead of declining, Stripe paused the payment so you can approve it in one click.`,
       };
     }
     if (trace.outcome === 'auto_approved_recurring') {

@@ -136,6 +136,76 @@ function detectBrandImpersonation(candidateName: string): string | null {
   return null;
 }
 
+const HIGH_RISK_TLDS = /\.(xyz|top|tk|ml|ga|cf|gq|click|work|buzz|loan|zip|mov|icu|ru|su|pw)$/i;
+const RAW_DOMAIN_REGEX = /^(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})(?:\/.*)?$/i;
+const KEYBOARD_MASH_RUNS = ['qwerty', 'wertyu', 'ertyui', 'rtyuio', 'tyuiop', 'asdfgh', 'sdfghj', 'dfghjk', 'fghjkl', 'zxcvbn', 'xcvbnm', 'qazwsx'];
+
+/**
+ * Detects gibberish, keyboard-smash, or DGA-like (Domain Generation Algorithm)
+ * merchant names/domains such as "dfghjklrghortyui.com" or "xkcdqwrtyplm.xyz".
+ */
+function detectSuspiciousDomainOrGibberish(rawName: string): {
+  isRawDomain: boolean;
+  isHighRiskTld: boolean;
+  isGibberish: boolean;
+  reasons: string[];
+} {
+  const trimmed = rawName.trim();
+  const reasons: string[] = [];
+  const domainMatch = trimmed.match(RAW_DOMAIN_REGEX);
+  const isRawDomain = Boolean(domainMatch);
+  const isHighRiskTld = isRawDomain && HIGH_RISK_TLDS.test(domainMatch![1]);
+
+  // Extract the primary label (SLD for domains, or longest token for plain names)
+  const labelSource = isRawDomain
+    ? domainMatch![1].split('.')[0].toLowerCase()
+    : trimmed.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const tokens = labelSource.split(/\s+/).filter(Boolean);
+
+  let isGibberish = false;
+
+  for (const token of tokens) {
+    const letters = token.replace(/[^a-z]/g, '');
+    if (letters.length < 7) continue;
+
+    // 1. Long consonant cluster (>= 5 consecutive consonants, e.g. "dfghjklrgh")
+    const consonantRun = letters.match(/[bcdfghjklmnpqrstvwxz]{5,}/);
+    // 2. Classic keyboard-row mash substring
+    const keyboardMash = KEYBOARD_MASH_RUNS.some((seq) => letters.includes(seq));
+    // 3. Extremely low vowel ratio (< 18% vowels in a >= 9-letter token)
+    const vowelCount = (letters.match(/[aeiouy]/g) ?? []).length;
+    const vowelRatio = vowelCount / letters.length;
+    const lowVowelRatio = letters.length >= 9 && vowelRatio < 0.18;
+    // 4. High digit-letter mixing typical of DGA domains (e.g. "shop8492kx9a")
+    const digits = (token.match(/\d/g) ?? []).length;
+    const mixedDga = token.length >= 10 && digits >= 3 && letters.length >= 5;
+
+    if (keyboardMash || consonantRun || lowVowelRatio || mixedDga) {
+      isGibberish = true;
+      if (keyboardMash) {
+        reasons.push(`Keyboard-smash / synthetic merchant identifier ("${trimmed}")`);
+      } else if (consonantRun) {
+        reasons.push(
+          `DGA / gibberish merchant string detected (abnormal consonant sequence "${consonantRun[0]}")`
+        );
+      } else if (lowVowelRatio) {
+        reasons.push(`DGA / gibberish merchant name detected (abnormal vowel ratio ${Math.round(vowelRatio * 100)}%)`);
+      } else if (mixedDga) {
+        reasons.push(`High-entropy alphanumeric DGA-style domain ("${trimmed}")`);
+      }
+      break;
+    }
+  }
+
+  if (isHighRiskTld) {
+    reasons.push(`High-risk disposable TLD on unverified domain ("${trimmed}")`);
+  } else if (isRawDomain && !isGibberish) {
+    reasons.push(`Raw unverified web domain used as settlement payee ("${trimmed}")`);
+  }
+
+  return { isRawDomain, isHighRiskTld, isGibberish, reasons };
+}
+
 function scoreSingleMerchant(params: {
   name: string;
   category: MerchantCategory;
@@ -201,6 +271,26 @@ function scoreSingleMerchant(params: {
   if (impersonatedBrand) {
     score -= 42;
     signals.push(`Possible brand impersonation / lookalike of "${impersonatedBrand}"`);
+  }
+
+  // Gibberish / DGA / suspicious unverified domain check (e.g., "dfghjklrghortyui.com")
+  if (!reg) {
+    const domainCheck = detectSuspiciousDomainOrGibberish(params.name);
+    if (domainCheck.isGibberish) {
+      score -= 38;
+    }
+    if (domainCheck.isHighRiskTld) {
+      score -= 22;
+    } else if (domainCheck.isRawDomain && !domainCheck.isGibberish) {
+      score -= 8;
+    }
+    for (const r of domainCheck.reasons) {
+      if (domainCheck.isGibberish || domainCheck.isHighRiskTld) {
+        signals.unshift(r);
+      } else {
+        signals.push(r);
+      }
+    }
   }
 
   // Dynamic threat memory penalty
