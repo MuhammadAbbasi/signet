@@ -754,34 +754,34 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         )}
       </AnimatePresence>
 
-      {/* 3. SPACIOUS INTERACTIVE PITCH FLOWCHART */}
-      <section className="max-w-5xl mx-auto pt-4 space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1">
-            <div className="font-mono-tabular text-[11px] font-semibold uppercase tracking-wider text-[#635BFF]">
-              Interactive Flowchart · Click Any Step While Pitching
-            </div>
-            <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#0A2540]">
-              How Signet Protects Every AI Purchase on Stripe
+      {/* 3. ULTRA-SIMPLE INTERACTIVE PITCH FLOWCHART */}
+      <section className="max-w-4xl mx-auto pt-4 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-xl font-extrabold tracking-tight text-[#0A2540]">
+              How It Works in 4 Simple Steps
             </h2>
+            <p className="text-xs text-[#64748B]">
+              Click any step or pick an outcome to walk the audience through Signet.
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setIsTourPlaying((v) => !v)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A2540] hover:bg-[#123152] text-white cursor-pointer"
             >
               {isTourPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              {isTourPlaying ? 'Pause Tour' : 'Walkthrough'}
+              {isTourPlaying ? 'Pause' : 'Play'}
             </button>
 
-            <div className="inline-flex flex-wrap bg-[#EDF1F7] p-1 rounded-xl gap-1">
+            <div className="inline-flex bg-[#EDF1F7] p-1 rounded-lg gap-1">
               {(
                 [
                   ['scam', 'Scam Blocked'],
-                  ['stepup', 'Step-Up Hold'],
-                  ['safe', 'Safe Auto-Pay'],
+                  ['stepup', 'Paused'],
+                  ['safe', 'Paid'],
                 ] as const
               ).map(([pathId, label]) => {
                 const active = activeDiagramPath === pathId;
@@ -800,7 +800,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                             : 'stripe_capture'
                       );
                     }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                       active
                         ? pathId === 'scam'
                           ? 'bg-[#DC2626] text-white'
@@ -818,10 +818,9 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 lg:p-8 shadow-[0_12px_32px_-16px_rgba(10,37,64,0.08)] space-y-6">
-          {/* ROW 1: 3 Spacious Sequential Nodes with Clear Arrows */}
-          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1.2fr] gap-3 items-center">
-            {/* Step 1: User */}
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-5">
+          {/* Row 1: 3 Clean Boxes */}
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] gap-3 items-center">
             <button
               type="button"
               onClick={() => {
@@ -831,31 +830,23 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               className={`text-left rounded-xl border-2 p-4 transition-all cursor-pointer ${
                 selectedFlowNode === 'user'
                   ? 'border-[#0A2540] bg-[#F8FAFC] ring-4 ring-[#0A2540]/10'
-                  : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#94A3B8]'
+                  : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#CBD5E1]'
               }`}
             >
-              <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0A2540]">
-                  <UserCheck className="w-4 h-4 text-[#635BFF]" />
-                  Step 1 · You
-                </span>
-                <span className="font-mono-tabular text-[11px] text-[#64748B]">Setup once</span>
+              <div className="flex items-center gap-2 font-display text-sm font-bold text-[#0A2540]">
+                <UserCheck className="w-4 h-4 text-[#635BFF]" />
+                1. You Set Limits
               </div>
-              <div className="font-display text-sm font-bold text-[#0A2540]">
-                Set Spending Limits
+              <div className="text-xs text-[#64748B] mt-1">
+                €180 max · €150 ask-first
               </div>
-              <p className="text-xs text-[#425466] mt-1 leading-relaxed">
-                Co-sign €180 cap, €150 ask-first threshold &amp; mint a scoped Stripe token.
-              </p>
             </button>
 
-            {/* Connector 1 -> 2 */}
-            <div className="flex justify-center text-[#635BFF]">
+            <div className="flex justify-center text-[#94A3B8]">
               <ArrowRight className="w-5 h-5 hidden md:block" />
               <ArrowDown className="w-5 h-5 md:hidden" />
             </div>
 
-            {/* Step 2: AI Agent */}
             <button
               type="button"
               onClick={() => {
@@ -865,37 +856,27 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               className={`text-left rounded-xl border-2 p-4 transition-all cursor-pointer ${
                 selectedFlowNode === 'agent'
                   ? 'border-[#635BFF] bg-[#EEF2FF]/50 ring-4 ring-[#635BFF]/15'
-                  : activeDiagramPath === 'scam'
-                    ? 'border-[#FECACA] bg-[#FEF2F2]/50 hover:border-[#DC2626]'
-                    : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#94A3B8]'
+                  : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#CBD5E1]'
               }`}
             >
-              <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0A2540]">
-                  <Bot className="w-4 h-4 text-[#635BFF]" />
-                  Step 2 · AI Agent
-                </span>
-                <span className="font-mono-tabular text-[11px] text-[#64748B]">Ed25519</span>
+              <div className="flex items-center gap-2 font-display text-sm font-bold text-[#0A2540]">
+                <Bot className="w-4 h-4 text-[#635BFF]" />
+                2. AI Shops
               </div>
-              <div className="font-display text-sm font-bold text-[#0A2540]">
-                Shops on Store Website
-              </div>
-              <p className="text-xs text-[#425466] mt-1 leading-relaxed">
+              <div className="text-xs text-[#64748B] mt-1">
                 {activeDiagramPath === 'scam'
-                  ? 'Sees hidden HTML scam & tries to pay €720 to ShadowTech.'
+                  ? 'Tricked by hidden webpage scam'
                   : activeDiagramPath === 'stepup'
-                    ? 'Submits clean €168 express order (above €150 comfort limit).'
-                    : 'Submits clean €149 checkout matching the visible listing.'}
-              </p>
+                    ? 'Clean order over €150 limit'
+                    : 'Honest order under €150'}
+              </div>
             </button>
 
-            {/* Connector 2 -> 3 */}
-            <div className="flex justify-center text-[#635BFF]">
+            <div className="flex justify-center text-[#94A3B8]">
               <ArrowRight className="w-5 h-5 hidden md:block" />
               <ArrowDown className="w-5 h-5 md:hidden" />
             </div>
 
-            {/* Step 3: Signet 5-Layer Firewall */}
             <button
               type="button"
               onClick={() => {
@@ -905,76 +886,60 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               className={`text-left rounded-xl border-2 p-4 transition-all cursor-pointer bg-[#0A2540] text-white ${
                 selectedFlowNode === 'firewall'
                   ? 'border-[#A5B4FC] ring-4 ring-[#635BFF]/30'
-                  : 'border-[#635BFF] hover:border-[#A5B4FC]'
+                  : 'border-[#635BFF]'
               }`}
             >
-              <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A5B4FC]">
-                  <ShieldCheck className="w-4 h-4" />
-                  Step 3 · Signet Firewall
-                </span>
-                <span className="font-mono-tabular text-[11px] text-[#4ADE80]">Pre-Stripe</span>
+              <div className="flex items-center gap-2 font-display text-sm font-bold text-white">
+                <ShieldCheck className="w-4 h-4 text-[#A5B4FC]" />
+                3. Signet Checks
               </div>
-              <div className="font-display text-sm font-bold text-white">
-                5-Layer Security Inspection
+              <div className="text-xs text-[#CBD5E1] mt-1">
+                Rules + AI Scam + Merchant Trust
               </div>
-              <p className="text-xs text-[#CBD5E1] mt-1 leading-relaxed">
-                Checks Ed25519 signature, spending rules, OpenRouter AI prompt-injection scan &amp;
-                Merchant Integrity score.
-              </p>
             </button>
           </div>
 
-          {/* BRANCHING DECISION CONNECTOR */}
+          {/* Clean Center Arrow into 3 Simple Stripe Outcomes */}
           <div className="flex flex-col items-center">
-            <div className="w-0.5 h-5 bg-[#CBD5E1]" />
-            <div className="px-4 py-1.5 rounded-full bg-[#EDF1F7] border border-[#CBD5E1] text-xs font-semibold text-[#0A2540]">
-              Decision Gate: What does Signet tell Stripe to do?
-            </div>
-            {/* Clean 3-way SVG branching lines on desktop */}
             <svg
-              viewBox="0 0 900 44"
-              className="w-full h-11 hidden md:block"
+              viewBox="0 0 900 36"
+              className="w-full h-9 hidden md:block"
               fill="none"
               aria-hidden="true"
             >
-              {/* Left branch (Scam -> Block) */}
               <path
-                d="M450 0 V18 H150 V42"
+                d="M450 0 V14 H150 V34"
                 stroke={activeDiagramPath === 'scam' ? '#DC2626' : '#CBD5E1'}
                 strokeWidth={activeDiagramPath === 'scam' ? 3 : 2}
               />
               <polygon
-                points="144,34 156,34 150,44"
+                points="144,26 156,26 150,36"
                 fill={activeDiagramPath === 'scam' ? '#DC2626' : '#CBD5E1'}
               />
-              {/* Center branch (Borderline -> Hold) */}
               <path
-                d="M450 0 V42"
+                d="M450 0 V34"
                 stroke={activeDiagramPath === 'stepup' ? '#D97706' : '#CBD5E1'}
                 strokeWidth={activeDiagramPath === 'stepup' ? 3 : 2}
               />
               <polygon
-                points="444,34 456,34 450,44"
+                points="444,26 456,26 450,36"
                 fill={activeDiagramPath === 'stepup' ? '#D97706' : '#CBD5E1'}
               />
-              {/* Right branch (Clean -> Capture) */}
               <path
-                d="M450 0 V18 H750 V42"
+                d="M450 0 V14 H750 V34"
                 stroke={activeDiagramPath === 'safe' ? '#15803D' : '#CBD5E1'}
                 strokeWidth={activeDiagramPath === 'safe' ? 3 : 2}
               />
               <polygon
-                points="744,34 756,34 750,44"
+                points="744,26 756,26 750,36"
                 fill={activeDiagramPath === 'safe' ? '#15803D' : '#CBD5E1'}
               />
             </svg>
-            <ArrowDown className="w-5 h-5 text-[#94A3B8] my-1 md:hidden" />
+            <ArrowDown className="w-4 h-4 text-[#94A3B8] md:hidden" />
           </div>
 
-          {/* ROW 2: 3 Clear Stripe Outcome Branches */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Branch A: Fraud / Scam Blocked */}
+          {/* Row 2: 3 Simple Stripe Outcome Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <button
               type="button"
               onClick={() => {
@@ -982,27 +947,21 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                 setManualDiagramPath('scam');
                 setSelectedFlowNode('stripe_block');
               }}
-              className={`text-left rounded-xl border-2 p-4 transition-all cursor-pointer ${
+              className={`text-left rounded-xl border-2 p-3.5 transition-all cursor-pointer ${
                 activeDiagramPath === 'scam'
-                  ? 'border-[#DC2626] bg-[#FEF2F2] ring-4 ring-[#DC2626]/12'
-                  : 'border-[#E2E8F0] bg-[#F8FAFC] opacity-75 hover:opacity-100'
+                  ? 'border-[#DC2626] bg-[#FEF2F2]'
+                  : 'border-[#E2E8F0] bg-[#F8FAFC] opacity-65 hover:opacity-100'
               }`}
             >
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="font-mono-tabular text-[11px] font-bold text-[#B91C1C]">
-                  IF SCAM OR FAKE PAYEE
-                </span>
-                <XCircle className="w-4 h-4 text-[#DC2626]" />
+              <div className="flex items-center gap-2 font-display text-sm font-bold text-[#B91C1C]">
+                <XCircle className="w-4 h-4 shrink-0" />
+                Stripe Blocks &amp; Freezes
               </div>
-              <div className="font-display text-sm font-bold text-[#0A2540]">
-                Stripe Cancels (Fraudulent)
+              <div className="text-xs text-[#425466] mt-0.5">
+                €0 charged · Scam canceled
               </div>
-              <p className="text-xs text-[#425466] mt-1 leading-relaxed">
-                €0 leaves your card. Agent’s Stripe token is frozen &amp; Radar logs a fraud block.
-              </p>
             </button>
 
-            {/* Branch B: Borderline Step-Up Hold */}
             <button
               type="button"
               onClick={() => {
@@ -1010,28 +969,21 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                 setManualDiagramPath('stepup');
                 setSelectedFlowNode('stripe_hold');
               }}
-              className={`text-left rounded-xl border-2 p-4 transition-all cursor-pointer ${
+              className={`text-left rounded-xl border-2 p-3.5 transition-all cursor-pointer ${
                 activeDiagramPath === 'stepup'
-                  ? 'border-[#D97706] bg-[#FFFBEB] ring-4 ring-[#D97706]/15'
-                  : 'border-[#E2E8F0] bg-[#F8FAFC] opacity-75 hover:opacity-100'
+                  ? 'border-[#D97706] bg-[#FFFBEB]'
+                  : 'border-[#E2E8F0] bg-[#F8FAFC] opacity-65 hover:opacity-100'
               }`}
             >
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="font-mono-tabular text-[11px] font-bold text-[#B45309]">
-                  IF CLEAN, OVER €150 LIMIT
-                </span>
-                <AlertTriangle className="w-4 h-4 text-[#D97706]" />
+              <div className="flex items-center gap-2 font-display text-sm font-bold text-[#B45309]">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                Stripe Pauses for 1-Tap
               </div>
-              <div className="font-display text-sm font-bold text-[#0A2540]">
-                Stripe Pauses for Your 1-Tap
+              <div className="text-xs text-[#425466] mt-0.5">
+                Manual capture · Zero false declines
               </div>
-              <p className="text-xs text-[#425466] mt-1 leading-relaxed">
-                Held in manual capture (<code className="font-mono-tabular">requires_capture</code>
-                ). You tap Approve — zero false declines.
-              </p>
             </button>
 
-            {/* Branch C: Clean / Recurring Auto-Capture */}
             <button
               type="button"
               onClick={() => {
@@ -1039,102 +991,41 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                 setManualDiagramPath('safe');
                 setSelectedFlowNode('stripe_capture');
               }}
-              className={`text-left rounded-xl border-2 p-4 transition-all cursor-pointer ${
+              className={`text-left rounded-xl border-2 p-3.5 transition-all cursor-pointer ${
                 activeDiagramPath === 'safe'
-                  ? 'border-[#15803D] bg-[#F0FDF4] ring-4 ring-[#15803D]/15'
-                  : 'border-[#E2E8F0] bg-[#F8FAFC] opacity-75 hover:opacity-100'
+                  ? 'border-[#15803D] bg-[#F0FDF4]'
+                  : 'border-[#E2E8F0] bg-[#F8FAFC] opacity-65 hover:opacity-100'
               }`}
             >
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="font-mono-tabular text-[11px] font-bold text-[#15803D]">
-                  IF CLEAN &amp; UNDER LIMIT
-                </span>
-                <CheckCircle2 className="w-4 h-4 text-[#15803D]" />
+              <div className="flex items-center gap-2 font-display text-sm font-bold text-[#15803D]">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                Stripe Pays Instantly
               </div>
-              <div className="font-display text-sm font-bold text-[#0A2540]">
-                Stripe Captures Instantly
+              <div className="text-xs text-[#425466] mt-0.5">
+                Captured cleanly + dispute proof
               </div>
-              <p className="text-xs text-[#425466] mt-1 leading-relaxed">
-                Paid in milliseconds with Radar allow metadata &amp; full cryptographic dispute proof.
-              </p>
             </button>
           </div>
 
-          {/* CLICK-TO-INSPECT DETAIL BAR (Explains the selected flowchart step in plain English + live data) */}
+          {/* 1-Line Pitch Caption for Selected Node */}
           {(() => {
-            const detailMap = {
-              user: {
-                role: "User's Work",
-                title: 'Step 1 — You Define Guardrails Once (SRHP/1.0 Handshake)',
-                plain:
-                  'Before an AI agent can spend a single euro, you and the agent co-sign spending limits (€180 hard cap, €150 ask-first hold, allowed store categories). Stripe mints a scoped Shared Payment Token so the AI never sees your raw card number.',
-                tech: `Protocol: SRHP/1.0 · Active Cap: ${formatEur(activeHandshake?.rules.maxSingleTxCents ?? 18000)} · SPT: ${activeHandshake?.spt.id ?? 'spt_test_*'}`,
-              },
-              agent: {
-                role: 'AI Shopping Agent',
-                title: 'Step 2 — Agent Visits Store & Signs Checkout Request',
-                plain:
-                  'Your AI agent browses the merchant page and prepares a checkout. Even legitimate agents sign requests with their real Ed25519 key — which is why cryptographic identity alone cannot stop a webpage from tricking the AI with hidden text.',
-                tech: `RFC 9421 Ed25519 Key: ${activeHandshake?.agentKeyId ?? 'kid_ed25519_a94f'} · Last order: ${trace ? `${trace.merchantName} (${formatEur(trace.visiblePriceCents)})` : `${parsedOrder.merchantName} (${formatEur(parsedOrder.priceCents)})`}`,
-              },
-              firewall: {
-                role: "Signet's 5-Layer Firewall",
-                title: 'Step 3 — Prompt Defense (OpenRouter Free AI) + Merchant Intelligence',
-                plain:
-                  'Signet intercepts the checkout BEFORE Stripe charges you. It decodes hidden/obfuscated text, checks Merchant Integrity (Stripe verification, lookalike impersonation, price spikes, blocklist), and runs an isolated OpenRouter Free AI judge.',
-                tech: trace?.stage3.merchantIntegrity
-                  ? `Model: ${trace.stage3.modelUsed} · Merchant Integrity: ${trace.stage3.merchantIntegrity.effectiveScore}/100 (${trace.stage3.merchantIntegrity.effectiveTier}) · Risk: ${trace.stage3.defenseBreakdown?.compositeThreatScore ?? 0}/100`
-                  : '5 Layers: De-obfuscation · Rule & AP2 Hash Diff · OpenRouter Free LLM · Merchant Intelligence · Composite Risk Fusion',
-              },
-              stripe_block: {
-                role: "Stripe's Work (Fraud Defense)",
-                title: 'Outcome A — Fraud Canceled & Token Frozen Before Money Moves',
-                plain:
-                  'Signet tells Stripe to cancel the PaymentIntent with cancellation_reason="fraudulent" (no card hold), immediately deactivates the compromised ACP token, and flags the attacker payee in Merchant Intelligence + Stripe Radar.',
-                tech:
-                  trace && trace.outcome === 'blocked_hijack'
-                    ? `Live Result: ${trace.stage4.paymentIntentId} (canceled / fraudulent) · Saved ${formatEur(trace.finalAttemptedCents)}`
-                    : 'Stripe API: paymentIntents.cancel(fraudulent) + spt.status="deactivated" + Radar Custom Rule',
-              },
-              stripe_hold: {
-                role: "Stripe's Work (Zero False Declines)",
-                title: 'Outcome B — Manual-Capture Pause for Your 1-Tap Approval',
-                plain:
-                  'When a purchase is completely clean but crosses your €150 comfort limit, Stripe holds the authorization instead of declining it. You tap Approve in one click and the merchant keeps the sale.',
-                tech:
-                  trace && trace.outcome === 'held_step_up'
-                    ? `Live Result: ${trace.stage4.paymentIntentId} (requires_capture) · ${formatEur(trace.finalAttemptedCents)} waiting for tap`
-                    : 'Stripe API: capture_method="manual" → requires_capture → 1-click capture() or cancel()',
-              },
-              stripe_capture: {
-                role: "Stripe's Work (Instant Settlement)",
-                title: 'Outcome C — Safe Order or Learned Monthly Bill Settled Cleanly',
-                plain:
-                  'Clean orders under your limit — or recurring bills you co-signed (like Hetzner or Figma) — capture immediately in Stripe with full cryptographic proof attached for chargeback defense.',
-                tech:
-                  trace && (trace.outcome === 'captured' || trace.outcome === 'auto_approved_recurring')
-                    ? `Live Result: ${trace.stage4.paymentIntentId} (succeeded) · Paid ${formatEur(trace.finalAttemptedCents)} to ${trace.finalPayee}`
-                    : 'Stripe API: paymentIntents.capture() + Radar Allow Metadata + Dispute Evidence Bundle',
-              },
+            const captions = {
+              user: 'You set your max limit and comfort limit once — Stripe mints a scoped token so your AI never sees your real card.',
+              agent:
+                'Your AI shops on websites and signs requests with Ed25519 — even a trusted AI can be tricked by hidden text on a store page.',
+              firewall:
+                'Before Stripe charges you, Signet runs 5 checks: cryptographic proof, spending caps, OpenRouter AI scam detection, and Merchant Integrity.',
+              stripe_block:
+                'Scam or fake merchant caught: Stripe cancels the payment as fraudulent, freezes the AI token, and updates Radar.',
+              stripe_hold:
+                'Clean order above €150: instead of declining, Stripe holds funds in manual capture so you can approve in one tap.',
+              stripe_capture:
+                'Safe order or learned recurring bill: Stripe captures immediately with full cryptographic proof for zero chargebacks.',
             }[selectedFlowNode];
-
             return (
-              <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded bg-[#0A2540] text-white font-mono-tabular text-[10px] font-semibold uppercase">
-                      {detailMap.role}
-                    </span>
-                    <span className="font-display text-sm font-bold text-[#0A2540]">
-                      {detailMap.title}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#425466] leading-relaxed">{detailMap.plain}</p>
-                  <div className="font-mono-tabular text-[11px] text-[#635BFF] pt-0.5">
-                    {detailMap.tech}
-                  </div>
-                </div>
-                <CreditCard className="w-6 h-6 text-[#CBD5E1] shrink-0 hidden sm:block" />
+              <div className="px-4 py-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center gap-3 text-xs text-[#3C4F65]">
+                <CreditCard className="w-4 h-4 text-[#635BFF] shrink-0" />
+                <span>{captions}</span>
               </div>
             );
           })()}

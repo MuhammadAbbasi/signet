@@ -2,11 +2,14 @@ import React, { useEffect, useState } from 'react';
 import {
   ArrowLeftRight,
   ArrowRight,
+  Bot,
   CheckCircle2,
+  CreditCard,
   FileKey2,
   KeyRound,
   Loader2,
   ShieldCheck,
+  UserCheck,
 } from 'lucide-react';
 import {
   ALLOWED_CATEGORY_OPTIONS,
@@ -93,6 +96,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
     activeHandshake
   );
   const [showSptJson, setShowSptJson] = useState(false);
+  const [selectedPitchStep, setSelectedPitchStep] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
 
   // Keep transcript synced with global state (clears stale records after Demo Reset or Re-Handshake)
@@ -167,8 +171,115 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
 
   const currentRecord = displayedHandshake ?? activeHandshake;
 
+  const pitchSteps = [
+    {
+      num: '1',
+      title: 'You Set Limits',
+      tag: `${formatEur(rules.maxSingleTxCents)} max · ${formatEur(rules.stepUpThresholdCents)} ask-first`,
+      pitch:
+        'You define hard spending caps, a comfort threshold where Signet asks first, and allowed store categories once — in 15 seconds.',
+      Icon: UserCheck,
+      accent: 'bg-[#0A2540] text-white',
+    },
+    {
+      num: '2',
+      title: 'Mutual Co-Sign',
+      tag: 'Human + AI Ed25519',
+      pitch:
+        'Both you and the AI agent cryptographically sign the exact same rules contract, and the AI echoes back what it must refuse.',
+      Icon: Bot,
+      accent: 'bg-[#635BFF] text-white',
+    },
+    {
+      num: '3',
+      title: 'Stripe Mints Token',
+      tag: currentRecord ? `${currentRecord.spt.id.slice(0, 14)}…` : 'Scoped ACP SPT',
+      pitch:
+        'Stripe issues a scoped Shared Payment Token capped to your rules — the AI never sees your real card number and you can freeze it in 1 click.',
+      Icon: CreditCard,
+      accent: 'bg-[#00A3C4] text-white',
+    },
+    {
+      num: '4',
+      title: 'Firewall Guards Every Buy',
+      tag: 'Pay · Pause · Block',
+      pitch:
+        'At checkout, Signet blocks hidden webpage scams & fake merchants, pauses borderline orders for 1-tap approval, and lets safe orders settle cleanly.',
+      Icon: ShieldCheck,
+      accent: 'bg-[#15803D] text-white',
+    },
+  ];
+
+  const activePitchStep = pitchSteps[selectedPitchStep] ?? pitchSteps[0];
+
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    <div className="space-y-6">
+      {/* Simple 1-Glance Pitch Flowchart */}
+      <section className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-[15px] font-bold text-[#0A2540]">
+              How Signet Works — 4-Step Trust Flow
+            </h2>
+            <p className="text-xs text-[#64748B]">
+              Click any step while pitching to highlight what happens.
+            </p>
+          </div>
+          <span className="font-mono-tabular text-[11px] text-[#635BFF] font-medium">
+            User → AI → Signet → Stripe
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] gap-2.5 items-center">
+          {pitchSteps.map((step, idx) => {
+            const Icon = step.Icon;
+            const active = selectedPitchStep === idx;
+            return (
+              <React.Fragment key={step.num}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedPitchStep(idx)}
+                  className={`text-left p-3.5 rounded-xl border-2 transition-all cursor-pointer ${
+                    active
+                      ? 'border-[#635BFF] bg-[#EEF2FF]/50 shadow-xs'
+                      : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#CBD5E1]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${step.accent}`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-display text-xs font-bold text-[#0A2540] truncate">
+                        {step.num}. {step.title}
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-[#64748B] truncate">
+                        {step.tag}
+                      </div>
+                    </div>
+                  </div>
+                </button>
+                {idx < pitchSteps.length - 1 && (
+                  <div className="hidden md:flex justify-center text-[#94A3B8]">
+                    <ArrowRight className="w-4 h-4" />
+                  </div>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
+
+        <div className="px-4 py-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#3C4F65] flex items-center gap-2.5">
+          <span className="px-2 py-0.5 rounded bg-[#0A2540] text-white font-mono-tabular text-[10px] font-semibold shrink-0">
+            Step {activePitchStep.num}
+          </span>
+          <span>{activePitchStep.pitch}</span>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
       {/* Left Column: Pre-Planned Accepted Payment Rules Builder */}
       <form
         onSubmit={handleInitiateHandshake}
@@ -591,6 +702,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   );
