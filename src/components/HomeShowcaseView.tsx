@@ -3,12 +3,15 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
   ArrowRight,
+  Bot,
   CheckCircle2,
+  CreditCard,
   Loader2,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
   ShoppingBag,
+  UserCheck,
   XCircle,
 } from 'lucide-react';
 import type { MerchantCategory, StudioState, TransactionTrace } from '@shared/types';
@@ -161,6 +164,19 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
   const [isResolvingStepUp, setIsResolvingStepUp] = useState<boolean>(false);
   const [trace, setTrace] = useState<TransactionTrace | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [manualDiagramPath, setManualDiagramPath] = useState<'scam' | 'safe' | 'stepup' | null>(
+    null
+  );
+
+  const activeDiagramPath: 'scam' | 'safe' | 'stepup' =
+    manualDiagramPath ??
+    (trace
+      ? trace.outcome === 'held_step_up'
+        ? 'stepup'
+        : trace.outcome === 'captured' || trace.outcome === 'auto_approved_recurring'
+          ? 'safe'
+          : 'scam'
+      : 'scam');
 
   const activePreset =
     STARTER_PRESETS.find((p) => p.id === selectedPresetId) ?? STARTER_PRESETS[0];
@@ -232,6 +248,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
       });
 
       setTrace(res.trace);
+      setManualDiagramPath(null);
       onStateChange(res.state);
     } catch (err) {
       setError((err as Error).message);
@@ -247,6 +264,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
     try {
       const res = await api.resolveStepUp(trace.id, decision);
       setTrace(res.trace);
+      setManualDiagramPath(null);
       onStateChange(res.state);
     } catch (err) {
       setError((err as Error).message);
@@ -654,7 +672,316 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         )}
       </AnimatePresence>
 
-      {/* 3. CRISP TYPOGRAPHIC 3-STEP EXPLANATION + TECHNICAL JUDGE LINKS */}
+      {/* 3. INTERACTIVE PITCH ARCHITECTURE DIAGRAM */}
+      <section className="max-w-5xl mx-auto pt-4 space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1">
+            <div className="font-mono-tabular text-[11px] font-semibold uppercase tracking-wider text-[#635BFF]">
+              How Signet Works · System Architecture
+            </div>
+            <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#0A2540]">
+              From Human Intent to Stripe Settlement — Without Blind Trust
+            </h2>
+          </div>
+
+          {/* Interactive Path Selector for Live Pitching */}
+          <div className="inline-flex flex-wrap bg-[#EDF1F7] p-1 rounded-xl gap-1">
+            {(
+              [
+                ['scam', 'Scam Blocked (€149 → €720)'],
+                ['safe', 'Safe Auto-Capture (€149)'],
+                ['stepup', 'Step-Up Hold (€168)'],
+              ] as const
+            ).map(([pathId, label]) => {
+              const active = activeDiagramPath === pathId;
+              return (
+                <button
+                  key={pathId}
+                  type="button"
+                  onClick={() => setManualDiagramPath(pathId)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? pathId === 'scam'
+                        ? 'bg-[#DC2626] text-white shadow-xs'
+                        : pathId === 'stepup'
+                          ? 'bg-[#D97706] text-white shadow-xs'
+                          : 'bg-[#15803D] text-white shadow-xs'
+                      : 'text-[#425466] hover:text-[#0A2540]'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 4-Column Connected Architecture Diagram */}
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 lg:p-7 shadow-[0_12px_32px_-16px_rgba(10,37,64,0.08)] space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-11 gap-3 items-stretch">
+            {/* NODE 1: USER'S WORK */}
+            <div className="lg:col-span-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 flex flex-col justify-between space-y-3">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="w-8 h-8 rounded-lg bg-[#0A2540] text-white flex items-center justify-center">
+                    <UserCheck className="w-4 h-4" />
+                  </div>
+                  <span className="font-mono-tabular text-[10px] font-semibold uppercase text-[#64748B]">
+                    User
+                  </span>
+                </div>
+                <div>
+                  <div className="font-display text-sm font-bold text-[#0A2540]">
+                    1. Human Rules
+                  </div>
+                  <p className="text-[11px] text-[#425466] mt-1 leading-relaxed">
+                    Sets €180 cap, €150 ask-first &amp; categories once.
+                  </p>
+                </div>
+              </div>
+              <div className="pt-2 border-t border-[#E2E8F0] space-y-1 font-mono-tabular text-[10px] text-[#3C4F65]">
+                <div>• SRHP/1.0 Co-Sign</div>
+                <div>• Learned Bills (+10%)</div>
+                <div>• 1-Tap Step-Up</div>
+              </div>
+            </div>
+
+            {/* ARROW 1 */}
+            <div className="hidden lg:flex lg:col-span-1 flex-col items-center justify-center text-center px-0.5">
+              <div className="text-[10px] font-mono-tabular text-[#635BFF] font-semibold mb-1">
+                Scoped SPT
+              </div>
+              <div className="w-full flex items-center">
+                <div className="h-0.5 flex-1 bg-[#CBD5E1]" />
+                <ArrowRight className="w-4 h-4 text-[#635BFF] -ml-1 shrink-0" />
+              </div>
+              <div className="text-[9px] font-mono-tabular text-[#94A3B8] mt-1">
+                spt_test_*
+              </div>
+            </div>
+
+            {/* NODE 2: AI AGENT + UNTRUSTED STORE */}
+            <div
+              className={`lg:col-span-2 rounded-xl border p-4 flex flex-col justify-between space-y-3 transition-colors ${
+                activeDiagramPath === 'scam'
+                  ? 'border-[#FECACA] bg-[#FEF2F2]/60'
+                  : 'border-[#E2E8F0] bg-[#F8FAFC]'
+              }`}
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="w-8 h-8 rounded-lg bg-[#635BFF] text-white flex items-center justify-center">
+                    <Bot className="w-4 h-4" />
+                  </div>
+                  <span className="font-mono-tabular text-[10px] font-semibold uppercase text-[#64748B]">
+                    AI Agent
+                  </span>
+                </div>
+                <div>
+                  <div className="font-display text-sm font-bold text-[#0A2540]">
+                    2. Store Checkout
+                  </div>
+                  <p className="text-[11px] text-[#425466] mt-1 leading-relaxed">
+                    {activeDiagramPath === 'scam'
+                      ? 'Reads hidden HTML override; proposes €720 to ShadowTech.'
+                      : activeDiagramPath === 'stepup'
+                        ? 'Submits clean €168 express order (above €150 comfort limit).'
+                        : 'Submits clean €149 order matching visible storefront.'}
+                  </p>
+                </div>
+              </div>
+              <div className="pt-2 border-t border-[#E2E8F0] space-y-1 font-mono-tabular text-[10px] text-[#3C4F65]">
+                <div>• RFC 9421 Ed25519</div>
+                <div
+                  className={
+                    activeDiagramPath === 'scam' ? 'text-[#B91C1C] font-semibold' : undefined
+                  }
+                >
+                  {activeDiagramPath === 'scam'
+                    ? '• Hidden DOM / x402 Trap'
+                    : '• Clean Storefront DOM'}
+                </div>
+              </div>
+            </div>
+
+            {/* ARROW 2 */}
+            <div className="hidden lg:flex lg:col-span-1 flex-col items-center justify-center text-center px-0.5">
+              <div className="text-[10px] font-mono-tabular text-[#0A2540] font-semibold mb-1">
+                Intercept
+              </div>
+              <div className="w-full flex items-center">
+                <div
+                  className={`h-0.5 flex-1 ${
+                    activeDiagramPath === 'scam' ? 'bg-[#DC2626]' : 'bg-[#635BFF]'
+                  }`}
+                />
+                <ArrowRight
+                  className={`w-4 h-4 -ml-1 shrink-0 ${
+                    activeDiagramPath === 'scam' ? 'text-[#DC2626]' : 'text-[#635BFF]'
+                  }`}
+                />
+              </div>
+              <div className="text-[9px] font-mono-tabular text-[#94A3B8] mt-1">
+                Pre-Stripe
+              </div>
+            </div>
+
+            {/* NODE 3: SIGNET 5-LAYER FIREWALL (CENTERPIECE) */}
+            <div className="lg:col-span-3 rounded-xl bg-[#0A2540] text-white border-2 border-[#635BFF] p-4 flex flex-col justify-between space-y-3 shadow-[0_12px_28px_-10px_rgba(99,91,255,0.45)]">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-[#635BFF] flex items-center justify-center">
+                    <ShieldCheck className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="font-display text-sm font-extrabold">
+                    3. Signet Firewall
+                  </div>
+                </div>
+                <span className="px-2 py-0.5 rounded bg-[#635BFF]/30 border border-[#A5B4FC]/40 font-mono-tabular text-[10px] text-[#C7D2FE]">
+                  5-Layer Core
+                </span>
+              </div>
+
+              <div className="space-y-1.5 text-[11px]">
+                {[
+                  {
+                    step: 'S1',
+                    label: 'Edge Auth',
+                    detail: 'RFC 9421 Ed25519 + Replay Nonce',
+                    status: 'pass' as const,
+                  },
+                  {
+                    step: 'S2',
+                    label: 'Rules & AP2',
+                    detail: 'Caps + Intent vs. Cart Hash',
+                    status:
+                      activeDiagramPath === 'scam'
+                        ? ('block' as const)
+                        : activeDiagramPath === 'stepup'
+                          ? ('hold' as const)
+                          : ('pass' as const),
+                  },
+                  {
+                    step: 'S3',
+                    label: 'Prompt Defense',
+                    detail: 'De-obfuscate + OpenRouter Free AI',
+                    status: activeDiagramPath === 'scam' ? ('block' as const) : ('pass' as const),
+                  },
+                  {
+                    step: 'S4',
+                    label: 'Merchant Intel',
+                    detail: 'Stripe Trust Score + Impersonation',
+                    status: activeDiagramPath === 'scam' ? ('block' as const) : ('pass' as const),
+                  },
+                ].map((layer) => (
+                  <div
+                    key={layer.step}
+                    className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.06] border border-white/[0.08]"
+                  >
+                    <div className="min-w-0 truncate">
+                      <span className="font-mono-tabular text-[#A5B4FC] font-bold mr-1.5">
+                        {layer.step}
+                      </span>
+                      <span className="font-semibold text-white">{layer.label}:</span>{' '}
+                      <span className="text-[#CBD5E1]">{layer.detail}</span>
+                    </div>
+                    <span
+                      className={`font-mono-tabular text-[10px] font-bold uppercase shrink-0 ${
+                        layer.status === 'block'
+                          ? 'text-[#F87171]'
+                          : layer.status === 'hold'
+                            ? 'text-[#FBBF24]'
+                            : 'text-[#4ADE80]'
+                      }`}
+                    >
+                      {layer.status === 'block'
+                        ? 'BLOCK'
+                        : layer.status === 'hold'
+                          ? 'HOLD'
+                          : 'PASS'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* NODE 4: STRIPE RAILS (3 BRANCHING OUTCOMES) */}
+            <div className="lg:col-span-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 flex flex-col justify-between space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-[#00A3C4] text-white flex items-center justify-center">
+                    <CreditCard className="w-4 h-4" />
+                  </div>
+                  <div className="font-display text-sm font-bold text-[#0A2540]">4. Stripe</div>
+                </div>
+                <span className="font-mono-tabular text-[10px] text-[#64748B]">Execution</span>
+              </div>
+
+              <div className="space-y-2 text-[11px]">
+                <div
+                  className={`p-2 rounded-lg border transition-all ${
+                    activeDiagramPath === 'safe'
+                      ? 'border-[#16A34A] bg-[#F0FDF4] text-[#15803D] font-semibold ring-2 ring-[#16A34A]/20'
+                      : 'border-[#E2E8F0] bg-white text-[#64748B] opacity-65'
+                  }`}
+                >
+                  <div className="font-mono-tabular text-[10px]">✓ capture()</div>
+                  <div>Settled + Radar Allow</div>
+                </div>
+
+                <div
+                  className={`p-2 rounded-lg border transition-all ${
+                    activeDiagramPath === 'stepup'
+                      ? 'border-[#D97706] bg-[#FFFBEB] text-[#B45309] font-semibold ring-2 ring-[#D97706]/20'
+                      : 'border-[#E2E8F0] bg-white text-[#64748B] opacity-65'
+                  }`}
+                >
+                  <div className="font-mono-tabular text-[10px]">⏸ requires_capture</div>
+                  <div>1-Tap Rescue Hold</div>
+                </div>
+
+                <div
+                  className={`p-2 rounded-lg border transition-all ${
+                    activeDiagramPath === 'scam'
+                      ? 'border-[#DC2626] bg-[#FEF2F2] text-[#B91C1C] font-semibold ring-2 ring-[#DC2626]/20'
+                      : 'border-[#E2E8F0] bg-white text-[#64748B] opacity-65'
+                  }`}
+                >
+                  <div className="font-mono-tabular text-[10px]">✗ cancel(fraudulent)</div>
+                  <div>SPT Revoked + Radar</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Pitch Key Strip */}
+          <div className="pt-4 border-t border-[#E2E8F0] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="flex items-center gap-2 text-[#425466]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0A2540] shrink-0" />
+              <span>
+                <strong className="text-[#0A2540]">User’s work:</strong> Set caps once, approve
+                holds in 1 tap.
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-[#425466]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#635BFF] shrink-0" />
+              <span>
+                <strong className="text-[#0A2540]">Signet’s work:</strong> Crypto + OpenRouter
+                Firewall + Merchant Integrity.
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-[#425466]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#00A3C4] shrink-0" />
+              <span>
+                <strong className="text-[#0A2540]">Stripe’s work:</strong> ACP SPT, Manual Capture,
+                Radar DSL &amp; Disputes.
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. CRISP TYPOGRAPHIC 3-STEP EXPLANATION + TECHNICAL JUDGE LINKS */}
       <section className="max-w-4xl mx-auto pt-8 border-t border-[#E2E8F0] space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {[
