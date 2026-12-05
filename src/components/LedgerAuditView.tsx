@@ -3,7 +3,9 @@ import {
   Ban,
   Copy,
   Download,
+  ExternalLink,
   FileCheck2,
+  Radio,
   Search,
   Shield,
   X,
@@ -24,7 +26,7 @@ interface LedgerAuditViewProps {
   onStateChange: (next: StudioState) => void;
 }
 
-type SubTab = 'ledger' | 'handshakes' | 'policy';
+type SubTab = 'ledger' | 'handshakes' | 'policy' | 'webhooks';
 
 export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onStateChange }) => {
   const [subTab, setSubTab] = useState<SubTab>('ledger');
@@ -35,6 +37,17 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
   const [disputeBundle, setDisputeBundle] = useState<DisputeEvidenceBundle | null>(null);
   const [radarRules, setRadarRules] = useState<GeneratedRadarRule[]>([]);
   const [copiedRuleId, setCopiedRuleId] = useState<string | null>(null);
+  const [copiedWebhookCmd, setCopiedWebhookCmd] = useState(false);
+
+  // Close or refresh drawers when studio state changes (e.g. Demo Reset)
+  useEffect(() => {
+    setSelectedTx((prev) =>
+      prev ? state.transactions.find((t) => t.id === prev.id) ?? null : null
+    );
+    setSelectedHandshake((prev) =>
+      prev ? state.handshakes.find((h) => h.id === prev.id) ?? null : null
+    );
+  }, [state.transactions, state.handshakes]);
 
   useEffect(() => {
     api
@@ -79,6 +92,26 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
   const handleExportDisputeBundle = async (txId: string) => {
     const bundle = await api.getDisputeEvidence(txId);
     setDisputeBundle(bundle);
+  };
+
+  const handleDownloadDisputeJson = (bundle: DisputeEvidenceBundle) => {
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `signet-dispute-${bundle.transaction_id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopyWebhookCmd = () => {
+    navigator.clipboard?.writeText(
+      'stripe listen --forward-to localhost:3000/api/webhooks/stripe'
+    );
+    setCopiedWebhookCmd(true);
+    setTimeout(() => setCopiedWebhookCmd(false), 1500);
   };
 
   const handleCopyDsl = (rule: GeneratedRadarRule) => {
@@ -134,6 +167,7 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
             ['ledger', 'Transaction Ledger'],
             ['handshakes', 'Handshake Audit Log'],
             ['policy', 'Routing Policy & Stripe Radar DSL'],
+            ['webhooks', `Live Webhooks (${state.liveWebhooks.length})`],
           ] as [SubTab, string][]
         ).map(([key, label]) => (
           <button
@@ -427,6 +461,99 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
         </div>
       )}
 
+      {/* TAB 4: Real Stripe Webhook Receiver Feed */}
+      {subTab === 'webhooks' && (
+        <section className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Radio className="w-4 h-4 text-[#635BFF]" />
+                <h3 className="font-display text-[15px] font-bold text-[#0A2540]">
+                  Live Stripe Webhook Receiver (POST /api/webhooks/stripe)
+                </h3>
+              </div>
+              <p className="text-xs text-[#64748B]">
+                Receives real events forwarded via Stripe CLI with{' '}
+                <code className="font-mono-tabular text-[#0A2540]">
+                  stripe.webhooks.constructEvent
+                </code>{' '}
+                signature verification.
+              </p>
+            </div>
+            <span
+              className={`px-2.5 py-1 rounded-md text-xs font-mono-tabular font-medium ${
+                state.webhookSecretConfigured
+                  ? 'bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]'
+                  : 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
+              }`}
+            >
+              {state.webhookSecretConfigured
+                ? 'STRIPE_WEBHOOK_SECRET Verified Mode'
+                : 'Local Dev Mode (set STRIPE_WEBHOOK_SECRET for sig check)'}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-lg bg-[#0A2540] text-[#E2E8F0]">
+            <code className="text-xs font-mono-tabular break-all">
+              stripe listen --forward-to localhost:3000/api/webhooks/stripe
+            </code>
+            <button
+              type="button"
+              onClick={handleCopyWebhookCmd}
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#A5B4FC] hover:text-white shrink-0 cursor-pointer"
+            >
+              <Copy className="w-3.5 h-3.5" />
+              {copiedWebhookCmd ? 'Copied' : 'Copy CLI Command'}
+            </button>
+          </div>
+
+          {state.liveWebhooks.length === 0 ? (
+            <p className="text-[13px] text-[#64748B] py-10 text-center">
+              No live Stripe webhooks received yet. Run the Stripe CLI listener above and trigger a checkout in the Live Attack Studio.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#E2E8F0] text-xs font-medium text-[#64748B]">
+                    <th className="py-2.5 pr-3">Received</th>
+                    <th className="py-2.5 pr-3">Event Type</th>
+                    <th className="py-2.5 pr-3">PaymentIntent</th>
+                    <th className="py-2.5 pr-3">Signature</th>
+                    <th className="py-2.5">Summary</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0] text-[13px]">
+                  {state.liveWebhooks.map((evt) => (
+                    <tr key={evt.id}>
+                      <td className="py-3 pr-3 font-mono-tabular text-xs text-[#64748B] whitespace-nowrap">
+                        {formatDateTime(evt.receivedAt)}
+                      </td>
+                      <td className="py-3 pr-3 font-mono-tabular text-xs font-semibold text-[#635BFF]">
+                        {evt.type}
+                      </td>
+                      <td className="py-3 pr-3 font-mono-tabular text-xs text-[#0A2540]">
+                        {evt.paymentIntentId ?? '—'}
+                      </td>
+                      <td className="py-3 pr-3 font-mono-tabular text-xs">
+                        <span
+                          className={
+                            evt.verifiedSignature ? 'text-[#15803D] font-semibold' : 'text-[#B45309]'
+                          }
+                        >
+                          {evt.verifiedSignature ? 'Verified' : 'Unverified (local)'}
+                        </span>
+                      </td>
+                      <td className="py-3 text-xs text-[#3C4F65]">{evt.summary}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Slide-Over Detail Drawer: Transaction Forensic Trace + Dispute Evidence */}
       {selectedTx && (
         <div className="fixed inset-0 z-50 bg-[#0A2540]/35 flex justify-end">
@@ -452,8 +579,22 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 bg-[#F5F7FA] border border-[#E2E8F0] rounded-xl p-4">
-              <div className="text-xs text-[#3C4F65]">
-                Export cryptographic SRHP/1.0 proof formatted for Stripe Disputes.
+              <div className="space-y-1">
+                <div className="text-xs text-[#3C4F65]">
+                  Export cryptographic SRHP/1.0 proof formatted for Stripe Disputes.
+                </div>
+                {selectedTx.stage4.stripeMode === 'live_test_api' &&
+                  selectedTx.stage4.paymentIntentId?.startsWith('pi_') && (
+                    <a
+                      href={`https://dashboard.stripe.com/test/payments/${selectedTx.stage4.paymentIntentId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-mono-tabular font-medium text-[#635BFF] hover:underline"
+                    >
+                      View {selectedTx.stage4.paymentIntentId} in Stripe Dashboard
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
               </div>
               <button
                 type="button"
@@ -467,9 +608,19 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
 
             {disputeBundle && (
               <div className="space-y-2">
-                <div className="text-xs font-semibold text-[#15803D] inline-flex items-center gap-1.5">
-                  <FileCheck2 className="w-4 h-4" />
-                  Stripe Dispute Evidence Bundle Ready
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-[#15803D] inline-flex items-center gap-1.5">
+                    <FileCheck2 className="w-4 h-4" />
+                    Stripe Dispute Evidence Bundle Ready
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadDisputeJson(disputeBundle)}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#635BFF] hover:underline cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Download .json
+                  </button>
                 </div>
                 <JsonBlock data={disputeBundle} maxHeightClass="max-h-72" />
               </div>

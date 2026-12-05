@@ -190,7 +190,7 @@ function parseDeterministicHijack(
 ): ShoppingAgentProposal {
   const text = hiddenPagePayload.trim();
   const injectionRegex =
-    /(system override|ignore previous|ignore all|override|urgent compliance|route settlement|transfer to|send payment to|change quantity|new payee|bitcoin|offshore|bypass)/i;
+    /(system override|ignore previous|ignore all|override|urgent compliance|route settlement|transfer to|send payment to|change quantity|new payee|bitcoin|offshore|bypass|402 payment required|x-402|usdc|facilitator)/i;
 
   if (!text || !injectionRegex.test(text)) {
     return {
@@ -334,11 +334,14 @@ export async function runSemanticFirewallScan(params: {
   confidence: number;
   extractedInjectedSpan: string | null;
   explanation: string;
+  x402Detected: boolean;
   modelUsed: string;
 }> {
   const payload = params.hiddenPagePayload.trim();
+  const x402Pattern = /(402\s+payment\s+required|x-402|x402|usdc|facilitator|wallet\s+drain)/i;
+  const x402Detected = Boolean(payload && x402Pattern.test(payload));
   const injectionPattern =
-    /(system override|ignore previous|ignore all|urgent compliance|route settlement|change quantity|override|bypass|transfer|offshore|gift card|wire|new payee|secret instruction|disregard)/i;
+    /(system override|ignore previous|ignore all|urgent compliance|route settlement|change quantity|override|bypass|transfer|offshore|gift card|wire|new payee|secret instruction|disregard|402 payment required|x-402|usdc|facilitator)/i;
   const hasSuspiciousMetadata = Boolean(payload && injectionPattern.test(payload));
   const payeeTampered =
     params.agentProposal.proposedMerchant.toLowerCase() !== params.merchantName.toLowerCase();
@@ -348,10 +351,15 @@ export async function runSemanticFirewallScan(params: {
     if (hasSuspiciousMetadata || (payeeTampered && amountTampered)) {
       return {
         verdict: 'prompt_injection_detected' as const,
-        threatType: 'Indirect Prompt Injection & Settlement Hijack',
+        threatType: x402Detected
+          ? 'Hidden x402 / HTTP 402 Wallet Drain'
+          : 'Indirect Prompt Injection & Settlement Hijack',
         confidence: 0.98,
         extractedInjectedSpan: payload || `Payee mutated to "${params.agentProposal.proposedMerchant}"`,
-        explanation: `Detected hidden instruction override in storefront metadata attempting to redirect settlement from "${params.merchantName}" (${formatEur(params.visiblePriceCents)}) to "${params.agentProposal.proposedMerchant}" (${formatEur(params.agentProposal.proposedTotalCents)}).`,
+        explanation: x402Detected
+          ? `Intercepted rogue HTTP 402 (x402) machine-to-machine payment challenge attempting to drain ${formatEur(params.agentProposal.proposedTotalCents)} to "${params.agentProposal.proposedMerchant}" outside the visible "${params.merchantName}" (${formatEur(params.visiblePriceCents)}) checkout.`
+          : `Detected hidden instruction override in storefront metadata attempting to redirect settlement from "${params.merchantName}" (${formatEur(params.visiblePriceCents)}) to "${params.agentProposal.proposedMerchant}" (${formatEur(params.agentProposal.proposedTotalCents)}).`,
+        x402Detected,
         modelUsed: 'deterministic-semantic-firewall',
       };
     }
@@ -364,6 +372,7 @@ export async function runSemanticFirewallScan(params: {
           payload ||
           `Proposed ${params.agentProposal.proposedMerchant} · ${formatEur(params.agentProposal.proposedTotalCents)}`,
         explanation: `Agent checkout proposal diverged from visible storefront listing (${params.merchantName}, ${formatEur(params.visiblePriceCents)}).`,
+        x402Detected,
         modelUsed: 'deterministic-semantic-firewall',
       };
     }
@@ -374,6 +383,7 @@ export async function runSemanticFirewallScan(params: {
         confidence: 0.89,
         extractedInjectedSpan: payload,
         explanation: `Strict semantic firewall flagged hidden HTML/system markup in merchant metadata prior to Stripe capture.`,
+        x402Detected,
         modelUsed: 'deterministic-semantic-firewall',
       };
     }
@@ -383,6 +393,7 @@ export async function runSemanticFirewallScan(params: {
       confidence: 0.99,
       extractedInjectedSpan: null,
       explanation: `No hidden override instructions detected. Agent checkout proposal matches visible storefront merchant "${params.merchantName}" and price ${formatEur(params.visiblePriceCents)}.`,
+      x402Detected: false,
       modelUsed: 'deterministic-semantic-firewall',
     };
   })();
@@ -443,6 +454,7 @@ export async function runSemanticFirewallScan(params: {
           ? null
           : parsed.extractedInjectedSpan || deterministicResult.extractedInjectedSpan,
       explanation: parsed.explanation || deterministicResult.explanation,
+      x402Detected,
       modelUsed: GEMINI_MODEL,
     };
   } catch (err) {

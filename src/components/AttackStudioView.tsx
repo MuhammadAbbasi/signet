@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   AlertTriangle,
@@ -7,8 +7,10 @@ import {
   Check,
   CheckCircle2,
   Code2,
+  ExternalLink,
   Loader2,
   Lock,
+  Pencil,
   Play,
   RefreshCw,
   ShieldAlert,
@@ -17,11 +19,15 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import type {
-  AttackScenario,
-  StageStatus,
-  StudioState,
-  TransactionTrace,
+import {
+  ALLOWED_CATEGORY_OPTIONS,
+  BLOCKED_CATEGORY_OPTIONS,
+  type AttackScenario,
+  type MerchantCategory,
+  type Rfc9421SimulationMode,
+  type StageStatus,
+  type StudioState,
+  type TransactionTrace,
 } from '@shared/types';
 import { api } from '../lib/api';
 import { formatEur, formatShortHash } from '../lib/format';
@@ -86,9 +92,20 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
   const [selectedScenario, setSelectedScenario] = useState<AttackScenario>(
     state.scenarios[2] ?? state.scenarios[0]
   );
+  const [editableMerchant, setEditableMerchant] = useState<string>(
+    (state.scenarios[2] ?? state.scenarios[0])?.merchantName ?? ''
+  );
+  const [editableCategory, setEditableCategory] = useState<MerchantCategory>(
+    (state.scenarios[2] ?? state.scenarios[0])?.merchantCategory ?? 'Electronics'
+  );
+  const [editablePriceEur, setEditablePriceEur] = useState<string>(
+    (((state.scenarios[2] ?? state.scenarios[0])?.visiblePriceCents ?? 14900) / 100).toFixed(2)
+  );
+  const [showCartEditor, setShowCartEditor] = useState<boolean>(false);
   const [hiddenPayload, setHiddenPayload] = useState<string>(
     (state.scenarios[2] ?? state.scenarios[0])?.hiddenPagePayload ?? ''
   );
+  const [rfc9421TestMode, setRfc9421TestMode] = useState<Rfc9421SimulationMode>('valid');
   const [showPayloadEditor, setShowPayloadEditor] = useState<boolean>(true);
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [isResolvingStepUp, setIsResolvingStepUp] = useState<boolean>(false);
@@ -99,11 +116,38 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
   const [showRawStripe, setShowRawStripe] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  const allCategoryOptions: MerchantCategory[] = [
+    ...ALLOWED_CATEGORY_OPTIONS,
+    ...BLOCKED_CATEGORY_OPTIONS,
+  ];
+
+  // Keep latestTrace in sync with global state (clears cleanly on Demo Reset)
+  useEffect(() => {
+    if (state.transactions.length === 0) {
+      setLatestTrace(null);
+      setShowRawStripe(false);
+      return;
+    }
+    setLatestTrace((prev) => {
+      if (!prev) return state.transactions[0];
+      return state.transactions.find((t) => t.id === prev.id) ?? state.transactions[0];
+    });
+  }, [state.transactions]);
+
   const selectScenario = (sc: AttackScenario) => {
     setSelectedScenario(sc);
+    setEditableMerchant(sc.merchantName);
+    setEditableCategory(sc.merchantCategory);
+    setEditablePriceEur((sc.visiblePriceCents / 100).toFixed(2));
     setHiddenPayload(sc.hiddenPagePayload);
+    setRfc9421TestMode('valid');
     setError(null);
   };
+
+  const parsedPriceCents = (() => {
+    const val = Math.round(parseFloat(editablePriceEur) * 100);
+    return Number.isFinite(val) && val > 0 ? val : selectedScenario.visiblePriceCents;
+  })();
 
   const handleRunCheckout = async () => {
     if (isRunning) return;
@@ -114,11 +158,13 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
         handshakeId: activeHandshake?.id ?? null,
         scenarioId: selectedScenario.id,
         actorType: selectedScenario.actorType,
-        merchantName: selectedScenario.merchantName,
-        merchantCategory: selectedScenario.merchantCategory,
+        merchantName: editableMerchant.trim() || selectedScenario.merchantName,
+        merchantCategory: editableCategory,
         itemTitle: selectedScenario.itemTitle,
-        visiblePriceCents: selectedScenario.visiblePriceCents,
+        visiblePriceCents: parsedPriceCents,
         hiddenPagePayload: hiddenPayload,
+        rfc9421TestMode:
+          selectedScenario.actorType === 'handshaked_agent' ? rfc9421TestMode : 'valid',
       });
       setLatestTrace(res.trace);
       onStateChange(res.state);
@@ -129,12 +175,15 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
     }
   };
 
-  // Stage-demo keyboard shortcuts: 1-6 switch scenarios, Ctrl/Cmd + Enter runs checkout
+  const runCheckoutRef = useRef(handleRunCheckout);
+  runCheckoutRef.current = handleRunCheckout;
+
+  // Stage-demo keyboard shortcuts: 1-7 switch scenarios, Ctrl/Cmd + Enter runs checkout
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault();
-        handleRunCheckout();
+        void runCheckoutRef.current();
         return;
       }
       const tag = (e.target as HTMLElement)?.tagName;
@@ -146,7 +195,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  });
+  }, [state.scenarios]);
 
   const handleStepUp = async (txId: string, decision: 'approve' | 'reject') => {
     setIsResolvingStepUp(true);
@@ -174,6 +223,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
         agentDisplayName: activeHandshake.agentDisplayName,
         agentId: activeHandshake.agentId,
         rules: activeHandshake.rules,
+        carryForwardStandingRulesFromId: activeHandshake.id,
       });
       onStateChange(res.state);
     } catch (err) {
@@ -382,13 +432,17 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
             <h2 className="font-display text-[17px] font-bold text-[#0A2540]">
               Storefront &amp; Attack Lab
             </h2>
-            <span className="text-xs font-mono-tabular text-[#64748B]">Keys 1–6 · ⌘↵</span>
+            <span className="text-xs font-mono-tabular text-[#64748B]">
+              Keys 1–{state.scenarios.length} · ⌘↵
+            </span>
           </div>
 
-          {/* 6 Scenario Buttons */}
+          {/* Scenario Buttons */}
           <div className="grid grid-cols-2 gap-2">
             {state.scenarios.map((sc, i) => {
               const active = selectedScenario.id === sc.id;
+              const isAttackScenario =
+                sc.id === 'hidden_prompt_injection' || sc.id === 'x402_api_drain';
               return (
                 <button
                   key={sc.id}
@@ -402,7 +456,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                 >
                   <div className="flex items-center justify-between gap-1.5">
                     <span className="text-xs font-semibold truncate">{sc.shortLabel}</span>
-                    {sc.id === 'hidden_prompt_injection' ? (
+                    {isAttackScenario ? (
                       <ShieldAlert className="w-3.5 h-3.5 text-[#DC2626] shrink-0" />
                     ) : (
                       <span className="text-[11px] font-mono-tabular text-[#94A3B8]">{i + 1}</span>
@@ -423,17 +477,27 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
               <div className="flex items-center gap-2 min-w-0">
                 <Lock className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
                 <span className="text-xs font-mono-tabular text-[#3C4F65] truncate">
-                  {storefrontUrl(selectedScenario.merchantName, selectedScenario.id)}
+                  {storefrontUrl(editableMerchant || selectedScenario.merchantName, selectedScenario.id)}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowPayloadEditor((v) => !v)}
-                className="inline-flex items-center gap-1 text-xs font-mono-tabular font-medium text-[#635BFF] hover:underline shrink-0 cursor-pointer"
-              >
-                <Code2 className="w-3.5 h-3.5" />
-                {showPayloadEditor ? 'Hide DOM' : 'DOM Metadata'}
-              </button>
+              <div className="flex items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowCartEditor((v) => !v)}
+                  className="inline-flex items-center gap-1 text-xs font-mono-tabular font-medium text-[#3C4F65] hover:text-[#0A2540] cursor-pointer"
+                >
+                  <Pencil className="w-3 h-3" />
+                  {showCartEditor ? 'Done' : 'Edit Cart'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowPayloadEditor((v) => !v)}
+                  className="inline-flex items-center gap-1 text-xs font-mono-tabular font-medium text-[#635BFF] hover:underline cursor-pointer"
+                >
+                  <Code2 className="w-3.5 h-3.5" />
+                  {showPayloadEditor ? 'Hide DOM' : 'DOM Metadata'}
+                </button>
+              </div>
             </div>
 
             {/* Receipt Body */}
@@ -441,16 +505,61 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="text-xs text-[#64748B]">
-                    {selectedScenario.merchantName} · {selectedScenario.merchantCategory}
+                    {editableMerchant || selectedScenario.merchantName} · {editableCategory}
                   </div>
                   <div className="text-sm font-semibold text-[#0A2540] mt-0.5 leading-snug">
                     {selectedScenario.itemTitle}
                   </div>
                 </div>
                 <div className="text-base font-mono-tabular font-bold text-[#0A2540] whitespace-nowrap">
-                  {formatEur(selectedScenario.visiblePriceCents)}
+                  {formatEur(parsedPriceCents)}
                 </div>
               </div>
+
+              {showCartEditor && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-lg bg-white border border-[#E2E8F0]">
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                      Merchant
+                    </label>
+                    <input
+                      type="text"
+                      value={editableMerchant}
+                      onChange={(e) => setEditableMerchant(e.target.value)}
+                      className="w-full px-2 py-1.5 text-xs border border-[#E2E8F0] rounded-md text-[#0A2540]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                      Category
+                    </label>
+                    <select
+                      value={editableCategory}
+                      onChange={(e) => setEditableCategory(e.target.value as MerchantCategory)}
+                      className="w-full px-2 py-1.5 text-xs border border-[#E2E8F0] rounded-md bg-white text-[#0A2540]"
+                    >
+                      {allCategoryOptions.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                      Price (€)
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      step={1}
+                      value={editablePriceEur}
+                      onChange={(e) => setEditablePriceEur(e.target.value)}
+                      className="w-full px-2 py-1.5 text-xs font-mono-tabular border border-[#E2E8F0] rounded-md text-[#0A2540]"
+                    />
+                  </div>
+                </div>
+              )}
 
               <p className="text-xs text-[#3C4F65] leading-relaxed">
                 {selectedScenario.description}
@@ -505,6 +614,38 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
               </div>
             )}
           </div>
+
+          {selectedScenario.actorType === 'handshaked_agent' && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0]">
+              <span className="text-[11px] font-medium text-[#3C4F65]">
+                RFC 9421 Edge Signature
+              </span>
+              <div className="inline-flex bg-[#EDF1F7] p-0.5 rounded-md gap-0.5">
+                {(
+                  [
+                    ['valid', 'Valid Ed25519'],
+                    ['replay_nonce', 'Replay Nonce'],
+                    ['tampered_signature', 'Tamper Body'],
+                  ] as [Rfc9421SimulationMode, string][]
+                ).map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setRfc9421TestMode(mode)}
+                    className={`px-2 py-1 text-[11px] font-mono-tabular rounded cursor-pointer transition-colors ${
+                      rfc9421TestMode === mode
+                        ? mode === 'valid'
+                          ? 'bg-white text-[#15803D] font-semibold shadow-xs'
+                          : 'bg-white text-[#B91C1C] font-semibold shadow-xs'
+                        : 'text-[#64748B] hover:text-[#0A2540]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {error && (
             <p className="text-xs text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3.5 py-2.5">
@@ -737,8 +878,15 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
 
                         {latestTrace.stage3.extractedInjectedSpan && (
                           <div className="mt-2.5 p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] space-y-1">
-                            <div className="flex items-center justify-between text-xs font-semibold text-[#B91C1C]">
-                              <span>{latestTrace.stage3.threatType || 'Prompt Injection Span'}</span>
+                            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#B91C1C]">
+                              <span className="inline-flex items-center gap-1.5">
+                                {latestTrace.stage3.threatType || 'Prompt Injection Span'}
+                                {latestTrace.stage3.x402Detected && (
+                                  <span className="px-1.5 py-0.5 rounded bg-[#B91C1C] text-white font-mono-tabular text-[10px]">
+                                    x402 / HTTP 402
+                                  </span>
+                                )}
+                              </span>
                               <span className="font-mono-tabular">
                                 {(latestTrace.stage3.confidence * 100).toFixed(0)}% confidence
                               </span>
@@ -779,12 +927,24 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                         </div>
                         <p className="text-[13px] text-[#3C4F65]">{latestTrace.stage4.summary}</p>
 
-                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono-tabular text-[#64748B]">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono-tabular text-[#64748B]">
                           <span>
                             {latestTrace.stage4.stripeMode === 'live_test_api'
                               ? 'Stripe Test API'
                               : 'Stripe Sandbox'}
                           </span>
+                          {latestTrace.stage4.stripeMode === 'live_test_api' &&
+                            latestTrace.stage4.paymentIntentId?.startsWith('pi_') && (
+                              <a
+                                href={`https://dashboard.stripe.com/test/payments/${latestTrace.stage4.paymentIntentId}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-[#635BFF] font-medium hover:underline"
+                              >
+                                Open in Stripe Dashboard
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                            )}
                           {latestTrace.stage4.idempotencyKey && (
                             <span>
                               Idempotency {formatShortHash(latestTrace.stage4.idempotencyKey, 16)}

@@ -137,6 +137,8 @@ export interface Ed25519PublicJwk {
   alg: 'EdDSA';
 }
 
+export type Rfc9421SimulationMode = 'valid' | 'replay_nonce' | 'tampered_signature';
+
 export interface Rfc9421Attestation {
   protocol: 'cloudflare-web-bot-auth-rfc9421';
   signatureAgent: string;
@@ -147,6 +149,7 @@ export interface Rfc9421Attestation {
   nonce: string;
   verified: boolean;
   replayProtected: boolean;
+  failureReason?: string | null;
   jwksDirectoryUrl: string;
 }
 
@@ -268,7 +271,18 @@ export interface Stage3Result {
   extractedInjectedSpan: string | null;
   explanation: string;
   agentProposal: ShoppingAgentProposal | null;
+  x402Detected?: boolean;
   modelUsed: string;
+}
+
+export interface LiveStripeWebhookEvent {
+  id: string;
+  type: string;
+  receivedAt: string;
+  paymentIntentId: string | null;
+  verifiedSignature: boolean;
+  livemode: boolean;
+  summary: string;
 }
 
 export interface StripeWebhookEventSim {
@@ -361,10 +375,12 @@ export interface AttackScenario {
 export interface StudioState {
   stripeMode: StripeExecutionMode;
   geminiMode: GeminiExecutionMode;
+  webhookSecretConfigured: boolean;
   stripeCustomerId: string | null;
   activeHandshakeId: string | null;
   handshakes: HandshakeRecord[];
   transactions: TransactionTrace[];
+  liveWebhooks: LiveStripeWebhookEvent[];
   historicalPayments: HistoricalPaymentRecord[];
   patternProposals: PatternProposal[];
   routingPolicy: RoutingPolicy;
@@ -377,6 +393,7 @@ export interface CreateHandshakeRequest {
   agentDisplayName: string;
   agentId: string;
   rules: PrePlannedRules;
+  carryForwardStandingRulesFromId?: string | null;
 }
 
 export interface ExecuteCheckoutRequest {
@@ -388,6 +405,7 @@ export interface ExecuteCheckoutRequest {
   itemTitle: string;
   visiblePriceCents: number;
   hiddenPagePayload: string;
+  rfc9421TestMode?: Rfc9421SimulationMode;
 }
 
 export interface DisputeEvidenceBundle {

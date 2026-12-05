@@ -45,6 +45,24 @@ export async function scanHistoricalPatterns(params: {
 
   const results: PatternProposal[] = [];
 
+  interface PendingCandidate {
+    proposalId: string;
+    merchantName: string;
+    merchantCategory: HistoricalPaymentRecord['merchantCategory'];
+    cadence: 'weekly' | 'biweekly' | 'monthly';
+    avgIntervalDays: number;
+    chargeCount: number;
+    supportingDates: string[];
+    avgAmountCents: number;
+    minAmountCents: number;
+    maxAmountCents: number;
+    recommendedMaxCents: number;
+    coefficientOfVariation: number;
+    alreadyActiveRule: boolean;
+  }
+
+  const pendingCandidates: PendingCandidate[] = [];
+
   for (const [key, records] of byMerchant.entries()) {
     if (records.length < 3) continue;
 
@@ -76,13 +94,13 @@ export async function scanHistoricalPatterns(params: {
     const merchantCategory = sorted[sorted.length - 1].merchantCategory;
     const proposalId = `prop_${key.replace(/[^a-z0-9]+/g, '_')}`;
 
-    // Preserve dismissed or approved state if already handled
     const existing = params.existingProposals.find((p) => p.id === proposalId);
     const alreadyActiveRule = params.activeStandingRules.some(
       (r) => r.status === 'active' && r.merchantName.toLowerCase() === key
     );
 
-    if (existing && (existing.status === 'dismissed' || existing.status === 'approved')) {
+    // Preserve dismissed state, or approved state ONLY while an active standing rule exists on the current handshake
+    if (existing && (existing.status === 'dismissed' || alreadyActiveRule)) {
       results.push({
         ...existing,
         chargeCount: sorted.length,
@@ -96,17 +114,23 @@ export async function scanHistoricalPatterns(params: {
       continue;
     }
 
-    const copy = await generatePatternProposalCopy({
-      merchantName,
-      merchantCategory,
-      cadence,
-      chargeCount: sorted.length,
-      avgAmountCents: Math.round(avgAmount),
-      recommendedMaxCents,
-    });
+    // If a proposal was previously approved on an older/revoked handshake, reuse its copy as pending
+    if (existing && existing.status === 'approved' && !alreadyActiveRule) {
+      results.push({
+        ...existing,
+        chargeCount: sorted.length,
+        supportingDates: sorted.map((r) => r.date),
+        avgAmountCents: Math.round(avgAmount),
+        minAmountCents,
+        maxAmountCents,
+        recommendedMaxCents,
+        status: 'pending',
+      });
+      continue;
+    }
 
-    results.push({
-      id: proposalId,
+    pendingCandidates.push({
+      proposalId,
       merchantName,
       merchantCategory,
       cadence,
@@ -118,12 +142,43 @@ export async function scanHistoricalPatterns(params: {
       maxAmountCents,
       recommendedMaxCents,
       coefficientOfVariation: Math.round(cv * 1000) / 1000,
-      agentRationale: copy.agentRationale,
-      anomalyNote: copy.anomalyNote,
-      status: alreadyActiveRule ? 'approved' : 'pending',
-      modelUsed: copy.modelUsed,
+      alreadyActiveRule,
     });
   }
+
+  // Synthesize Gemini rationale copy in parallel across all newly discovered patterns
+  const generated = await Promise.all(
+    pendingCandidates.map(async (c) => {
+      const copy = await generatePatternProposalCopy({
+        merchantName: c.merchantName,
+        merchantCategory: c.merchantCategory,
+        cadence: c.cadence,
+        chargeCount: c.chargeCount,
+        avgAmountCents: c.avgAmountCents,
+        recommendedMaxCents: c.recommendedMaxCents,
+      });
+      return {
+        id: c.proposalId,
+        merchantName: c.merchantName,
+        merchantCategory: c.merchantCategory,
+        cadence: c.cadence,
+        avgIntervalDays: c.avgIntervalDays,
+        chargeCount: c.chargeCount,
+        supportingDates: c.supportingDates,
+        avgAmountCents: c.avgAmountCents,
+        minAmountCents: c.minAmountCents,
+        maxAmountCents: c.maxAmountCents,
+        recommendedMaxCents: c.recommendedMaxCents,
+        coefficientOfVariation: c.coefficientOfVariation,
+        agentRationale: copy.agentRationale,
+        anomalyNote: copy.anomalyNote,
+        status: c.alreadyActiveRule ? ('approved' as const) : ('pending' as const),
+        modelUsed: copy.modelUsed,
+      };
+    })
+  );
+
+  results.push(...generated);
 
   return results.sort((a, b) => {
     const order = { pending: 0, approved: 1, dismissed: 2 };

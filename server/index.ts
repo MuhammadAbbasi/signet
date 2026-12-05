@@ -13,7 +13,7 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { signetStore } from './store.js';
+import { ValidationError, signetStore } from './store.js';
 import {
   buildDisputeEvidenceBundle,
   generateStripeRadarRules,
@@ -22,6 +22,7 @@ import {
   JWKS_DIRECTORY_PATH,
   getPublicJwksDirectory,
 } from './services/crypto.js';
+import { verifyAndParseStripeWebhook } from './services/stripeService.js';
 import type {
   CreateHandshakeRequest,
   ExecuteCheckoutRequest,
@@ -35,6 +36,27 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 
 async function startServer() {
   const app = express();
+
+  // Real Stripe Webhook receiver (must be mounted BEFORE express.json so raw body is preserved for signature verification)
+  app.post(
+    '/api/webhooks/stripe',
+    express.raw({ type: 'application/json', limit: '1mb' }),
+    (req, res) => {
+      try {
+        const rawBody = Buffer.isBuffer(req.body)
+          ? req.body
+          : Buffer.from(typeof req.body === 'string' ? req.body : JSON.stringify(req.body ?? {}));
+        const sigHeader = req.headers['stripe-signature'] as string | undefined;
+        const parsed = verifyAndParseStripeWebhook(rawBody, sigHeader);
+        signetStore.recordLiveWebhook(parsed);
+        res.json({ received: true, event: parsed });
+      } catch (err) {
+        console.warn('[POST /api/webhooks/stripe] Rejected:', (err as Error).message);
+        res.status(400).json({ error: (err as Error).message || 'Invalid Stripe webhook payload.' });
+      }
+    }
+  );
+
   app.use(express.json({ limit: '1mb' }));
 
   // Health check
@@ -79,6 +101,9 @@ async function startServer() {
         state: signetStore.getSnapshot(),
       });
     } catch (err) {
+      if (err instanceof ValidationError) {
+        return res.status(err.statusCode).json({ error: err.message });
+      }
       console.error('[POST /api/handshakes]', err);
       res.status(500).json({ error: (err as Error).message || 'Failed to create handshake.' });
     }

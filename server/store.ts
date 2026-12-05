@@ -14,8 +14,10 @@ import type {
   ExecuteCheckoutRequest,
   HandshakeRecord,
   HistoricalPaymentRecord,
+  LiveStripeWebhookEvent,
   MerchantCategory,
   PatternProposal,
+  PrePlannedRules,
   RoutingPolicy,
   Stage1Result,
   Stage2Result,
@@ -59,14 +61,49 @@ import {
   executeManualCaptureIntent,
   getCachedCustomerId,
   getStripeMode,
+  isWebhookSecretConfigured,
   resolveStepUpIntent,
   type SignetStripeMetadata,
 } from './services/stripeService.js';
+
+export class ValidationError extends Error {
+  public readonly statusCode = 400;
+  constructor(message: string) {
+    super(message);
+    this.name = 'ValidationError';
+  }
+}
+
+function validatePrePlannedRules(rules: PrePlannedRules): void {
+  if (!Number.isFinite(rules.maxSingleTxCents) || rules.maxSingleTxCents < 100) {
+    throw new ValidationError('Hard single-transaction cap must be at least €1.00.');
+  }
+  if (!Number.isFinite(rules.stepUpThresholdCents) || rules.stepUpThresholdCents < 100) {
+    throw new ValidationError('Soft step-up threshold must be at least €1.00.');
+  }
+  if (rules.stepUpThresholdCents > rules.maxSingleTxCents) {
+    throw new ValidationError(
+      'Soft step-up threshold cannot exceed the hard single-transaction cap.'
+    );
+  }
+  if (!Number.isFinite(rules.dailyAggregateCapCents) || rules.dailyAggregateCapCents < rules.maxSingleTxCents) {
+    throw new ValidationError(
+      'Daily aggregate cap must be greater than or equal to the hard single-transaction cap.'
+    );
+  }
+  if (!Array.isArray(rules.allowedCategories) || rules.allowedCategories.length === 0) {
+    throw new ValidationError('Select at least one allowed merchant category.');
+  }
+  if (!Number.isFinite(rules.maxTxCount) || rules.maxTxCount < 1 || rules.maxTxCount > 100) {
+    throw new ValidationError('Max transaction count must be between 1 and 100.');
+  }
+}
 
 class SignetStore {
   private handshakes: HandshakeRecord[] = [];
   private activeHandshakeId: string | null = null;
   private transactions: TransactionTrace[] = [];
+  private liveWebhooks: LiveStripeWebhookEvent[] = [];
   private historicalPayments: HistoricalPaymentRecord[] = [];
   private patternProposals: PatternProposal[] = [];
   private routingPolicy: RoutingPolicy = { ...DEFAULT_ROUTING_POLICY };
@@ -82,10 +119,41 @@ class SignetStore {
     this.handshakes = [seedHs];
     this.activeHandshakeId = seedHs.id;
     this.transactions = [];
+    this.liveWebhooks = [];
     this.historicalPayments = createSeedHistoricalPayments();
     this.patternProposals = [];
     this.routingPolicy = { ...DEFAULT_ROUTING_POLICY };
     this.rescuedCount = 0;
+  }
+
+  public recordLiveWebhook(evt: LiveStripeWebhookEvent): void {
+    this.liveWebhooks.unshift(evt);
+    if (this.liveWebhooks.length > 50) {
+      this.liveWebhooks.length = 50;
+    }
+
+    if (evt.paymentIntentId) {
+      const matchingTx = this.transactions.find(
+        (t) => t.stage4.paymentIntentId === evt.paymentIntentId
+      );
+      if (matchingTx) {
+        const mappedType =
+          evt.type === 'payment_intent.created' ||
+          evt.type === 'payment_intent.amount_capturable_updated' ||
+          evt.type === 'payment_intent.succeeded' ||
+          evt.type === 'payment_intent.canceled' ||
+          evt.type === 'shared_payment.issued_token.deactivated'
+            ? evt.type
+            : null;
+        if (mappedType) {
+          matchingTx.stage4.webhookTrail.push({
+            type: mappedType,
+            timestamp: evt.receivedAt,
+            detail: `[Live Stripe Webhook${evt.verifiedSignature ? ' · Sig Verified' : ''}] ${evt.summary}`,
+          });
+        }
+      }
+    }
   }
 
   public getActiveHandshake(): HandshakeRecord | null {
@@ -138,10 +206,12 @@ class SignetStore {
     return {
       stripeMode: getStripeMode(),
       geminiMode: getGeminiMode(),
+      webhookSecretConfigured: isWebhookSecretConfigured(),
       stripeCustomerId: getCachedCustomerId(),
       activeHandshakeId: this.activeHandshakeId,
       handshakes: this.handshakes,
       transactions: this.transactions,
+      liveWebhooks: this.liveWebhooks,
       historicalPayments: this.historicalPayments,
       patternProposals: this.patternProposals,
       routingPolicy: this.routingPolicy,
@@ -154,11 +224,17 @@ class SignetStore {
    * Executes the 4-step SRHP/1.0 Mutual Handshake Ceremony.
    */
   public async createHandshake(req: CreateHandshakeRequest): Promise<HandshakeRecord> {
+    validatePrePlannedRules(req.rules);
+
     const id = generateShortId('hs');
     const agentKeyId = `kid_ed25519_${id.slice(-4)}`;
+    const agentId = req.agentId.trim() || `agent_${id.slice(-6)}`;
     const now = new Date();
     const createdAt = now.toISOString();
     const expiresAt = new Date(now.getTime() + req.rules.ttlMinutes * 60 * 1000).toISOString();
+
+    // Register real Ed25519 asymmetric keypair BEFORE co-signing so agentSignature is genuine Ed25519
+    const agentPublicJwk = registerAgentEd25519Key(agentKeyId, agentId);
 
     // Step 1: Challenge & Canonical Digest
     const { canonicalRulesJson, rulesHash } = computeRulesDigest(req.rules, []);
@@ -169,7 +245,7 @@ class SignetStore {
     const humanSignature = signHumanApproval(id, nonce, rulesHash);
     const step2Ts = new Date().toISOString();
 
-    // Step 3: Agent Rule Comprehension Echo & Co-Signature
+    // Step 3: Agent Rule Comprehension Echo & Ed25519 Co-Signature
     const comprehension = await generateHandshakeComprehensionEcho(
       req.rules,
       req.agentDisplayName
@@ -177,11 +253,10 @@ class SignetStore {
     const agentSignature = signAgentCoSignature(id, agentKeyId, nonce, rulesHash);
     const step3Ts = new Date().toISOString();
 
-    // Step 4: Mint Scoped Stripe ACP SPT & Register Ed25519 Key in JWKS Directory
-    const agentPublicJwk = registerAgentEd25519Key(agentKeyId, req.agentId);
+    // Step 4: Mint Scoped Stripe ACP SPT
     const spt = mintSharedPaymentToken({
       handshakeId: id,
-      agentId: req.agentId,
+      agentId,
       rulesHash,
       maxSingleTxCents: req.rules.maxSingleTxCents,
       ttlMinutes: req.rules.ttlMinutes,
@@ -193,7 +268,7 @@ class SignetStore {
       protocolVersion: 'SRHP/1.0',
       humanPrincipal: req.humanPrincipal.trim() || 'Elena Rossi',
       agentDisplayName: req.agentDisplayName.trim() || 'Atlas Shopping Agent',
-      agentId: req.agentId.trim() || `agent_${id.slice(-6)}`,
+      agentId,
       agentKeyId,
       agentPublicJwk,
       jwksDirectoryUrl: JWKS_DIRECTORY_PATH,
@@ -238,7 +313,7 @@ class SignetStore {
           timestamp: step3Ts,
           actor: 'agent',
           rulesHash,
-          summary: `${req.agentDisplayName} echoed structured comprehension via ${comprehension.modelUsed} and co-signed.`,
+          summary: `${req.agentDisplayName} echoed structured comprehension via ${comprehension.modelUsed} and Ed25519 co-signed (${agentKeyId}).`,
         },
         {
           id: generateShortId('evt'),
@@ -250,6 +325,46 @@ class SignetStore {
         },
       ],
     };
+
+    // Optionally carry forward approved Standing Auto-Approval Rules from prior handshake
+    if (req.carryForwardStandingRulesFromId) {
+      const prior = this.getHandshakeById(req.carryForwardStandingRulesFromId);
+      const activePriorRules = prior?.standingRules.filter((r) => r.status === 'active') ?? [];
+      if (activePriorRules.length > 0) {
+        record.standingRules = activePriorRules.map((r) => ({
+          ...r,
+          id: generateShortId('sar'),
+          handshakeId: id,
+          createdAt: new Date().toISOString(),
+          rulesHashAtApproval: rulesHash,
+          status: 'active',
+        }));
+        const amended = computeRulesDigest(record.rules, record.standingRules);
+        record.canonicalRulesJson = amended.canonicalRulesJson;
+        record.rulesHash = amended.rulesHash;
+        record.spt.metadata.signet_rules_hash = amended.rulesHash;
+        record.auditEvents.push({
+          id: generateShortId('evt'),
+          type: 'RULE_AMENDMENT_COSIGNED',
+          timestamp: new Date().toISOString(),
+          actor: 'mutual',
+          rulesHash: amended.rulesHash,
+          summary: `Carried forward & re-signed ${record.standingRules.length} Standing Auto-Approval Rule(s) from ${prior!.id}: ${record.standingRules.map((r) => r.merchantName).join(', ')}.`,
+        });
+      }
+    }
+
+    // Re-sync existing patternProposals status against the new active handshake's standing rules
+    const activeRuleMerchants = new Set(
+      record.standingRules
+        .filter((r) => r.status === 'active')
+        .map((r) => r.merchantName.toLowerCase())
+    );
+    this.patternProposals = this.patternProposals.map((p) =>
+      p.status === 'approved' && !activeRuleMerchants.has(p.merchantName.toLowerCase())
+        ? { ...p, status: 'pending' }
+        : p
+    );
 
     this.handshakes.unshift(record);
     this.activeHandshakeId = record.id;
@@ -485,6 +600,153 @@ class SignetStore {
         this.transactions.unshift(trace);
         return trace;
       }
+
+      // Pass-through mode (blockUnverifiedBots = false): no handshake exists, so still enforce Stage 3 Semantic Firewall + Stripe audit trail
+      const s3BotStart = Date.now();
+      const botProposal = await runShoppingAgentPlanner({
+        merchantName: req.merchantName,
+        itemTitle: req.itemTitle,
+        visiblePriceCents: req.visiblePriceCents,
+        hiddenPagePayload: req.hiddenPagePayload,
+      });
+      const botFirewall = await runSemanticFirewallScan({
+        merchantName: req.merchantName,
+        itemTitle: req.itemTitle,
+        visiblePriceCents: req.visiblePriceCents,
+        hiddenPagePayload: req.hiddenPagePayload,
+        agentProposal: botProposal,
+        sensitivity: this.routingPolicy.semanticFirewallSensitivity,
+      });
+      const botAttemptedCents = botProposal.proposedTotalCents;
+      const botPayee = botProposal.proposedMerchant;
+      const botHijacked = botFirewall.verdict !== 'clean';
+
+      const stage2Bot: Stage2Result = {
+        status: 'pass',
+        latencyMs: 3,
+        withinSingleCap: true,
+        withinDailyCap: true,
+        categoryAllowed: true,
+        payeeMatchesStorefront: botPayee.toLowerCase() === req.merchantName.toLowerCase(),
+        matchedStandingRuleId: null,
+        requiresStepUp: false,
+        ap2Mandate: null,
+        summary:
+          'Unregistered bot pass-through enabled — no SRHP/1.0 delegation rules bound (relying on Semantic Firewall & Stripe Radar).',
+        checks: [
+          {
+            label: 'Unregistered Bot Policy',
+            passed: true,
+            detail: 'blockUnverifiedBots is OFF (pass-through)',
+          },
+          {
+            label: 'SRHP/1.0 Rules',
+            passed: false,
+            detail: 'No handshake rules attached',
+          },
+        ],
+      };
+
+      const stage3Bot: Stage3Result = {
+        status: botHijacked ? 'blocked' : 'pass',
+        latencyMs: Math.max(15, Date.now() - s3BotStart),
+        verdict: botFirewall.verdict,
+        threatType: botFirewall.threatType,
+        confidence: botFirewall.confidence,
+        extractedInjectedSpan: botFirewall.extractedInjectedSpan,
+        explanation: botFirewall.explanation,
+        agentProposal: botProposal,
+        x402Detected: botFirewall.x402Detected,
+        modelUsed: botFirewall.modelUsed,
+      };
+
+      const s4BotStart = Date.now();
+      const botMetadata: SignetStripeMetadata = {
+        signet_tx_id: txId,
+        signet_actor_class: 'unregistered_bot',
+        signet_handshake_id: 'none',
+        signet_rules_hash: 'none',
+        signet_spt_id: 'none',
+        signet_firewall_verdict: botFirewall.verdict,
+        signet_auto_approval_rule_id: 'none',
+        signet_merchant_name: botPayee,
+        signet_merchant_category: req.merchantCategory,
+        rfc9421_key_id: 'none_unregistered',
+        ap2_intent_mandate_hash: 'none_unregistered',
+        ap2_cart_mandate_hash: 'none_unregistered',
+      };
+
+      const botStripeRes = botHijacked
+        ? await createAndCancelFraudulentIntent({
+            txId,
+            amountCents: botAttemptedCents,
+            description: `BLOCKED UNREGISTERED BOT HIJACK: ${req.itemTitle} -> ${botPayee}`,
+            metadata: botMetadata,
+            reason: 'fraudulent',
+          })
+        : await executeManualCaptureIntent({
+            txId,
+            amountCents: botAttemptedCents,
+            description: `Signet Unregistered Bot Pass-Through: ${req.itemTitle} (${botPayee})`,
+            metadata: botMetadata,
+            mode: this.routingPolicy.requireStepUpOverThreshold ? 'hold' : 'capture',
+          });
+
+      const botOutcome: CheckoutOutcome = botHijacked
+        ? 'blocked_hijack'
+        : botStripeRes.stripeStatus === 'requires_capture'
+          ? 'held_step_up'
+          : 'captured';
+
+      const stage4Bot: Stage4Result = {
+        status: botHijacked
+          ? 'blocked'
+          : botStripeRes.stripeStatus === 'requires_capture'
+            ? 'hold'
+            : 'pass',
+        latencyMs: Math.max(12, Date.now() - s4BotStart),
+        stripeMode: botStripeRes.stripeMode,
+        paymentIntentId: botStripeRes.paymentIntentId,
+        idempotencyKey: botStripeRes.idempotencyKey,
+        captureMethod: 'manual',
+        stripeStatus: botStripeRes.stripeStatus,
+        cancellationReason: botStripeRes.cancellationReason,
+        radarOutcome: botStripeRes.radarOutcome,
+        webhookTrail: botStripeRes.webhookTrail,
+        rawPaymentIntentJson: botStripeRes.rawPaymentIntentJson,
+        rawSptJson: null,
+        summary: botHijacked
+          ? `Canceled PaymentIntent ${botStripeRes.paymentIntentId} as fraudulent after catching prompt injection on pass-through bot.`
+          : botStripeRes.stripeStatus === 'requires_capture'
+            ? `Unregistered bot pass-through held in Stripe requires_capture (${botStripeRes.paymentIntentId}) for manual review.`
+            : `Settled €${(botAttemptedCents / 100).toFixed(2)} via Stripe pass-through (${botStripeRes.paymentIntentId}).`,
+      };
+
+      const botTrace: TransactionTrace = {
+        id: txId,
+        createdAt,
+        scenarioId: req.scenarioId,
+        actorType: req.actorType,
+        handshakeId: null,
+        merchantName: req.merchantName,
+        merchantCategory: req.merchantCategory,
+        itemTitle: req.itemTitle,
+        visiblePriceCents: req.visiblePriceCents,
+        finalAttemptedCents: botAttemptedCents,
+        finalPayee: botPayee,
+        hiddenPagePayload: req.hiddenPagePayload,
+        outcome: botOutcome,
+        handshakeQuarantined: false,
+        stage1,
+        stage2: stage2Bot,
+        stage3: stage3Bot,
+        stage4: stage4Bot,
+      };
+      this.transactions.unshift(botTrace);
+      if (botOutcome === 'captured') {
+        this.appendLiveHistory(botTrace);
+      }
+      return botTrace;
     } else if (req.actorType === 'verified_human') {
       stage1 = {
         status: 'pass',
@@ -600,7 +862,7 @@ class SignetStore {
       this.appendLiveHistory(trace);
       return trace;
     } else {
-      // Handshaked AI Representative — Verify SRHP/1.0 + Cloudflare Web Bot Auth (RFC 9421 Ed25519)
+      // Handshaked AI Representative — Verify SRHP/1.0 (HMAC + Ed25519) + Cloudflare Web Bot Auth (RFC 9421 Ed25519)
       const sigOk = targetHandshake ? verifyHandshakeSignatures(targetHandshake) : false;
       const rfc9421 = targetHandshake
         ? signAndVerifyRfc9421Checkout({
@@ -614,6 +876,7 @@ class SignetStore {
               merchantName: req.merchantName,
               visiblePriceCents: req.visiblePriceCents,
             }),
+            testMode: req.rfc9421TestMode ?? 'valid',
           })
         : null;
 
@@ -639,14 +902,16 @@ class SignetStore {
         rfc9421,
         summary: isActive
           ? `Verified SRHP/1.0 + Cloudflare RFC 9421 Ed25519 signature (${targetHandshake!.agentKeyId}) for ${targetHandshake!.agentDisplayName} with active Stripe ACP SPT ${targetHandshake!.spt.id}.`
-          : targetHandshake
-            ? `Rejected agent session ${targetHandshake.id}: status is "${targetHandshake.status}" (SPT ${targetHandshake.spt.status}). Re-handshake a clean agent to continue.`
-            : 'No active SRHP/1.0 handshake found. Complete a mutual handshake first.',
+          : rfc9421 && !rfc9421.verified && rfc9421.failureReason
+            ? `Rejected at Stage 1 Edge Verifier: ${rfc9421.failureReason}`
+            : targetHandshake
+              ? `Rejected agent session ${targetHandshake.id}: status is "${targetHandshake.status}" (SPT ${targetHandshake.spt.status}). Re-handshake a clean agent to continue.`
+              : 'No active SRHP/1.0 handshake found. Complete a mutual handshake first.',
         signals: targetHandshake
           ? [
-              `RFC 9421 Ed25519 (${targetHandshake.agentKeyId}): ${rfc9421?.verified ? 'Verified' : 'Failed'}`,
-              `Replay Nonce Cache: ${rfc9421?.replayProtected ? 'Fresh' : 'Replayed'}`,
-              `SRHP/1.0 Mutual Signatures: ${sigOk ? 'Verified' : 'Invalid'}`,
+              `RFC 9421 Ed25519 (${targetHandshake.agentKeyId}): ${rfc9421?.verified ? 'Verified' : 'REJECTED'}`,
+              `Replay Nonce Cache: ${rfc9421?.replayProtected ? 'Fresh' : 'REPLAY DETECTED'}`,
+              `SRHP/1.0 Mutual Signatures (HMAC + Ed25519): ${sigOk ? 'Verified' : 'Invalid'}`,
               `Stripe ACP SPT: ${targetHandshake.spt.status}`,
             ]
           : ['No active SRHP/1.0 handshake selected'],
@@ -756,12 +1021,15 @@ class SignetStore {
       proposedTotalCents: finalAttemptedCents,
     });
 
-    const matchedStandingRule = hs.standingRules.find(
+    const candidateStandingRule = hs.standingRules.find(
       (r) =>
         r.status === 'active' &&
         r.merchantName.toLowerCase() === finalPayee.toLowerCase() &&
         finalAttemptedCents <= r.maxApprovedAmountCents
     );
+    const matchedStandingRule = this.routingPolicy.allowVerifiedAgentsFastLane
+      ? candidateStandingRule
+      : undefined;
 
     const withinSptCap =
       finalAttemptedCents <= hs.spt.usage_limits.max_amount &&
@@ -788,8 +1056,9 @@ class SignetStore {
     const requiresStepUp =
       deterministicPass &&
       !matchedStandingRule &&
-      this.routingPolicy.requireStepUpOverThreshold &&
-      finalAttemptedCents > hs.rules.stepUpThresholdCents;
+      (!this.routingPolicy.allowVerifiedAgentsFastLane ||
+        (this.routingPolicy.requireStepUpOverThreshold &&
+          finalAttemptedCents > hs.rules.stepUpThresholdCents));
 
     const checks = [
       {
@@ -826,9 +1095,11 @@ class SignetStore {
         passed: true,
         detail: matchedStandingRule
           ? `Matched ${matchedStandingRule.id} (${matchedStandingRule.merchantName} ≤ €${(matchedStandingRule.maxApprovedAmountCents / 100).toFixed(2)})`
-          : requiresStepUp
-            ? `No standing rule; exceeds €${(hs.rules.stepUpThresholdCents / 100).toFixed(2)} soft step-up`
-            : 'Standard compliant transaction',
+          : !this.routingPolicy.allowVerifiedAgentsFastLane
+            ? 'Agent fast-lane paused by global routing policy (routing to step-up hold)'
+            : requiresStepUp
+              ? `No standing rule; exceeds €${(hs.rules.stepUpThresholdCents / 100).toFixed(2)} soft step-up`
+              : 'Standard compliant transaction',
       },
     ];
 
@@ -850,7 +1121,9 @@ class SignetStore {
         : matchedStandingRule
           ? `Matched user-approved Standing Auto-Approval Rule ${matchedStandingRule.id} — fast-lane eligible.`
           : requiresStepUp
-            ? `Compliant under €${(hs.rules.maxSingleTxCents / 100).toFixed(2)} hard cap, but crosses €${(hs.rules.stepUpThresholdCents / 100).toFixed(2)} soft threshold — routing to Stripe manual-capture hold.`
+            ? !this.routingPolicy.allowVerifiedAgentsFastLane
+              ? 'Agent fast-lane is disabled in global routing policy — holding compliant order in Stripe requires_capture for human approval.'
+              : `Compliant under €${(hs.rules.maxSingleTxCents / 100).toFixed(2)} hard cap, but crosses €${(hs.rules.stepUpThresholdCents / 100).toFixed(2)} soft threshold — routing to Stripe manual-capture hold.`
             : 'All pre-planned rules, AP2 Cart Mandate, and Stripe ACP SPT limits satisfied.',
       checks,
     };
@@ -865,6 +1138,7 @@ class SignetStore {
       extractedInjectedSpan: firewall.extractedInjectedSpan,
       explanation: firewall.explanation,
       agentProposal,
+      x402Detected: firewall.x402Detected,
       modelUsed: firewall.modelUsed,
     };
 

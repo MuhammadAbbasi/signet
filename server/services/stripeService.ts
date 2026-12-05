@@ -18,11 +18,13 @@ import Stripe from 'stripe';
 import crypto from 'node:crypto';
 import type {
   ActorClass,
+  LiveStripeWebhookEvent,
   StripeExecutionMode,
   StripeWebhookEventSim,
 } from '../../shared/types.js';
 
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY?.trim() || '';
+const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET?.trim() || '';
 const stripeClient = STRIPE_SECRET_KEY ? new Stripe(STRIPE_SECRET_KEY) : null;
 
 let cachedCustomerId: string | null = null;
@@ -32,6 +34,72 @@ const sandboxIntents = new Map<string, Record<string, unknown>>();
 
 export function getStripeMode(): StripeExecutionMode {
   return stripeClient ? 'live_test_api' : 'sandbox_fallback';
+}
+
+export function isWebhookSecretConfigured(): boolean {
+  return Boolean(STRIPE_WEBHOOK_SECRET);
+}
+
+/**
+ * Verifies (when STRIPE_WEBHOOK_SECRET is configured) and parses an inbound Stripe webhook event
+ * sent by `stripe listen --forward-to localhost:3000/api/webhooks/stripe` or the Stripe Dashboard.
+ */
+export function verifyAndParseStripeWebhook(
+  rawBody: Buffer,
+  sigHeader: string | undefined
+): LiveStripeWebhookEvent {
+  const receivedAt = new Date().toISOString();
+  let event: {
+    id?: string;
+    type?: string;
+    livemode?: boolean;
+    data?: { object?: Record<string, unknown> };
+  };
+  let verifiedSignature = false;
+
+  if (stripeClient && STRIPE_WEBHOOK_SECRET) {
+    if (!sigHeader) {
+      throw new Error('Missing stripe-signature header.');
+    }
+    const constructed = stripeClient.webhooks.constructEvent(
+      rawBody,
+      sigHeader,
+      STRIPE_WEBHOOK_SECRET
+    );
+    event = constructed as unknown as typeof event;
+    verifiedSignature = true;
+  } else {
+    event = JSON.parse(rawBody.toString('utf8'));
+    verifiedSignature = false;
+  }
+
+  const obj = event.data?.object ?? {};
+  const paymentIntentId =
+    typeof obj.payment_intent === 'string'
+      ? obj.payment_intent
+      : typeof obj.id === 'string' && obj.id.startsWith('pi_')
+        ? obj.id
+        : null;
+  const amount = typeof obj.amount === 'number' ? `€${(obj.amount / 100).toFixed(2)}` : null;
+  const status = typeof obj.status === 'string' ? obj.status : null;
+  const summaryParts = [
+    paymentIntentId ? `PI ${paymentIntentId}` : null,
+    amount,
+    status ? `status=${status}` : null,
+  ].filter(Boolean);
+
+  return {
+    id: event.id || `evt_local_${crypto.randomBytes(6).toString('hex')}`,
+    type: event.type || 'unknown.event',
+    receivedAt,
+    paymentIntentId,
+    verifiedSignature,
+    livemode: Boolean(event.livemode),
+    summary:
+      summaryParts.length > 0
+        ? summaryParts.join(' · ')
+        : `Received ${event.type || 'Stripe webhook event'}`,
+  };
 }
 
 export function getCachedCustomerId(): string | null {

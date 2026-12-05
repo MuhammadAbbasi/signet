@@ -166,12 +166,11 @@ export function createSeedHandshake(): HandshakeRecord {
 
   const { canonicalRulesJson, rulesHash } = computeRulesDigest(rules, []);
   const nonce = generateNonce();
+  const agentPublicJwk = registerAgentEd25519Key(agentKeyId, agentId);
   const humanSignature = signHumanApproval(id, nonce, rulesHash);
   const agentSignature = signAgentCoSignature(id, agentKeyId, nonce, rulesHash);
   const createdAt = new Date(Date.now() - 12 * 60 * 1000).toISOString();
   const expiresAt = new Date(Date.now() + rules.ttlMinutes * 60 * 1000).toISOString();
-
-  const agentPublicJwk = registerAgentEd25519Key(agentKeyId, agentId);
 
   const spt = mintSharedPaymentToken({
     handshakeId: id,

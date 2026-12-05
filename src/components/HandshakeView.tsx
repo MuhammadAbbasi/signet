@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -95,6 +95,11 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
   const [showSptJson, setShowSptJson] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Keep transcript synced with global state (clears stale records after Demo Reset or Re-Handshake)
+  useEffect(() => {
+    setDisplayedHandshake(activeHandshake);
+  }, [activeHandshake]);
+
   const applyPreset = (key: string) => {
     setActivePreset(key);
     setRules({
@@ -119,6 +124,20 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
   const handleInitiateHandshake = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (rules.stepUpThresholdCents > rules.maxSingleTxCents) {
+      setError('Soft Step-Up Hold cannot exceed the Hard Single-Tx Cap.');
+      return;
+    }
+    if (rules.maxSingleTxCents > rules.dailyAggregateCapCents) {
+      setError('Hard Single-Tx Cap cannot exceed the Daily Aggregate Cap.');
+      return;
+    }
+    if (rules.allowedCategories.length === 0) {
+      setError('Select at least one allowed merchant category.');
+      return;
+    }
+
     setIsSubmitting(true);
     setCeremonyStep(1);
 
@@ -486,9 +505,9 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                 {
                   step: 3,
                   code: 'AGENT_COMPREHENDED_AND_COSIGNED',
-                  title: `Agent Rule Comprehension Echo (${currentRecord.comprehension.modelUsed})`,
+                  title: `Agent Rule Comprehension Echo & Ed25519 Co-Signature (${currentRecord.comprehension.modelUsed})`,
                   body: currentRecord.comprehension.plainLanguagePledge,
-                  extra: `Cap Confirmed ${formatEur(currentRecord.comprehension.confirmedCapCents)} · Step-Up ${formatEur(currentRecord.comprehension.confirmedStepUpCents)}`,
+                  extra: `Cap Confirmed ${formatEur(currentRecord.comprehension.confirmedCapCents)} · Step-Up ${formatEur(currentRecord.comprehension.confirmedStepUpCents)} · Key ${currentRecord.agentKeyId}`,
                 },
                 {
                   step: 4,
