@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   FileText,
+  Home,
   KeyRound,
   Loader2,
   RotateCcw,
@@ -11,12 +12,13 @@ import {
 } from 'lucide-react';
 import type { StudioState } from '@shared/types';
 import { api } from './lib/api';
+import { HomeShowcaseView } from './components/HomeShowcaseView';
 import { HandshakeView } from './components/HandshakeView';
 import { AttackStudioView } from './components/AttackStudioView';
 import { LearnedPatternsView } from './components/LearnedPatternsView';
 import { LedgerAuditView } from './components/LedgerAuditView';
 
-type NavView = 'handshake' | 'attack' | 'patterns' | 'ledger';
+type NavView = 'home' | 'handshake' | 'attack' | 'patterns' | 'ledger';
 
 const NAV_ITEMS: Array<{
   id: NavView;
@@ -24,6 +26,7 @@ const NAV_ITEMS: Array<{
   title: string;
   Icon: React.ComponentType<{ className?: string }>;
 }> = [
+  { id: 'home', label: 'Showcase & Simulation', title: 'Signet — Interactive Showcase & Simulation', Icon: Home },
   { id: 'attack', label: 'Live Attack Studio', title: 'Live Attack & Trace Studio', Icon: ShieldAlert },
   { id: 'handshake', label: 'Handshake Protocol', title: 'Mutual Handshake & Rules', Icon: KeyRound },
   { id: 'patterns', label: 'Learned Patterns', title: 'Learned Auto-Approval Patterns', Icon: Sparkles },
@@ -32,7 +35,7 @@ const NAV_ITEMS: Array<{
 
 export default function App() {
   const [state, setState] = useState<StudioState | null>(null);
-  const [activeView, setActiveView] = useState<NavView>('attack');
+  const [activeView, setActiveView] = useState<NavView>('home');
   const [isResetting, setIsResetting] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -210,6 +213,13 @@ export default function App() {
             </div>
           ) : (
             <>
+              {activeView === 'home' && (
+                <HomeShowcaseView
+                  state={state}
+                  onStateChange={setState}
+                  onNavigate={(view) => setActiveView(view)}
+                />
+              )}
               {activeView === 'attack' && (
                 <AttackStudioView
                   state={state}
