@@ -5,26 +5,30 @@
  * with automatic failover across reliable `:free` models so live hackathon demos never fail on rate limits.
  */
 
-const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY?.trim() || '';
-const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL?.trim() || 'openrouter/free';
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 
-const FREE_MODEL_FALLBACK_CHAIN: string[] = Array.from(
-  new Set([
-    OPENROUTER_MODEL,
-    'openrouter/free',
-    'meta-llama/llama-3.3-70b-instruct:free',
-    'google/gemma-3-27b-it:free',
-    'qwen/qwen-2.5-72b-instruct:free',
-  ])
-).filter(Boolean);
-
-export function isOpenRouterConfigured(): boolean {
-  return Boolean(OPENROUTER_API_KEY);
+function getApiKey(): string {
+  return process.env.OPENROUTER_API_KEY?.trim() || '';
 }
 
 export function getConfiguredOpenRouterModel(): string {
-  return OPENROUTER_MODEL;
+  return process.env.OPENROUTER_MODEL?.trim() || 'openrouter/free';
+}
+
+function getFallbackChain(): string[] {
+  return Array.from(
+    new Set([
+      getConfiguredOpenRouterModel(),
+      'openrouter/free',
+      'meta-llama/llama-3.3-70b-instruct:free',
+      'google/gemma-3-27b-it:free',
+      'qwen/qwen-2.5-72b-instruct:free',
+    ])
+  ).filter(Boolean);
+}
+
+export function isOpenRouterConfigured(): boolean {
+  return Boolean(getApiKey());
 }
 
 function extractJsonObject(raw: string): Record<string, unknown> {
@@ -45,26 +49,26 @@ export async function callOpenRouterJson(params: {
   temperature?: number;
   timeoutMs?: number;
 }): Promise<{ data: Record<string, unknown>; modelUsed: string } | null> {
-  if (!OPENROUTER_API_KEY) return null;
+  const apiKey = getApiKey();
+  if (!apiKey) return null;
 
-  const timeoutMs = params.timeoutMs ?? 9000;
+  const timeoutMs = params.timeoutMs ?? 12000;
 
-  for (const model of FREE_MODEL_FALLBACK_CHAIN) {
+  for (const model of getFallbackChain()) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const res = await fetch(OPENROUTER_ENDPOINT, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+          Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
           'HTTP-Referer': process.env.APP_URL || 'http://localhost:3000',
-          'X-Title': 'Signet — Stripe Agentic Payment Firewall',
+          'X-Title': 'Signet - Stripe Agentic Payment Firewall',
         },
         body: JSON.stringify({
           model,
           temperature: params.temperature ?? 0,
-          response_format: { type: 'json_object' },
           messages: [
             { role: 'system', content: params.systemPrompt },
             { role: 'user', content: params.userPrompt },
