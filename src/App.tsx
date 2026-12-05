@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
+  ArrowRight,
   FileText,
   Home,
   KeyRound,
@@ -26,7 +27,7 @@ const NAV_ITEMS: Array<{
   title: string;
   Icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: 'home', label: 'Showcase & Simulation', title: 'Signet — Interactive Showcase & Simulation', Icon: Home },
+  { id: 'home', label: 'Home Demo', title: 'Signet', Icon: Home },
   { id: 'attack', label: 'Live Attack Studio', title: 'Live Attack & Trace Studio', Icon: ShieldAlert },
   { id: 'handshake', label: 'Handshake Protocol', title: 'Mutual Handshake & Rules', Icon: KeyRound },
   { id: 'patterns', label: 'Learned Patterns', title: 'Learned Auto-Approval Patterns', Icon: Sparkles },
@@ -60,13 +61,76 @@ export default function App() {
   const activeHandshake =
     state?.handshakes.find((h) => h.id === state.activeHandshakeId) ?? state?.handshakes[0] ?? null;
 
+  // Full-screen, zero-clutter Front Door when on Home Demo
+  if (activeView === 'home') {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#0A2540]">
+        <header className="h-16 bg-white/90 backdrop-blur-md border-b border-[#E2E8F0] sticky top-0 z-30">
+          <div className="max-w-[1160px] h-full mx-auto px-6 flex items-center justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => setActiveView('home')}
+              className="flex items-center gap-2.5 cursor-pointer"
+            >
+              <div className="w-8 h-8 rounded-lg bg-[#635BFF] flex items-center justify-center text-white">
+                <ShieldCheck className="w-4 h-4 stroke-[2.2]" />
+              </div>
+              <span className="font-display text-[17px] font-extrabold tracking-tight text-[#0A2540]">
+                Signet
+              </span>
+            </button>
+
+            <div className="flex items-center gap-4">
+              <span className="hidden sm:inline text-xs font-mono-tabular text-[#64748B]">
+                Stripe{' '}
+                <strong className="text-[#0A2540] font-semibold">
+                  {state?.stripeMode === 'live_test_api' ? 'Test API Live' : 'Sandbox Ready'}
+                </strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveView('attack')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] text-[#0A2540] transition-colors cursor-pointer"
+              >
+                Technical Studio
+                <ArrowRight className="w-3.5 h-3.5 text-[#635BFF]" />
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 w-full max-w-[1160px] mx-auto px-6 py-10 lg:py-14">
+          {loadError ? (
+            <div className="bg-white border border-[#FECACA] rounded-xl p-6 text-sm text-[#B91C1C]">
+              Unable to reach Signet API ({loadError}). Ensure the Express server is running on port 3000.
+            </div>
+          ) : !state ? (
+            <div className="py-24 flex items-center justify-center gap-2.5 text-sm text-[#64748B]">
+              <Loader2 className="w-4 h-4 animate-spin text-[#635BFF]" />
+              Loading Signet…
+            </div>
+          ) : (
+            <HomeShowcaseView
+              state={state}
+              onStateChange={setState}
+              onNavigate={(view) => setActiveView(view)}
+            />
+          )}
+        </main>
+      </div>
+    );
+  }
+
+  // Full Technical Studio Shell (with Stripe-Ink Navy Navigation Rail)
   return (
     <div className="min-h-screen flex bg-[#F5F7FA] text-[#0A2540]">
-      {/* Committed Stripe-Ink Navy Navigation Rail */}
       <aside className="w-[248px] shrink-0 bg-[#0A2540] text-[#F0F4F8] flex flex-col justify-between select-none">
         <div>
-          {/* Brand Wordmark */}
-          <div className="h-16 px-5 flex items-center gap-3 border-b border-white/10">
+          <button
+            type="button"
+            onClick={() => setActiveView('home')}
+            className="w-full h-16 px-5 flex items-center gap-3 border-b border-white/10 text-left hover:bg-white/[0.03] transition-colors cursor-pointer"
+          >
             <div className="w-8 h-8 rounded-lg bg-[#635BFF] flex items-center justify-center text-white shrink-0">
               <ShieldCheck className="w-4 h-4 stroke-[2.2]" />
             </div>
@@ -78,9 +142,8 @@ export default function App() {
                 Agent Payment Firewall
               </div>
             </div>
-          </div>
+          </button>
 
-          {/* Primary Navigation */}
           <nav className="p-3 space-y-1 mt-1" aria-label="Primary">
             {NAV_ITEMS.map(({ id, label, Icon }) => {
               const active = activeView === id;
@@ -111,7 +174,6 @@ export default function App() {
             })}
           </nav>
 
-          {/* Compact Active Session Readout inside Rail */}
           {activeHandshake && (
             <div className="mx-3 mt-4 p-3.5 rounded-lg bg-white/[0.05] border border-white/[0.08] space-y-2">
               <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -142,7 +204,6 @@ export default function App() {
           )}
         </div>
 
-        {/* Rail Footer */}
         <div className="p-4 border-t border-white/10 space-y-3">
           <div className="text-[11px] text-[#93A7BE] space-y-0.5">
             <div className="font-medium text-[#E2E8F0]">Hack the Transaction</div>
@@ -165,15 +226,11 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Main Content Shell */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Clean Single-Row Top Bar */}
         <header className="h-16 bg-white border-b border-[#E2E8F0] px-7 flex items-center justify-between gap-4 shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <h1 className="font-display text-[17px] font-bold text-[#0A2540] truncate">
-              {currentNav.title}
-            </h1>
-          </div>
+          <h1 className="font-display text-[17px] font-bold text-[#0A2540] truncate">
+            {currentNav.title}
+          </h1>
 
           <div className="hidden md:flex items-center gap-3 text-xs font-mono-tabular text-[#64748B] whitespace-nowrap shrink-0">
             <span>
@@ -200,7 +257,6 @@ export default function App() {
           </button>
         </header>
 
-        {/* Workspace Viewport */}
         <main className="flex-1 p-6 lg:p-7 max-w-[1440px] w-full mx-auto">
           {loadError ? (
             <div className="bg-white border border-[#FECACA] rounded-xl p-6 text-sm text-[#B91C1C]">
@@ -213,13 +269,6 @@ export default function App() {
             </div>
           ) : (
             <>
-              {activeView === 'home' && (
-                <HomeShowcaseView
-                  state={state}
-                  onStateChange={setState}
-                  onNavigate={(view) => setActiveView(view)}
-                />
-              )}
               {activeView === 'attack' && (
                 <AttackStudioView
                   state={state}
