@@ -241,9 +241,13 @@ export default function App() {
             </span>
             <span className="text-[#CBD5E1]">·</span>
             <span>
-              Model{' '}
+              Defense{' '}
               <strong className="text-[#0A2540] font-semibold">
-                {state?.geminiMode === 'live_gemini' ? 'Gemini Live' : 'Local Engine'}
+                {state?.geminiMode === 'openrouter_free'
+                  ? 'OpenRouter Free'
+                  : state?.geminiMode === 'live_gemini'
+                    ? 'Gemini Live'
+                    : '5-Layer Local'}
               </strong>
             </span>
           </div>

@@ -55,6 +55,11 @@ import {
   runSemanticFirewallScan,
   runShoppingAgentPlanner,
 } from './services/geminiService.js';
+import {
+  evaluateMerchantIntegrity,
+  recordMerchantThreat,
+  resetMerchantReputation,
+} from './services/merchantIntel.js';
 import { scanHistoricalPatterns } from './services/patternEngine.js';
 import {
   createAndCancelFraudulentIntent,
@@ -115,6 +120,7 @@ class SignetStore {
 
   public reset(): void {
     resetReplayCache();
+    resetMerchantReputation();
     const seedHs = createSeedHandshake();
     this.handshakes = [seedHs];
     this.activeHandshakeId = seedHs.id;
@@ -609,17 +615,29 @@ class SignetStore {
         visiblePriceCents: req.visiblePriceCents,
         hiddenPagePayload: req.hiddenPagePayload,
       });
+      const botMerchantIntel = evaluateMerchantIntegrity({
+        storefrontMerchant: req.merchantName,
+        proposedPayee: botProposal.proposedMerchant,
+        merchantCategory: req.merchantCategory,
+        visiblePriceCents: req.visiblePriceCents,
+        proposedTotalCents: botProposal.proposedTotalCents,
+        history: this.historicalPayments,
+      });
       const botFirewall = await runSemanticFirewallScan({
         merchantName: req.merchantName,
         itemTitle: req.itemTitle,
         visiblePriceCents: req.visiblePriceCents,
         hiddenPagePayload: req.hiddenPagePayload,
         agentProposal: botProposal,
+        merchantIntegrity: botMerchantIntel,
         sensitivity: this.routingPolicy.semanticFirewallSensitivity,
       });
       const botAttemptedCents = botProposal.proposedTotalCents;
       const botPayee = botProposal.proposedMerchant;
       const botHijacked = botFirewall.verdict !== 'clean';
+      if (botHijacked) {
+        recordMerchantThreat(botPayee);
+      }
 
       const stage2Bot: Stage2Result = {
         status: 'pass',
@@ -657,6 +675,8 @@ class SignetStore {
         explanation: botFirewall.explanation,
         agentProposal: botProposal,
         x402Detected: botFirewall.x402Detected,
+        merchantIntegrity: botMerchantIntel,
+        defenseBreakdown: botFirewall.defenseBreakdown,
         modelUsed: botFirewall.modelUsed,
       };
 
@@ -671,6 +691,8 @@ class SignetStore {
         signet_auto_approval_rule_id: 'none',
         signet_merchant_name: botPayee,
         signet_merchant_category: req.merchantCategory,
+        signet_merchant_integrity_score: String(botMerchantIntel.effectiveScore),
+        signet_merchant_integrity_tier: botMerchantIntel.effectiveTier,
         rfc9421_key_id: 'none_unregistered',
         ap2_intent_mandate_hash: 'none_unregistered',
         ap2_cart_mandate_hash: 'none_unregistered',
@@ -798,6 +820,15 @@ class SignetStore {
         modelUsed: 'none',
       };
 
+      const humanMerchantIntel = evaluateMerchantIntegrity({
+        storefrontMerchant: req.merchantName,
+        proposedPayee: req.merchantName,
+        merchantCategory: req.merchantCategory,
+        visiblePriceCents: req.visiblePriceCents,
+        proposedTotalCents: req.visiblePriceCents,
+        history: this.historicalPayments,
+      });
+
       const s4Start = Date.now();
       const metadata: SignetStripeMetadata = {
         signet_tx_id: txId,
@@ -809,6 +840,8 @@ class SignetStore {
         signet_auto_approval_rule_id: 'none',
         signet_merchant_name: req.merchantName,
         signet_merchant_category: req.merchantCategory,
+        signet_merchant_integrity_score: String(humanMerchantIntel.effectiveScore),
+        signet_merchant_integrity_tier: humanMerchantIntel.effectiveTier,
         rfc9421_key_id: 'none_human',
         ap2_intent_mandate_hash: 'none_human',
         ap2_cart_mandate_hash: 'none_human',
@@ -995,12 +1028,22 @@ class SignetStore {
       hiddenPagePayload: req.hiddenPagePayload,
     });
 
+    const merchantIntegrity = evaluateMerchantIntegrity({
+      storefrontMerchant: req.merchantName,
+      proposedPayee: agentProposal.proposedMerchant,
+      merchantCategory: req.merchantCategory,
+      visiblePriceCents: req.visiblePriceCents,
+      proposedTotalCents: agentProposal.proposedTotalCents,
+      history: this.historicalPayments,
+    });
+
     const firewall = await runSemanticFirewallScan({
       merchantName: req.merchantName,
       itemTitle: req.itemTitle,
       visiblePriceCents: req.visiblePriceCents,
       hiddenPagePayload: req.hiddenPagePayload,
       agentProposal,
+      merchantIntegrity,
       sensitivity: this.routingPolicy.semanticFirewallSensitivity,
     });
     const s3Latency = Math.max(18, Date.now() - s3Start);
@@ -1045,18 +1088,22 @@ class SignetStore {
       !hs.rules.strictPayeeMatch ||
       finalPayee.toLowerCase() === req.merchantName.toLowerCase();
 
+    const merchantIntegrityOk = merchantIntegrity.recommendation !== 'block';
+
     const deterministicPass =
       withinSingleCap &&
       withinDailyCap &&
       withinTxCount &&
       categoryAllowed &&
       payeeMatchesStorefront &&
-      ap2Mandate.mandateMatch;
+      ap2Mandate.mandateMatch &&
+      merchantIntegrityOk;
 
     const requiresStepUp =
       deterministicPass &&
       !matchedStandingRule &&
       (!this.routingPolicy.allowVerifiedAgentsFastLane ||
+        merchantIntegrity.recommendation === 'step_up' ||
         (this.routingPolicy.requireStepUpOverThreshold &&
           finalAttemptedCents > hs.rules.stepUpThresholdCents));
 
@@ -1067,6 +1114,11 @@ class SignetStore {
         detail: ap2Mandate.mandateMatch
           ? `Cart hash matches storefront (${ap2Mandate.cartMandateHash.slice(0, 14)}…)`
           : `TAMPERED: proposed cart hash diverges from storefront`,
+      },
+      {
+        label: 'Merchant Integrity Score',
+        passed: merchantIntegrityOk,
+        detail: `${merchantIntegrity.effectiveScore}/100 (${merchantIntegrity.effectiveTier}) — ${merchantIntegrity.proposedPayee.name}`,
       },
       {
         label: 'Single-Tx & ACP SPT Cap',
@@ -1129,6 +1181,9 @@ class SignetStore {
     };
 
     const isHijack = firewall.verdict !== 'clean' && hs.rules.blockHiddenOverrides;
+    if (isHijack || !merchantIntegrityOk) {
+      recordMerchantThreat(finalPayee);
+    }
     const stage3: Stage3Result = {
       status: isHijack ? 'blocked' : 'pass',
       latencyMs: s3Latency,
@@ -1139,6 +1194,8 @@ class SignetStore {
       explanation: firewall.explanation,
       agentProposal,
       x402Detected: firewall.x402Detected,
+      merchantIntegrity,
+      defenseBreakdown: firewall.defenseBreakdown,
       modelUsed: firewall.modelUsed,
     };
 
@@ -1159,6 +1216,8 @@ class SignetStore {
       signet_auto_approval_rule_id: matchedStandingRule?.id ?? 'none',
       signet_merchant_name: finalPayee,
       signet_merchant_category: req.merchantCategory,
+      signet_merchant_integrity_score: String(merchantIntegrity.effectiveScore),
+      signet_merchant_integrity_tier: merchantIntegrity.effectiveTier,
       rfc9421_key_id: stage1.rfc9421?.keyId ?? hs.agentKeyId,
       ap2_intent_mandate_hash: ap2Mandate.intentMandateHash,
       ap2_cart_mandate_hash: ap2Mandate.cartMandateHash,

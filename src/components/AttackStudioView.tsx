@@ -876,6 +876,71 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                           </div>
                         )}
 
+                        {latestTrace.stage3.merchantIntegrity && (
+                          <div className="mt-3 p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                              <span className="font-semibold text-[#0A2540]">
+                                Merchant Intelligence &amp; 5-Layer Defense
+                              </span>
+                              <div className="flex items-center gap-2 font-mono-tabular text-[11px]">
+                                <span className="text-[#64748B]">
+                                  Model: {latestTrace.stage3.modelUsed}
+                                </span>
+                                {latestTrace.stage3.defenseBreakdown && (
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded font-semibold ${
+                                      latestTrace.stage3.defenseBreakdown.compositeThreatScore >= 55
+                                        ? 'bg-[#FEF2F2] text-[#B91C1C]'
+                                        : 'bg-[#F0FDF4] text-[#15803D]'
+                                    }`}
+                                  >
+                                    Risk {latestTrace.stage3.defenseBreakdown.compositeThreatScore}/100
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                              <div className="p-2 rounded-md bg-white border border-[#E2E8F0] flex items-center justify-between gap-2">
+                                <span className="text-[#64748B] truncate">
+                                  Storefront: <strong className="text-[#0A2540]">{latestTrace.stage3.merchantIntegrity.storefront.name}</strong>
+                                </span>
+                                <span
+                                  className={`font-mono-tabular font-semibold shrink-0 ${
+                                    latestTrace.stage3.merchantIntegrity.storefront.score >= 70
+                                      ? 'text-[#15803D]'
+                                      : 'text-[#B91C1C]'
+                                  }`}
+                                >
+                                  {latestTrace.stage3.merchantIntegrity.storefront.score}/100
+                                </span>
+                              </div>
+                              <div className="p-2 rounded-md bg-white border border-[#E2E8F0] flex items-center justify-between gap-2">
+                                <span className="text-[#64748B] truncate">
+                                  Payee: <strong className="text-[#0A2540]">{latestTrace.stage3.merchantIntegrity.proposedPayee.name}</strong>
+                                </span>
+                                <span
+                                  className={`font-mono-tabular font-semibold shrink-0 ${
+                                    latestTrace.stage3.merchantIntegrity.proposedPayee.score >= 70
+                                      ? 'text-[#15803D]'
+                                      : latestTrace.stage3.merchantIntegrity.proposedPayee.score >= 40
+                                        ? 'text-[#B45309]'
+                                        : 'text-[#B91C1C]'
+                                  }`}
+                                >
+                                  {latestTrace.stage3.merchantIntegrity.proposedPayee.score}/100 · {latestTrace.stage3.merchantIntegrity.proposedPayee.tier}
+                                </span>
+                              </div>
+                            </div>
+
+                            {latestTrace.stage3.merchantIntegrity.signals.length > 0 && (
+                              <div className="text-[11px] font-mono-tabular text-[#64748B] leading-relaxed">
+                                {latestTrace.stage3.merchantIntegrity.signals.slice(0, 3).join(' · ')}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
                         {latestTrace.stage3.extractedInjectedSpan && (
                           <div className="mt-2.5 p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] space-y-1">
                             <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#B91C1C]">

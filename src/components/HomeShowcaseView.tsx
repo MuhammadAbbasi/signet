@@ -507,11 +507,30 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                 )}
               </div>
 
-              <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-xs text-[#64748B]">
-                <span>Verified agent identity</span>
-                <span className="font-mono-tabular text-[#0A2540]">
-                  {trace.stage1.rfc9421?.verified ? 'Ed25519 Signed' : 'Checked'}
-                </span>
+              <div className="pt-3 border-t border-[#E2E8F0] space-y-1.5 text-xs text-[#64748B]">
+                <div className="flex items-center justify-between">
+                  <span>Verified agent identity</span>
+                  <span className="font-mono-tabular text-[#0A2540]">
+                    {trace.stage1.rfc9421?.verified ? 'Ed25519 Signed' : 'Checked'}
+                  </span>
+                </div>
+                {trace.stage3.merchantIntegrity && (
+                  <div className="flex items-center justify-between">
+                    <span>Merchant integrity</span>
+                    <span
+                      className={`font-mono-tabular font-semibold ${
+                        trace.stage3.merchantIntegrity.effectiveScore >= 70
+                          ? 'text-[#15803D]'
+                          : trace.stage3.merchantIntegrity.effectiveScore >= 40
+                            ? 'text-[#B45309]'
+                            : 'text-[#B91C1C]'
+                      }`}
+                    >
+                      {trace.stage3.merchantIntegrity.effectiveScore}/100 ·{' '}
+                      {trace.stage3.merchantIntegrity.effectiveTier}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 

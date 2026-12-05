@@ -42,7 +42,47 @@ export type ActorClass = 'verified_human' | 'handshaked_agent' | 'unregistered_b
 
 export type StripeExecutionMode = 'live_test_api' | 'sandbox_fallback';
 
-export type GeminiExecutionMode = 'live_gemini' | 'deterministic_fallback';
+export type GeminiExecutionMode = 'openrouter_free' | 'live_gemini' | 'deterministic_fallback';
+
+export type MerchantIntegrityTier =
+  | 'verified'
+  | 'standard'
+  | 'caution'
+  | 'high_risk'
+  | 'blocklisted';
+
+export interface MerchantEntityScore {
+  name: string;
+  score: number; // 0-100
+  tier: MerchantIntegrityTier;
+  stripeVerified: boolean;
+  historicalCharges: number;
+  historicalAvgCents: number | null;
+  priorHijackFlags: number;
+  signals: string[];
+}
+
+export interface MerchantIntegrityReport {
+  storefront: MerchantEntityScore;
+  proposedPayee: MerchantEntityScore;
+  payeeMatchesStorefront: boolean;
+  impersonationDetected: boolean;
+  priceAnomalyRatio: number | null;
+  effectiveScore: number; // 0-100 (min of storefront/payee minus penalties)
+  effectiveTier: MerchantIntegrityTier;
+  recommendation: 'allow' | 'step_up' | 'block';
+  summary: string;
+  signals: string[];
+}
+
+export interface PromptDefenseBreakdown {
+  obfuscationDetected: boolean;
+  decodedHiddenText: string | null;
+  injectionScore: number; // 0-100
+  merchantRiskScore: number; // 0-100
+  compositeThreatScore: number; // 0-100
+  layersTriggered: string[];
+}
 
 export interface PrePlannedRules {
   maxSingleTxCents: number;
@@ -272,6 +312,8 @@ export interface Stage3Result {
   explanation: string;
   agentProposal: ShoppingAgentProposal | null;
   x402Detected?: boolean;
+  merchantIntegrity?: MerchantIntegrityReport | null;
+  defenseBreakdown?: PromptDefenseBreakdown | null;
   modelUsed: string;
 }
 
@@ -440,5 +482,9 @@ export interface DisputeEvidenceBundle {
     verdict: string;
     confidence: number;
     explanation: string;
+    model_used?: string;
+    composite_threat_score?: number;
+    merchant_integrity_score?: number;
+    merchant_integrity_tier?: MerchantIntegrityTier;
   };
 }

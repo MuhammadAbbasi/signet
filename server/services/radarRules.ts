@@ -52,6 +52,14 @@ export function generateStripeRadarRules(
   });
 
   rules.push({
+    id: 'radar_block_low_merchant_integrity',
+    action: 'block',
+    title: 'Block Low-Integrity / Blocklisted Merchants (Merchant Intelligence)',
+    dsl: `block if :payment_intent:metadata:signet_merchant_integrity_tier = 'high_risk' or :payment_intent:metadata:signet_merchant_integrity_tier = 'blocklisted'`,
+    rationale: 'Prevents settlement to offshore shells, lookalike impersonators, or previously compromised payees flagged by Signet Merchant Intelligence.',
+  });
+
+  rules.push({
     id: 'radar_block_hard_cap',
     action: 'block',
     title: `Enforce Hard Agent Cap (€${(capCents / 100).toFixed(2)})`,
@@ -143,6 +151,10 @@ export function buildDisputeEvidenceBundle(
       verdict: tx.stage3.verdict,
       confidence: tx.stage3.confidence,
       explanation: tx.stage3.explanation,
+      model_used: tx.stage3.modelUsed,
+      composite_threat_score: tx.stage3.defenseBreakdown?.compositeThreatScore,
+      merchant_integrity_score: tx.stage3.merchantIntegrity?.effectiveScore,
+      merchant_integrity_tier: tx.stage3.merchantIntegrity?.effectiveTier,
     },
   };
 }

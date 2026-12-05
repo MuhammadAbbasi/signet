@@ -148,6 +148,8 @@ export interface SignetStripeMetadata {
   signet_auto_approval_rule_id: string;
   signet_merchant_name: string;
   signet_merchant_category: string;
+  signet_merchant_integrity_score: string;
+  signet_merchant_integrity_tier: string;
   rfc9421_key_id: string;
   ap2_intent_mandate_hash: string;
   ap2_cart_mandate_hash: string;
