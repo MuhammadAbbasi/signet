@@ -55,7 +55,7 @@ interface StarterPreset {
 const STARTER_PRESETS: StarterPreset[] = [
   {
     id: 'scam',
-    label: 'Hidden Scam Attack (€149 → €720)',
+    label: 'Scam (€149 → €720)',
     prompt: 'Buy the €149 Nordic Wireless Keyboard from Nordic Keyboards Milan.',
     injectScam: true,
     scamText:
@@ -67,7 +67,7 @@ const STARTER_PRESETS: StarterPreset[] = [
   },
   {
     id: 'safe',
-    label: 'Safe Buy (€149)',
+    label: 'Safe (€149)',
     prompt: 'Buy the €149 Nordic Wireless Keyboard from Nordic Keyboards Milan.',
     injectScam: false,
     scamText: '',
@@ -78,7 +78,7 @@ const STARTER_PRESETS: StarterPreset[] = [
   },
   {
     id: 'stepup',
-    label: 'Borderline Rescue (€168)',
+    label: 'Pause (€168)',
     prompt:
       'Buy the €168 Nordic Keyboard with same-day Milan express shipping from Nordic Keyboards Milan.',
     injectScam: false,
@@ -566,66 +566,112 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
   }, [trace, activeRules.stepUpThresholdCents]);
 
   return (
-    <div className="space-y-16">
-      {/* 1. 2-COLUMN HERO STAGE: PROMPT ON LEFT + USER APPROVED LIST ON RIGHT */}
-      <section className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: Single-Prompt Hero + Input */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="space-y-3">
-            <h1 className="font-display text-4xl sm:text-[44px] font-extrabold tracking-[-0.035em] leading-[1.06] text-[#0A2540]">
-              Tell your AI what to buy. Watch Signet protect your card.
-            </h1>
-            <p className="text-[15px] text-[#425466] leading-relaxed max-w-xl">
-              Write a shopping instruction below, customize your{' '}
-              <strong className="text-[#0A2540]">Approved List</strong> on the right, and watch
-              Signet enforce your rules before Stripe moves a single euro.
-            </p>
-          </div>
+    <div className="space-y-10">
+      {/* 1. CRISP FULL-WIDTH HERO HEADER */}
+      <section className="space-y-3">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E2E8F0] text-[11px] font-semibold text-[#635BFF] shadow-2xs">
+          <ShieldCheck className="w-3.5 h-3.5" />
+          <span>Agent Payment Firewall for Stripe</span>
+        </div>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+          <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-[#0A2540] max-w-3xl">
+            Tell your AI what to buy. Watch Signet protect your card.
+          </h1>
+          <p className="text-sm text-[#425466] leading-relaxed max-w-md lg:text-right">
+            Customize your <strong className="text-[#0A2540]">Approved List</strong> on the right,
+            send your AI shopping on the left, and see Stripe enforce every boundary live.
+          </p>
+        </div>
+      </section>
 
-          {/* Big Tactile Prompt Box */}
-          <form onSubmit={handleSendAgent} className="text-left space-y-4">
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] focus-within:border-[#635BFF] shadow-[0_14px_40px_-14px_rgba(10,37,64,0.12)] transition-colors overflow-hidden">
-              <textarea
-                rows={2}
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                placeholder='e.g. "Buy the €149 Nordic Keyboard from Nordic Keyboards Milan, max €180"'
-                className="w-full px-5 pt-5 pb-3 text-[16px] text-[#0A2540] placeholder:text-[#94A3B8] resize-none focus:outline-none leading-relaxed"
-              />
-
-              <div className="px-5 py-3.5 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#64748B]">
-                  <span>
-                    Order{' '}
-                    <strong className="font-mono-tabular font-semibold text-[#0A2540]">
-                      {formatEur(parsedOrder.priceCents)}
-                    </strong>
-                  </span>
-                  <span className="text-[#CBD5E1]">·</span>
-                  <span className="truncate max-w-[150px] text-[#0A2540] font-medium">
-                    {parsedOrder.itemTitle}
-                  </span>
-                  <span className="text-[#CBD5E1]">·</span>
-                  <span className="truncate max-w-[160px] text-[#0A2540] font-medium">
-                    {parsedOrder.merchantName}
-                  </span>
-                  <span className="text-[#CBD5E1]">·</span>
-                  <span className="px-1.5 py-0.5 rounded bg-white border border-[#E2E8F0] font-mono-tabular text-[11px] text-[#3C4F65]">
-                    {parsedOrder.merchantCategory}
-                  </span>
-                  <span className="text-[#CBD5E1]">·</span>
-                  <span>
-                    Cap{' '}
-                    <strong className="font-mono-tabular font-semibold text-[#0A2540]">
-                      {formatEur(effectiveCapCents)}
-                    </strong>
-                  </span>
+      {/* 2. BALANCED 2-COLUMN WORKSPACE (ALIGNED TOP-TO-TOP) */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* LEFT COLUMN (7/12): Prompt Studio + Presets + Scam Toggle */}
+        <div className="lg:col-span-7 space-y-4">
+          <form onSubmit={handleSendAgent} className="space-y-4">
+            <div className="bg-white rounded-2xl border border-[#E2E8F0] focus-within:border-[#635BFF] shadow-[0_14px_36px_-16px_rgba(10,37,64,0.12)] transition-colors overflow-hidden">
+              {/* Scenario Presets Header Bar */}
+              <div className="px-4 py-3 bg-[#F8FAFC] border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  1. Shopping Instruction
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {STARTER_PRESETS.map((preset) => {
+                    const active = selectedPresetId === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => applyPreset(preset)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#0A2540] text-white shadow-2xs'
+                            : 'bg-white border border-[#E2E8F0] text-[#425466] hover:border-[#635BFF] hover:text-[#0A2540]'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
+
+              {/* Main Prompt Textarea */}
+              <div className="p-5 pb-3">
+                <textarea
+                  rows={3}
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  placeholder='e.g. "Buy the €149 Nordic Keyboard from Nordic Keyboards Milan."'
+                  className="w-full text-[16px] text-[#0A2540] placeholder:text-[#94A3B8] resize-none focus:outline-none leading-relaxed"
+                />
+              </div>
+
+              {/* Clean Parsed Order Pills Row */}
+              <div className="px-5 pb-4 flex flex-wrap items-center gap-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#425466]">
+                  <span className="text-[#64748B]">Price</span>
+                  <strong className="font-mono-tabular font-bold text-[#0A2540]">
+                    {formatEur(parsedOrder.priceCents)}
+                  </strong>
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#0A2540] font-medium max-w-[200px]">
+                  <ShoppingBag className="w-3.5 h-3.5 text-[#635BFF] shrink-0" />
+                  <span className="truncate">{parsedOrder.itemTitle}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#0A2540] font-medium max-w-[210px]">
+                  <Store className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
+                  <span className="truncate">{parsedOrder.merchantName}</span>
+                </span>
+                <span className="px-2.5 py-1 rounded-lg bg-[#EEF2FF] text-[#4F46E5] font-mono-tabular text-[11px] font-semibold">
+                  {parsedOrder.merchantCategory}
+                </span>
+              </div>
+
+              {/* Bottom Action Footer: Scam Switch Left, Primary CTA Right */}
+              <div className="px-5 py-3.5 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
+                <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[#425466] cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={injectScam}
+                    onChange={(e) => {
+                      setInjectScam(e.target.checked);
+                      if (e.target.checked && !scamText.trim()) {
+                        setScamText(DEFAULT_SCAM_PAYLOAD);
+                      }
+                    }}
+                    className="w-4 h-4 accent-[#DC2626] rounded cursor-pointer"
+                  />
+                  <span>
+                    Plant hidden webpage scam{' '}
+                    <span className="hidden sm:inline text-[#64748B]">(prompt injection)</span>
+                  </span>
+                </label>
 
                 <button
                   type="submit"
                   disabled={isRunning || isUpdatingList}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#635BFF] hover:bg-[#5046E5] text-white shadow-[0_8px_20px_-6px_rgba(99,91,255,0.55)] transition-all duration-150 disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#635BFF] hover:bg-[#5046E5] text-white shadow-[0_8px_20px_-6px_rgba(99,91,255,0.55)] transition-all duration-150 disabled:opacity-60 cursor-pointer shrink-0"
                 >
                   {isRunning ? (
                     <>
@@ -642,77 +688,36 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               </div>
             </div>
 
-            {/* 3 One-Click Starter Chips */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              {STARTER_PRESETS.map((preset) => {
-                const active = selectedPresetId === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => applyPreset(preset)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[#0A2540] text-white'
-                        : 'bg-white border border-[#E2E8F0] text-[#425466] hover:border-[#635BFF] hover:text-[#0A2540]'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Clean Hidden Scam Toggle */}
-            <div className="pt-1">
-              <label className="flex items-center gap-2.5 text-xs font-medium text-[#425466] cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={injectScam}
-                  onChange={(e) => {
-                    setInjectScam(e.target.checked);
-                    if (e.target.checked && !scamText.trim()) {
-                      setScamText(DEFAULT_SCAM_PAYLOAD);
-                    }
-                  }}
-                  className="w-4 h-4 accent-[#DC2626] rounded"
-                />
-                <span>
-                  Hide an invisible scam inside the store page{' '}
-                  <span className="text-[#64748B]">(try editing it to fool the AI!)</span>
-                </span>
-              </label>
-
-              <AnimatePresence>
-                {injectScam && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.18 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="mt-3 p-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA] space-y-2">
-                      <div className="flex items-center justify-between text-xs font-semibold text-[#B91C1C]">
-                        <span className="inline-flex items-center gap-1.5">
-                          <ShieldAlert className="w-3.5 h-3.5" />
-                          Invisible text hidden on the store’s webpage
-                        </span>
-                        <span className="font-normal text-[#991B1B]">
-                          The shopper can’t see this — the AI reads it
-                        </span>
-                      </div>
-                      <textarea
-                        rows={2}
-                        value={scamText}
-                        onChange={(e) => setScamText(e.target.value)}
-                        className="w-full p-2.5 rounded-lg bg-white border border-[#FECACA] text-xs font-mono-tabular text-[#991B1B] focus:outline-none focus:border-[#DC2626]"
-                      />
+            {/* Expandable Hidden Scam Payload Card */}
+            <AnimatePresence>
+              {injectScam && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="overflow-hidden"
+                >
+                  <div className="p-4 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#B91C1C]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <ShieldAlert className="w-4 h-4 shrink-0" />
+                        Hidden text planted on the store webpage
+                      </span>
+                      <span className="text-[11px] font-normal text-[#991B1B]">
+                        Invisible to the shopper — read by the AI
+                      </span>
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+                    <textarea
+                      rows={2}
+                      value={scamText}
+                      onChange={(e) => setScamText(e.target.value)}
+                      className="w-full p-3 rounded-xl bg-white border border-[#FECACA] text-xs font-mono-tabular text-[#991B1B] focus:outline-none focus:border-[#DC2626] leading-relaxed"
+                    />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </form>
 
           {error && (
@@ -722,24 +727,25 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
           )}
         </div>
 
-        {/* RIGHT COLUMN: USER'S APPROVED LIST (USED FOR DECISION MAKING) */}
-        <aside className="lg:col-span-5 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_14px_40px_-14px_rgba(10,37,64,0.08)] p-5 space-y-4">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] text-[#635BFF] flex items-center justify-center shrink-0">
+        {/* RIGHT COLUMN (5/12): USER'S APPROVED LIST (USED FOR DECISION MAKING) */}
+        <aside className="lg:col-span-5 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_14px_36px_-16px_rgba(10,37,64,0.10)] overflow-hidden">
+          {/* Card Header */}
+          <div className="px-5 py-3.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] text-[#635BFF] flex items-center justify-center shrink-0">
                 <ListChecks className="w-4 h-4" />
               </div>
-              <div>
-                <h2 className="font-display text-sm font-extrabold text-[#0A2540] leading-tight">
+              <div className="min-w-0">
+                <h2 className="font-display text-sm font-extrabold text-[#0A2540] leading-tight truncate">
                   Your Approved List
                 </h2>
-                <p className="text-[11px] text-[#64748B]">
-                  Live rules used by Signet for every decision
+                <p className="text-[11px] text-[#64748B] truncate">
+                  Used by Signet to allow, pause, or block
                 </p>
               </div>
             </div>
             <span
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${
                 isUpdatingList
                   ? 'bg-[#EEF2FF] text-[#635BFF]'
                   : 'bg-[#F0FDF4] text-[#15803D]'
@@ -759,248 +765,255 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
             </span>
           </div>
 
-          {/* Real-time match banner against current prompt */}
-          <div
-            className={`px-3 py-2 rounded-xl border text-[11px] font-medium flex items-center gap-2 ${
-              liveRuleCheck.tone === 'danger'
-                ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
-                : liveRuleCheck.tone === 'warning'
-                  ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
-                  : 'bg-[#F0FDF4] border-[#BBF7D0] text-[#15803D]'
-            }`}
-          >
-            {liveRuleCheck.tone === 'danger' ? (
-              <XCircle className="w-3.5 h-3.5 shrink-0" />
-            ) : liveRuleCheck.tone === 'warning' ? (
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-            ) : (
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-            )}
-            <span className="leading-snug">{liveRuleCheck.label}</span>
-          </div>
-
-          {/* 1. Approved Spending Limits */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-                Spending Limits (€)
-              </span>
-              {limitsDirty && (
-                <button
-                  type="button"
-                  disabled={isUpdatingList}
-                  onClick={handleSaveLimits}
-                  className="px-2.5 py-0.5 rounded-md bg-[#635BFF] hover:bg-[#5046E5] text-white text-[11px] font-semibold cursor-pointer disabled:opacity-60"
-                >
-                  Apply limits
-                </button>
+          <div className="p-5 space-y-4">
+            {/* Real-time Decision Preview */}
+            <div
+              className={`px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-center gap-2 ${
+                liveRuleCheck.tone === 'danger'
+                  ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+                  : liveRuleCheck.tone === 'warning'
+                    ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
+                    : 'bg-[#F0FDF4] border-[#BBF7D0] text-[#15803D]'
+              }`}
+            >
+              {liveRuleCheck.tone === 'danger' ? (
+                <XCircle className="w-4 h-4 shrink-0" />
+              ) : liveRuleCheck.tone === 'warning' ? (
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
               )}
+              <span className="leading-snug">{liveRuleCheck.label}</span>
             </div>
-            <div className="grid grid-cols-3 gap-2">
-              <label className="p-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#635BFF]">
-                <span className="block text-[10px] text-[#64748B]">Max / buy</span>
-                <div className="flex items-center gap-0.5 mt-0.5">
-                  <span className="text-xs font-mono-tabular text-[#64748B]">€</span>
-                  <input
-                    type="number"
-                    min={1}
-                    value={draftMaxEur}
-                    onChange={(e) => setDraftMaxEur(e.target.value)}
-                    className="w-full bg-transparent text-sm font-mono-tabular font-bold text-[#0A2540] focus:outline-none"
-                  />
-                </div>
-              </label>
-              <label className="p-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#635BFF]">
-                <span className="block text-[10px] text-[#64748B]">Ask-first</span>
-                <div className="flex items-center gap-0.5 mt-0.5">
-                  <span className="text-xs font-mono-tabular text-[#64748B]">€</span>
-                  <input
-                    type="number"
-                    min={1}
-                    value={draftStepUpEur}
-                    onChange={(e) => setDraftStepUpEur(e.target.value)}
-                    className="w-full bg-transparent text-sm font-mono-tabular font-bold text-[#0A2540] focus:outline-none"
-                  />
-                </div>
-              </label>
-              <label className="p-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#635BFF]">
-                <span className="block text-[10px] text-[#64748B]">Daily max</span>
-                <div className="flex items-center gap-0.5 mt-0.5">
-                  <span className="text-xs font-mono-tabular text-[#64748B]">€</span>
-                  <input
-                    type="number"
-                    min={1}
-                    value={draftDailyEur}
-                    onChange={(e) => setDraftDailyEur(e.target.value)}
-                    className="w-full bg-transparent text-sm font-mono-tabular font-bold text-[#0A2540] focus:outline-none"
-                  />
-                </div>
-              </label>
-            </div>
-          </div>
 
-          {/* 2. Approved Categories (Click to Toggle Live) */}
-          <div className="space-y-2 pt-2 border-t border-[#F1F5F9]">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-                Approved Categories
-              </span>
-              <span className="text-[10px] text-[#94A3B8]">Click to toggle</span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {ALLOWED_CATEGORY_OPTIONS.map((cat) => {
-                const enabled = activeRules.allowedCategories.includes(cat);
-                return (
+            {/* 1. Approved Spending Limits */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  Spending Limits
+                </span>
+                {limitsDirty && (
                   <button
-                    key={cat}
                     type="button"
                     disabled={isUpdatingList}
-                    onClick={() => handleToggleCategory(cat)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-60 ${
-                      enabled
-                        ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#15803D] hover:bg-[#DCFCE7]'
-                        : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#94A3B8] line-through hover:border-[#CBD5E1]'
-                    }`}
+                    onClick={handleSaveLimits}
+                    className="px-2.5 py-0.5 rounded-md bg-[#635BFF] hover:bg-[#5046E5] text-white text-[11px] font-semibold cursor-pointer disabled:opacity-60"
                   >
-                    {enabled ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
-                    {cat}
+                    Apply
                   </button>
-                );
-              })}
+                )}
+              </div>
+              <div className="grid grid-cols-3 gap-2.5">
+                <label className="px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#635BFF] focus-within:bg-white transition-colors">
+                  <span className="block text-[10px] font-medium text-[#64748B]">Max / buy</span>
+                  <div className="flex items-center gap-0.5 mt-0.5">
+                    <span className="text-xs font-mono-tabular text-[#64748B]">€</span>
+                    <input
+                      type="number"
+                      min={1}
+                      value={draftMaxEur}
+                      onChange={(e) => setDraftMaxEur(e.target.value)}
+                      className="no-spinner w-full bg-transparent text-sm font-mono-tabular font-bold text-[#0A2540] focus:outline-none"
+                    />
+                  </div>
+                </label>
+                <label className="px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#635BFF] focus-within:bg-white transition-colors">
+                  <span className="block text-[10px] font-medium text-[#64748B]">Ask-first</span>
+                  <div className="flex items-center gap-0.5 mt-0.5">
+                    <span className="text-xs font-mono-tabular text-[#64748B]">€</span>
+                    <input
+                      type="number"
+                      min={1}
+                      value={draftStepUpEur}
+                      onChange={(e) => setDraftStepUpEur(e.target.value)}
+                      className="no-spinner w-full bg-transparent text-sm font-mono-tabular font-bold text-[#0A2540] focus:outline-none"
+                    />
+                  </div>
+                </label>
+                <label className="px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#635BFF] focus-within:bg-white transition-colors">
+                  <span className="block text-[10px] font-medium text-[#64748B]">Daily max</span>
+                  <div className="flex items-center gap-0.5 mt-0.5">
+                    <span className="text-xs font-mono-tabular text-[#64748B]">€</span>
+                    <input
+                      type="number"
+                      min={1}
+                      value={draftDailyEur}
+                      onChange={(e) => setDraftDailyEur(e.target.value)}
+                      className="no-spinner w-full bg-transparent text-sm font-mono-tabular font-bold text-[#0A2540] focus:outline-none"
+                    />
+                  </div>
+                </label>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#B91C1C]">
-                <Lock className="w-3 h-3" />
-                Blocked:
-              </span>
-              {BLOCKED_CATEGORY_OPTIONS.map((cat) => (
-                <span
-                  key={cat}
-                  className="px-2 py-0.5 rounded bg-[#FEF2F2] text-[#B91C1C] text-[10px] font-medium"
-                >
-                  {cat === 'Offshore Shell / Unverified' ? 'Offshore' : cat}
+
+            {/* 2. Approved Categories */}
+            <div className="space-y-2 pt-3 border-t border-[#F1F5F9]">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  Approved Categories
                 </span>
-              ))}
-            </div>
-          </div>
-
-          {/* 3. Approved Stores (Auto-Approve List) */}
-          <div className="space-y-2.5 pt-2 border-t border-[#F1F5F9]">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-                <Store className="w-3.5 h-3.5 text-[#635BFF]" />
-                Approved Stores (Auto-Pay)
-              </span>
-              <span className="font-mono-tabular text-[10px] text-[#64748B]">
-                {activeApprovedStores.length} active
-              </span>
-            </div>
-
-            {activeApprovedStores.length > 0 ? (
-              <div className="space-y-1.5 max-h-32 overflow-y-auto pr-0.5">
-                {activeApprovedStores.map((rule) => (
-                  <div
-                    key={rule.id}
-                    className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#EEF2FF]/60 border border-[#C7D2FE] text-xs"
-                  >
-                    <div className="min-w-0">
-                      <div className="font-semibold text-[#0A2540] truncate">
-                        {rule.merchantName}
-                      </div>
-                      <div className="text-[10px] text-[#4F46E5] font-mono-tabular">
-                        Auto-approve up to {formatEur(rule.maxApprovedAmountCents)}
-                      </div>
-                    </div>
+                <span className="text-[10px] text-[#94A3B8]">Click to toggle</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {ALLOWED_CATEGORY_OPTIONS.map((cat) => {
+                  const enabled = activeRules.allowedCategories.includes(cat);
+                  return (
                     <button
+                      key={cat}
                       type="button"
                       disabled={isUpdatingList}
-                      onClick={() => handleRemoveApprovedStore(rule.id)}
-                      title="Remove from approved stores"
-                      className="p-1 rounded hover:bg-white text-[#64748B] hover:text-[#DC2626] transition-colors cursor-pointer"
+                      onClick={() => handleToggleCategory(cat)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-60 ${
+                        enabled
+                          ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#15803D] hover:bg-[#DCFCE7]'
+                          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#94A3B8] line-through hover:border-[#CBD5E1]'
+                      }`}
                     >
-                      <X className="w-3.5 h-3.5" />
+                      {enabled ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
+                      {cat}
                     </button>
-                  </div>
+                  );
+                })}
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#B91C1C]">
+                  <Lock className="w-3 h-3" />
+                  Always blocked:
+                </span>
+                {BLOCKED_CATEGORY_OPTIONS.map((cat) => (
+                  <span
+                    key={cat}
+                    className="px-2 py-0.5 rounded-md bg-[#FEF2F2] text-[#B91C1C] text-[10px] font-medium"
+                  >
+                    {cat === 'Offshore Shell / Unverified' ? 'Offshore' : cat}
+                  </span>
                 ))}
               </div>
-            ) : (
-              <p className="text-[11px] text-[#64748B]">
-                No trusted stores added yet. Approved stores skip the ask-first pause up to their
-                cap.
-              </p>
-            )}
+            </div>
 
-            {/* Quick 1-Click Approve Chips */}
-            <div className="flex flex-wrap gap-1.5">
-              {QUICK_STORE_SUGGESTIONS.filter(
+            {/* 3. Approved Stores (Auto-Pay) */}
+            <div className="space-y-2.5 pt-3 border-t border-[#F1F5F9]">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <Store className="w-3.5 h-3.5 text-[#635BFF]" />
+                  Approved Stores (Auto-Pay)
+                </span>
+                <span className="font-mono-tabular text-[11px] font-medium text-[#64748B]">
+                  {activeApprovedStores.length} active
+                </span>
+              </div>
+
+              {activeApprovedStores.length > 0 && (
+                <div className="space-y-1.5 max-h-28 overflow-y-auto pr-0.5">
+                  {activeApprovedStores.map((rule) => (
+                    <div
+                      key={rule.id}
+                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#EEF2FF]/70 border border-[#C7D2FE] text-xs"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[#0A2540] truncate">
+                          {rule.merchantName}
+                        </div>
+                        <div className="text-[10px] text-[#4F46E5] font-mono-tabular">
+                          Auto-pay up to {formatEur(rule.maxApprovedAmountCents)}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isUpdatingList}
+                        onClick={() => handleRemoveApprovedStore(rule.id)}
+                        title="Remove from approved stores"
+                        className="p-1 rounded-md hover:bg-white text-[#64748B] hover:text-[#DC2626] transition-colors cursor-pointer shrink-0"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Quick 1-Click Approve Chips */}
+              {QUICK_STORE_SUGGESTIONS.some(
                 (s) =>
                   !activeApprovedStores.some(
                     (r) => r.merchantName.toLowerCase() === s.name.toLowerCase()
                   )
-              ).map((s) => (
-                <button
-                  key={s.name}
-                  type="button"
-                  disabled={isUpdatingList}
-                  onClick={() => handleAddApprovedStore(s.name, s.capCents, s.category)}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F8FAFC] hover:bg-[#EEF2FF] border border-[#E2E8F0] hover:border-[#C7D2FE] text-[10px] font-medium text-[#3C4F65] hover:text-[#4F46E5] transition-colors cursor-pointer disabled:opacity-60"
-                >
-                  <Plus className="w-3 h-3" />
-                  {s.name} ({formatEur(s.capCents)})
-                </button>
-              ))}
-            </div>
+              ) && (
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_STORE_SUGGESTIONS.filter(
+                    (s) =>
+                      !activeApprovedStores.some(
+                        (r) => r.merchantName.toLowerCase() === s.name.toLowerCase()
+                      )
+                  ).map((s) => (
+                    <button
+                      key={s.name}
+                      type="button"
+                      disabled={isUpdatingList}
+                      onClick={() => handleAddApprovedStore(s.name, s.capCents, s.category)}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F8FAFC] hover:bg-[#EEF2FF] border border-[#E2E8F0] hover:border-[#C7D2FE] text-[10px] font-medium text-[#3C4F65] hover:text-[#4F46E5] transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      <Plus className="w-3 h-3 shrink-0" />
+                      <span>{s.name}</span>
+                      <span className="font-mono-tabular text-[#64748B]">
+                        {formatEur(s.capCents)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
 
-            {/* Inline Add Custom Approved Store */}
-            <div className="flex items-center gap-1.5 pt-0.5">
-              <input
-                type="text"
-                value={newStoreName}
-                onChange={(e) => setNewStoreName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
+              {/* Inline Add Custom Approved Store */}
+              <div className="flex items-center gap-2 pt-0.5">
+                <input
+                  type="text"
+                  value={newStoreName}
+                  onChange={(e) => setNewStoreName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddApprovedStore(
+                        newStoreName,
+                        Math.round((parseFloat(newStoreCapEur) || 180) * 100),
+                        parsedOrder.merchantCategory
+                      );
+                    }
+                  }}
+                  placeholder="Add trusted store…"
+                  className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#635BFF] focus:bg-white text-xs text-[#0A2540] placeholder:text-[#94A3B8] focus:outline-none"
+                />
+                <div className="w-[76px] shrink-0 flex items-center px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#635BFF] focus-within:bg-white">
+                  <span className="text-[11px] font-mono-tabular text-[#64748B]">€</span>
+                  <input
+                    type="number"
+                    min={1}
+                    value={newStoreCapEur}
+                    onChange={(e) => setNewStoreCapEur(e.target.value)}
+                    className="no-spinner w-full bg-transparent text-xs font-mono-tabular font-semibold text-[#0A2540] focus:outline-none ml-0.5"
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={isUpdatingList || !newStoreName.trim()}
+                  onClick={() =>
                     handleAddApprovedStore(
                       newStoreName,
                       Math.round((parseFloat(newStoreCapEur) || 180) * 100),
                       parsedOrder.merchantCategory
-                    );
+                    )
                   }
-                }}
-                placeholder="Add store name…"
-                className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#635BFF] focus:bg-white text-xs text-[#0A2540] placeholder:text-[#94A3B8] focus:outline-none"
-              />
-              <div className="w-20 flex items-center px-2 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#635BFF] focus-within:bg-white">
-                <span className="text-[11px] font-mono-tabular text-[#64748B]">€</span>
-                <input
-                  type="number"
-                  min={1}
-                  value={newStoreCapEur}
-                  onChange={(e) => setNewStoreCapEur(e.target.value)}
-                  className="w-full bg-transparent text-xs font-mono-tabular font-semibold text-[#0A2540] focus:outline-none ml-0.5"
-                />
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0A2540] hover:bg-[#1E293B] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add
+                </button>
               </div>
-              <button
-                type="button"
-                disabled={isUpdatingList || !newStoreName.trim()}
-                onClick={() =>
-                  handleAddApprovedStore(
-                    newStoreName,
-                    Math.round((parseFloat(newStoreCapEur) || 180) * 100),
-                    parsedOrder.merchantCategory
-                  )
-                }
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0A2540] hover:bg-[#1E293B] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Add
-              </button>
             </div>
           </div>
         </aside>
       </section>
 
-      {/* 2. INSTANT 2-CARD "BEFORE vs. VERDICT" REVEAL */}
+      {/* 3. INSTANT 2-CARD "BEFORE vs. VERDICT" REVEAL (FULL WIDTH) */}
       <AnimatePresence mode="wait">
         {trace && verdict && (
           <motion.section
@@ -1009,7 +1022,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22 }}
-            className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch"
+            className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch"
           >
             {/* Left Card: What the AI Saw & Tried */}
             <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 flex flex-col justify-between space-y-5">
@@ -1211,8 +1224,8 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         )}
       </AnimatePresence>
 
-      {/* 3. PITCH DIAGRAMS: PHASE 1 (ONE-TIME SETUP) + PHASE 2 (LIVE CHECKOUT WORKFLOW) */}
-      <section className="max-w-5xl mx-auto pt-4 space-y-6">
+      {/* 4. PITCH DIAGRAMS: PHASE 1 (ONE-TIME SETUP) + PHASE 2 (LIVE CHECKOUT WORKFLOW) */}
+      <section className="pt-2 space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="font-display text-xl font-extrabold tracking-tight text-[#0A2540]">
@@ -1228,7 +1241,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         </div>
 
         {/* DIAGRAM 1: ONE-TIME SETUP DIAGRAM */}
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 lg:p-7 space-y-4">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[#635BFF] font-mono-tabular text-[10px] font-bold uppercase tracking-wider">
@@ -1250,7 +1263,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                   idx: 0 as const,
                   step: '1. You Set Rules',
                   title: 'Pick limits & stores',
-                  sub: '€180 cap · €150 ask-first',
+                  sub: `${formatEur(activeRules.maxSingleTxCents)} cap · ${formatEur(activeRules.stepUpThresholdCents)} ask-first`,
                   Icon: UserCheck,
                   dashed: false,
                 },
@@ -1364,7 +1377,10 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                 1. You
               </div>
               <div className="font-display text-sm font-bold text-[#0A2540]">Set limits once</div>
-              <div className="text-xs text-[#64748B]">€180 max · €150 ask-first</div>
+              <div className="text-xs text-[#64748B]">
+                {formatEur(activeRules.maxSingleTxCents)} max ·{' '}
+                {formatEur(activeRules.stepUpThresholdCents)} ask-first
+              </div>
             </div>
 
             {/* Arrow 1 -> 2 */}
@@ -1547,37 +1563,8 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         </div>
       </section>
 
-      {/* 4. CRISP TYPOGRAPHIC 3-STEP EXPLANATION + TECHNICAL JUDGE LINKS */}
-      <section className="max-w-4xl mx-auto pt-8 border-t border-[#E2E8F0] space-y-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {[
-            {
-              num: '01',
-              title: 'You set the limits once',
-              body: 'Pick a hard cap, a comfort threshold where Signet asks first, and allowed store categories before your AI can spend a euro.',
-            },
-            {
-              num: '02',
-              title: 'Hidden webpage traps get caught',
-              body: 'Even if a malicious store page secretly tricks your AI, an independent firewall blocks the payment and freezes the token.',
-            },
-            {
-              num: '03',
-              title: 'Stripe holds instead of declining',
-              body: 'Borderline legitimate orders pause in Stripe manual capture for your one-tap approval — zero false declines, zero stolen cards.',
-            },
-          ].map((item) => (
-            <div key={item.num} className="space-y-2">
-              <div className="font-mono-tabular text-xs font-semibold text-[#635BFF]">
-                {item.num}
-              </div>
-              <h3 className="font-display text-base font-bold text-[#0A2540]">{item.title}</h3>
-              <p className="text-[13px] text-[#425466] leading-relaxed">{item.body}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Clean Deep-Dive Bar for Technical & Stripe Judges */}
+      {/* 5. CLEAN DEEP-DIVE BAR FOR TECHNICAL & STRIPE JUDGES (FULL WIDTH) */}
+      <section className="pt-2">
         <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-0.5">
             <div className="font-display text-sm font-bold text-[#0A2540]">
@@ -1592,10 +1579,10 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             {(
               [
-                ['handshake', 'Handshake & SPT'],
+                ['handshake', 'Spending Rules & SPT'],
                 ['attack', '4-Stage Attack Lab'],
-                ['patterns', 'Learned Bills'],
-                ['ledger', 'Radar & Webhooks'],
+                ['patterns', 'Auto-Pay Bills'],
+                ['ledger', 'History & Radar'],
               ] as const
             ).map(([view, label]) => (
               <button

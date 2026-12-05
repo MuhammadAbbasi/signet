@@ -65,14 +65,14 @@ export default function App() {
   if (activeView === 'home') {
     return (
       <div className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#0A2540]">
-        <header className="h-16 bg-white/90 backdrop-blur-md border-b border-[#E2E8F0] sticky top-0 z-30">
-          <div className="max-w-[1160px] h-full mx-auto px-6 flex items-center justify-between gap-4">
+        <header className="h-16 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] sticky top-0 z-30">
+          <div className="max-w-[1220px] h-full mx-auto px-6 flex items-center justify-between gap-4">
             <button
               type="button"
               onClick={() => setActiveView('home')}
               className="flex items-center gap-2.5 cursor-pointer"
             >
-              <div className="w-8 h-8 rounded-lg bg-[#635BFF] flex items-center justify-center text-white">
+              <div className="w-8 h-8 rounded-lg bg-[#635BFF] flex items-center justify-center text-white shadow-sm">
                 <ShieldCheck className="w-4 h-4 stroke-[2.2]" />
               </div>
               <span className="font-display text-[17px] font-extrabold tracking-tight text-[#0A2540]">
@@ -80,13 +80,26 @@ export default function App() {
               </span>
             </button>
 
-            <div className="flex items-center gap-4">
-              <span className="hidden sm:inline text-xs font-mono-tabular text-[#64748B]">
-                Stripe{' '}
-                <strong className="text-[#0A2540] font-semibold">
-                  {state?.stripeMode === 'live_test_api' ? 'Test API Live' : 'Sandbox Ready'}
-                </strong>
-              </span>
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="hidden md:flex items-center gap-2.5 text-xs font-mono-tabular text-[#64748B]">
+                <span>
+                  Stripe{' '}
+                  <strong className="text-[#0A2540] font-semibold">
+                    {state?.stripeMode === 'live_test_api' ? 'Test API' : 'Sandbox'}
+                  </strong>
+                </span>
+                <span className="text-[#CBD5E1]">·</span>
+                <span>
+                  AI{' '}
+                  <strong className="text-[#0A2540] font-semibold">
+                    {state?.geminiMode === 'live_gemini'
+                      ? 'Gemini Live'
+                      : state?.geminiMode === 'openrouter_free'
+                        ? 'OpenRouter'
+                        : '5-Layer Local'}
+                  </strong>
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setActiveView('attack')}
@@ -99,7 +112,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-[1160px] mx-auto px-6 py-10 lg:py-14">
+        <main className="flex-1 w-full max-w-[1220px] mx-auto px-6 py-8 lg:py-10">
           {loadError ? (
             <div className="bg-white border border-[#FECACA] rounded-xl p-6 text-sm text-[#B91C1C]">
               Unable to reach Signet API ({loadError}). Ensure the Express server is running on port 3000.
