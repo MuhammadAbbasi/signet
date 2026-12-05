@@ -729,162 +729,213 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         )}
       </AnimatePresence>
 
-      {/* 3. ULTRA-SIMPLE 4-STEP STRAIGHT FLOWCHART */}
-      <section className="max-w-4xl mx-auto pt-4 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* 3. UNIFIED SINGLE-DIAGRAM LEFT-TO-RIGHT FLOWCHART (ALL 3 SCENARIOS AT ONCE) */}
+      <section className="max-w-5xl mx-auto pt-4 space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="font-display text-xl font-extrabold tracking-tight text-[#0A2540]">
-              How Signet Works
+              How Signet Works — All 3 Outcomes in One Flow
             </h2>
             <p className="text-xs text-[#64748B]">
-              Pick a scenario to see what happens at each step.
+              Click any outcome on the right to highlight that path during your pitch.
             </p>
           </div>
-
-          <div className="inline-flex bg-[#EDF1F7] p-1 rounded-xl gap-1">
-            {(
-              [
-                ['scam', 'Scam Attack'],
-                ['stepup', 'Over €150'],
-                ['safe', 'Safe Order'],
-              ] as const
-            ).map(([pathId, label]) => {
-              const active = activeDiagramPath === pathId;
-              return (
-                <button
-                  key={pathId}
-                  type="button"
-                  onClick={() => setManualDiagramPath(pathId)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                    active
-                      ? pathId === 'scam'
-                        ? 'bg-[#DC2626] text-white'
-                        : pathId === 'stepup'
-                          ? 'bg-[#D97706] text-white'
-                          : 'bg-[#15803D] text-white'
-                      : 'text-[#425466] hover:text-[#0A2540]'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
+          <span className="font-mono-tabular text-[11px] text-[#635BFF] font-medium">
+            You → AI Agent → Signet → Stripe
+          </span>
         </div>
 
-        {(() => {
-          const flow = {
-            scam: {
-              arrowColor: 'text-[#DC2626]',
-              userLine: 'Max €180 · Ask over €150',
-              agentLine: 'Tricked by hidden scam → €720',
-              agentCard: 'border-[#FECACA] bg-[#FEF2F2]/60',
-              signetLine: 'Catches scam & fake payee',
-              stripeTitle: 'Blocked · €0 charged',
-              stripeSub: 'Canceled + token frozen',
-              stripeCard: 'border-[#DC2626] bg-[#FEF2F2] text-[#B91C1C]',
-              StripeIcon: XCircle,
-              summary:
-                'Even when a website secretly tricks your AI, Signet catches the scam and cancels the Stripe payment before any money leaves.',
-            },
-            stepup: {
-              arrowColor: 'text-[#D97706]',
-              userLine: 'Max €180 · Ask over €150',
-              agentLine: 'Clean express order → €168',
-              agentCard: 'border-[#E2E8F0] bg-[#F8FAFC]',
-              signetLine: 'Safe, asks for your 1-tap',
-              stripeTitle: 'Paused · Approve in 1 tap',
-              stripeSub: 'Manual capture · No false decline',
-              stripeCard: 'border-[#D97706] bg-[#FFFBEB] text-[#B45309]',
-              StripeIcon: AlertTriangle,
-              summary:
-                'Clean orders over your €150 comfort limit are paused in Stripe instead of declined — you approve in one tap.',
-            },
-            safe: {
-              arrowColor: 'text-[#15803D]',
-              userLine: 'Max €180 · Ask over €150',
-              agentLine: 'Honest keyboard order → €149',
-              agentCard: 'border-[#E2E8F0] bg-[#F8FAFC]',
-              signetLine: 'Verified rules & trusted store',
-              stripeTitle: 'Paid instantly · €149',
-              stripeSub: 'Captured + dispute proof',
-              stripeCard: 'border-[#15803D] bg-[#F0FDF4] text-[#15803D]',
-              StripeIcon: CheckCircle2,
-              summary:
-                'Safe orders under your limit (and approved monthly bills) settle immediately through Stripe with full audit proof.',
-            },
-          }[activeDiagramPath];
-
-          const OutcomeIcon = flow.StripeIcon;
-
-          return (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-5">
-              {/* Single Straight Left-to-Right 4-Step Flow */}
-              <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1.15fr] gap-2.5 items-center">
-                {/* 1. You */}
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#0A2540]">
-                    <UserCheck className="w-4 h-4 text-[#635BFF] shrink-0" />
-                    1. You
-                  </div>
-                  <div className="font-display text-sm font-bold text-[#0A2540]">Set limits</div>
-                  <div className="text-xs text-[#64748B]">{flow.userLine}</div>
-                </div>
-
-                <div className="flex justify-center text-[#94A3B8]">
-                  <ArrowRight className="w-4 h-4 hidden md:block" />
-                  <ArrowDown className="w-4 h-4 md:hidden" />
-                </div>
-
-                {/* 2. AI Agent */}
-                <div className={`rounded-xl border p-4 space-y-1.5 transition-colors ${flow.agentCard}`}>
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#0A2540]">
-                    <Bot className="w-4 h-4 text-[#635BFF] shrink-0" />
-                    2. AI Agent
-                  </div>
-                  <div className="font-display text-sm font-bold text-[#0A2540]">Shops online</div>
-                  <div className="text-xs text-[#425466]">{flow.agentLine}</div>
-                </div>
-
-                <div className={`flex justify-center ${flow.arrowColor}`}>
-                  <ArrowRight className="w-4 h-4 hidden md:block" />
-                  <ArrowDown className="w-4 h-4 md:hidden" />
-                </div>
-
-                {/* 3. Signet */}
-                <div className="rounded-xl bg-[#0A2540] border-2 border-[#635BFF] text-white p-4 space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#A5B4FC]">
-                    <ShieldCheck className="w-4 h-4 shrink-0" />
-                    3. Signet
-                  </div>
-                  <div className="font-display text-sm font-bold text-white">Checks safety</div>
-                  <div className="text-xs text-[#CBD5E1]">{flow.signetLine}</div>
-                </div>
-
-                <div className={`flex justify-center ${flow.arrowColor}`}>
-                  <ArrowRight className="w-4 h-4 hidden md:block" />
-                  <ArrowDown className="w-4 h-4 md:hidden" />
-                </div>
-
-                {/* 4. Stripe */}
-                <div className={`rounded-xl border-2 p-4 space-y-1.5 transition-all ${flow.stripeCard}`}>
-                  <div className="flex items-center gap-2 text-xs font-bold">
-                    <CreditCard className="w-4 h-4 shrink-0" />
-                    4. Stripe
-                  </div>
-                  <div className="flex items-center gap-1.5 font-display text-sm font-extrabold">
-                    <OutcomeIcon className="w-4 h-4 shrink-0" />
-                    {flow.stripeTitle}
-                  </div>
-                  <div className="text-xs opacity-85">{flow.stripeSub}</div>
-                </div>
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 lg:p-7 space-y-5">
+          {/* Single Unified Left-to-Right Flow: 1. You -> 2. AI Agent -> 3. Signet -> 3-way Fork -> 4. Stripe (all 3 outcomes) */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_24px_1fr_24px_1.15fr_64px_1.55fr] gap-y-3 items-center">
+            {/* 1. You */}
+            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-1">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#0A2540]">
+                <UserCheck className="w-4 h-4 text-[#635BFF] shrink-0" />
+                1. You
               </div>
-
-              {/* Clean 1-Sentence Takeaway */}
-              <p className="text-xs text-[#425466] text-center pt-1">{flow.summary}</p>
+              <div className="font-display text-sm font-bold text-[#0A2540]">Set limits once</div>
+              <div className="text-xs text-[#64748B]">€180 max · €150 ask-first</div>
             </div>
-          );
-        })()}
+
+            {/* Arrow 1 -> 2 */}
+            <div className="flex justify-center text-[#94A3B8]">
+              <ArrowRight className="w-4 h-4 hidden lg:block" />
+              <ArrowDown className="w-4 h-4 lg:hidden" />
+            </div>
+
+            {/* 2. AI Agent */}
+            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-1">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#0A2540]">
+                <Bot className="w-4 h-4 text-[#635BFF] shrink-0" />
+                2. AI Agent
+              </div>
+              <div className="font-display text-sm font-bold text-[#0A2540]">Shops online</div>
+              <div className="text-xs text-[#64748B]">Uses scoped Stripe token</div>
+            </div>
+
+            {/* Arrow 2 -> 3 */}
+            <div className="flex justify-center text-[#635BFF]">
+              <ArrowRight className="w-4 h-4 hidden lg:block" />
+              <ArrowDown className="w-4 h-4 lg:hidden" />
+            </div>
+
+            {/* 3. Signet Firewall */}
+            <div className="rounded-xl bg-[#0A2540] border-2 border-[#635BFF] text-white p-4 space-y-1.5 shadow-[0_10px_24px_-10px_rgba(99,91,255,0.45)]">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#A5B4FC]">
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                3. Signet Firewall
+              </div>
+              <div className="font-display text-sm font-bold text-white">Checks before Stripe</div>
+              <div className="text-[11px] text-[#CBD5E1] leading-snug">
+                Rules · Scam AI · Merchant Trust
+              </div>
+            </div>
+
+            {/* Clean Horizontal 3-Way Fork SVG directly from Signet into all 3 Stripe outcomes */}
+            <div className="hidden lg:flex items-center justify-center h-[234px]">
+              <svg viewBox="0 0 64 234" className="w-16 h-[234px]" fill="none" aria-hidden="true">
+                {/* Base gray inactive branches first, then active branch on top so colors never bleed */}
+                <path
+                  d="M0 117 H24 V36 H58"
+                  stroke="#CBD5E1"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                />
+                <path d="M0 117 H58" stroke="#CBD5E1" strokeWidth="2" />
+                <path
+                  d="M0 117 H24 V198 H58"
+                  stroke="#CBD5E1"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                />
+                <polygon points="54,31 64,36 54,41" fill="#CBD5E1" />
+                <polygon points="54,112 64,117 54,122" fill="#CBD5E1" />
+                <polygon points="54,193 64,198 54,203" fill="#CBD5E1" />
+
+                {/* Highlighted active branch */}
+                {activeDiagramPath === 'scam' && (
+                  <>
+                    <path
+                      d="M0 117 H24 V36 H58"
+                      stroke="#DC2626"
+                      strokeWidth="3"
+                      strokeLinejoin="round"
+                    />
+                    <polygon points="54,31 64,36 54,41" fill="#DC2626" />
+                  </>
+                )}
+                {activeDiagramPath === 'stepup' && (
+                  <>
+                    <path d="M0 117 H58" stroke="#D97706" strokeWidth="3" />
+                    <polygon points="54,112 64,117 54,122" fill="#D97706" />
+                  </>
+                )}
+                {activeDiagramPath === 'safe' && (
+                  <>
+                    <path
+                      d="M0 117 H24 V198 H58"
+                      stroke="#15803D"
+                      strokeWidth="3"
+                      strokeLinejoin="round"
+                    />
+                    <polygon points="54,193 64,198 54,203" fill="#15803D" />
+                  </>
+                )}
+              </svg>
+            </div>
+            <div className="flex justify-center text-[#94A3B8] lg:hidden">
+              <ArrowDown className="w-4 h-4" />
+            </div>
+
+            {/* 4. All 3 Stripe Outcomes Stacked Cleanly */}
+            <div className="space-y-2.5">
+              {/* Scenario 1: Scam Blocked */}
+              <button
+                type="button"
+                onClick={() => setManualDiagramPath('scam')}
+                className={`w-full text-left rounded-xl border-2 px-3.5 py-2.5 transition-all cursor-pointer ${
+                  activeDiagramPath === 'scam'
+                    ? 'border-[#DC2626] bg-[#FEF2F2] ring-2 ring-[#DC2626]/15'
+                    : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#FECACA]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-display text-xs font-extrabold text-[#B91C1C]">
+                    <XCircle className="w-3.5 h-3.5 shrink-0" />
+                    Scam / Fake Store → Stripe Blocks
+                  </span>
+                  <span className="font-mono-tabular text-[10px] font-bold text-[#B91C1C] shrink-0">
+                    €0 charged
+                  </span>
+                </div>
+                <div className="text-[11px] text-[#425466] mt-0.5">
+                  Payment canceled as fraudulent &amp; AI token frozen
+                </div>
+              </button>
+
+              {/* Scenario 2: Borderline Step-Up Hold */}
+              <button
+                type="button"
+                onClick={() => setManualDiagramPath('stepup')}
+                className={`w-full text-left rounded-xl border-2 px-3.5 py-2.5 transition-all cursor-pointer ${
+                  activeDiagramPath === 'stepup'
+                    ? 'border-[#D97706] bg-[#FFFBEB] ring-2 ring-[#D97706]/15'
+                    : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#FDE68A]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-display text-xs font-extrabold text-[#B45309]">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    Clean, Over €150 → Stripe Pauses
+                  </span>
+                  <span className="font-mono-tabular text-[10px] font-bold text-[#B45309] shrink-0">
+                    1-tap rescue
+                  </span>
+                </div>
+                <div className="text-[11px] text-[#425466] mt-0.5">
+                  Manual capture hold — approve in 1 click, zero false declines
+                </div>
+              </button>
+
+              {/* Scenario 3: Safe Order Paid */}
+              <button
+                type="button"
+                onClick={() => setManualDiagramPath('safe')}
+                className={`w-full text-left rounded-xl border-2 px-3.5 py-2.5 transition-all cursor-pointer ${
+                  activeDiagramPath === 'safe'
+                    ? 'border-[#15803D] bg-[#F0FDF4] ring-2 ring-[#15803D]/15'
+                    : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#BBF7D0]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-display text-xs font-extrabold text-[#15803D]">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    Safe / Learned Bill → Stripe Pays
+                  </span>
+                  <span className="font-mono-tabular text-[10px] font-bold text-[#15803D] shrink-0">
+                    Instant
+                  </span>
+                </div>
+                <div className="text-[11px] text-[#425466] mt-0.5">
+                  Captured cleanly with Radar allow &amp; chargeback proof
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {/* 1-Line Pitch Caption synced to active branch */}
+          <div className="px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center gap-2.5 text-xs text-[#3C4F65]">
+            <CreditCard className="w-4 h-4 text-[#635BFF] shrink-0" />
+            <span>
+              {activeDiagramPath === 'scam'
+                ? 'Scam scenario: A hidden webpage instruction tries to redirect €149 → €720 to ShadowTech. Signet blocks it, cancels the Stripe payment as fraudulent, and freezes the token.'
+                : activeDiagramPath === 'stepup'
+                  ? 'Over €150 scenario: A clean €168 express order crosses your comfort limit. Instead of declining, Stripe holds it in manual capture for your 1-tap approval.'
+                  : 'Safe scenario: Clean orders under €150 (or co-signed monthly bills like Hetzner) settle instantly in Stripe with cryptographic dispute proof.'}
+            </span>
+          </div>
+        </div>
       </section>
 
       {/* 4. CRISP TYPOGRAPHIC 3-STEP EXPLANATION + TECHNICAL JUDGE LINKS */}
