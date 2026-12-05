@@ -92,6 +92,17 @@ export const api = {
       }
     ),
 
+  addStandingRule: (payload: {
+    merchantName: string;
+    merchantCategory?: MerchantCategory;
+    maxApprovedAmountCents: number;
+    cadence?: 'weekly' | 'biweekly' | 'monthly';
+  }) =>
+    requestJson<{ state: StudioState }>('/api/patterns/rules', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
   revokeStandingRule: (ruleId: string) =>
     requestJson<{ state: StudioState }>(
       `/api/patterns/rules/${encodeURIComponent(ruleId)}/revoke`,

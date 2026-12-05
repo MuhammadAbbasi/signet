@@ -218,6 +218,36 @@ export function createApiApp(): express.Express {
     }
   });
 
+  // Directly add/update a user-approved store (Standing Auto-Approval Rule)
+  app.post('/api/patterns/rules', (req, res) => {
+    try {
+      const { merchantName, merchantCategory, maxApprovedAmountCents, cadence } = req.body as {
+        merchantName: string;
+        merchantCategory?: MerchantCategory;
+        maxApprovedAmountCents: number;
+        cadence?: 'weekly' | 'biweekly' | 'monthly';
+      };
+      if (!merchantName || typeof maxApprovedAmountCents !== 'number') {
+        return res.status(400).json({ error: 'Missing merchantName or maxApprovedAmountCents.' });
+      }
+      const result = signetStore.addStandingRule({
+        merchantName,
+        merchantCategory: merchantCategory || 'Electronics',
+        maxApprovedAmountCents,
+        cadence,
+      });
+      res.status(201).json({
+        ...result,
+        state: signetStore.getSnapshot(),
+      });
+    } catch (err) {
+      if (err instanceof ValidationError) {
+        return res.status(err.statusCode).json({ error: err.message });
+      }
+      res.status(400).json({ error: (err as Error).message });
+    }
+  });
+
   // Revoke an active Standing Auto-Approval Rule
   app.post('/api/patterns/rules/:ruleId/revoke', (req, res) => {
     const hs = signetStore.revokeStandingRule(req.params.ruleId);

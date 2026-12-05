@@ -478,6 +478,72 @@ class SignetStore {
     return { proposal, handshake: activeHs };
   }
 
+  public addStandingRule(params: {
+    merchantName: string;
+    merchantCategory: MerchantCategory;
+    maxApprovedAmountCents: number;
+    cadence?: 'weekly' | 'biweekly' | 'monthly';
+  }): { rule: StandingAutoApprovalRule; handshake: HandshakeRecord } {
+    const activeHs = this.getActiveHandshake();
+    if (!activeHs) {
+      throw new ValidationError('No active handshake available to amend.');
+    }
+    const cleanName = params.merchantName.trim();
+    if (!cleanName || cleanName.length < 2) {
+      throw new ValidationError('Store name must be at least 2 characters.');
+    }
+    const maxCents = Math.round(Number(params.maxApprovedAmountCents));
+    if (!Number.isFinite(maxCents) || maxCents < 100) {
+      throw new ValidationError('Approved store cap must be at least €1.00.');
+    }
+
+    // Update existing active rule for the same merchant (case-insensitive) or create new
+    const existing = activeHs.standingRules.find(
+      (r) => r.status === 'active' && r.merchantName.toLowerCase() === cleanName.toLowerCase()
+    );
+    let rule: StandingAutoApprovalRule;
+    if (existing) {
+      existing.maxApprovedAmountCents = maxCents;
+      existing.merchantCategory = params.merchantCategory;
+      rule = existing;
+    } else {
+      rule = {
+        id: generateShortId('sar'),
+        handshakeId: activeHs.id,
+        merchantName: cleanName,
+        merchantCategory: params.merchantCategory,
+        cadence: params.cadence ?? 'monthly',
+        avgAmountCents: maxCents,
+        maxApprovedAmountCents: maxCents,
+        createdAt: new Date().toISOString(),
+        approvedBy: activeHs.humanPrincipal,
+        rulesHashAtApproval: activeHs.rulesHash,
+        status: 'active',
+      };
+      activeHs.standingRules.push(rule);
+    }
+
+    const { canonicalRulesJson, rulesHash } = computeRulesDigest(
+      activeHs.rules,
+      activeHs.standingRules
+    );
+    activeHs.canonicalRulesJson = canonicalRulesJson;
+    activeHs.rulesHash = rulesHash;
+    activeHs.spt.metadata.signet_rules_hash = rulesHash;
+
+    activeHs.auditEvents.push({
+      id: generateShortId('evt'),
+      type: 'RULE_AMENDMENT_COSIGNED',
+      timestamp: new Date().toISOString(),
+      actor: 'mutual',
+      rulesHash,
+      summary: `User approved trusted store "${rule.merchantName}" (${rule.merchantCategory}) up to €${(rule.maxApprovedAmountCents / 100).toFixed(2)} for auto-approval.`,
+      details: { ruleId: rule.id, merchantName: rule.merchantName },
+    });
+
+    return { rule, handshake: activeHs };
+  }
+
   public revokeStandingRule(ruleId: string): HandshakeRecord | null {
     for (const hs of this.handshakes) {
       const rule = hs.standingRules.find((r) => r.id === ruleId);
