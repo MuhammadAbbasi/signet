@@ -20,6 +20,24 @@
 
 ---
 
+## Problem Statement
+
+As AI agents move from *browsing* to **autonomous checkout**, traditional payment infrastructure breaks down across a fundamental **Agentic Commerce Trust Gap**:
+
+> **Authentication does not equal intent.** Even when an AI shopping agent holds a legitimate card or a cryptographically valid key, **untrusted merchant pages can silently hijack its decision-making** — turning a routine €149 purchase into an unauthorized €720 payout to a shell payee, while rigid fraud filters simultaneously hard-decline legitimate borderline orders and legitimate AI shoppers.
+
+Specifically, today's checkout stack fails in **five concrete ways** when AI agents transact on behalf of humans:
+
+1. **Blind Payment Delegation:** Giving an agent a raw card number or an unrestricted token leaves no deterministic, co-signed boundary on *how much*, *which categories*, or *which merchants* the agent is actually allowed to pay.
+2. **Invisible Webpage Hijacks (Prompt Injection & Rogue `x402` Drains):** Malicious or compromised storefronts can embed hidden HTML comments, CSS-hidden directives, invisible Unicode tag characters, Base64 payloads, or rogue `HTTP 402` (`x402`) payment challenges that trick a legitimate AI agent into inflating totals or swapping the settlement payee mid-checkout.
+3. **Unverified, Spoofed & Disposable Merchants:** Agents cannot reliably distinguish a verified Stripe merchant from a lookalike typosquat, an offshore shell entity, or a synthetic/DGA gibberish domain (e.g., `dfghjklrghortyui.com`) before authorizing funds.
+4. **False Declines vs. Friction Fatigue:** Binary "allow or block" fraud rules either kill valid borderline orders (e.g., a clean €168 express order crossing a €150 comfort limit) or interrupt users every month for routine recurring bills they already trust.
+5. **No Human-vs-Agent Provenance or Dispute Proof:** Merchants cannot cleanly separate verified humans, authorized AI representatives, and spoofed bots — and when a cardholder later disputes an agent-initiated charge, neither party has a verifiable cryptographic audit trail proving what the human actually authorized.
+
+**Signet** closes this gap directly on **Stripe** by pairing pre-spend cryptographic delegation (`SRHP/1.0` + scoped Stripe ACP `SharedPaymentIssuedToken`), real-time actor attestation (`RFC 9421` Ed25519), a **5-layer Prompt Injection & Merchant Intelligence Firewall**, and **Stripe Manual-Capture Step-Up Holds** (`requires_capture`).
+
+---
+
 ## The Problem vs. Signet
 
 Handing an AI agent a credit card breaks traditional payment security — because **even a cryptographically verified AI agent can be tricked by invisible text hidden on a webpage**.
@@ -147,7 +165,7 @@ flowchart TD
 
 Signet opens on a zero-clutter **Home Demo** and expands into a 4-tab **Technical Studio**:
 
-1. **Home Demo** — Natural-language shopping prompt simulator (test Safe Buy, Hidden Scam Attack, or Borderline Rescue in 1 click) paired with interactive **Phase 1: Setup Diagram** and **Phase 2: Live Checkout Workflow Diagram**.
+1. **Home Demo (`/`)** — Clean light-theme 2-column front door pairing a natural-language shopping prompt + Active Agent Protection summary on the left with an interactive **Your Approved List** decision panel on the right (editable spending limits, live category toggles, 1-click/custom Approved Stores auto-pay list, and real-time rule preview), with interactive **Phase 1: Setup** & **Phase 2: Live Workflow** diagrams and advanced telemetry neatly tucked under *View Advanced*. *(An alternate obsidian dark-theme frontend is also available at `/v2`.)*
 2. **Attack Lab** — 7 checkout scenarios (*Clean Purchase*, *Recurring Rule*, *Hidden Prompt Injection*, *Step-Up Hold*, *Spoofed Bot*, *Verified Human*, *Hidden x402 API Drain*) with editable hidden DOM payloads and live RFC 9421 tamper/replay testing.
 3. **Spending Rules** — `SRHP/1.0` Mutual Handshake builder, Ed25519 co-signature transcript, and Stripe ACP SPT JSON inspector.
 4. **Auto-Pay Bills** — Historical Stripe charge scanner (`CV <= 25%`), live charge injector, and opt-in Standing Auto-Approval co-signing.
@@ -176,14 +194,16 @@ npm run dev            # Runs Express API + Vite HMR at http://localhost:3000
 ### Environment Variables *(all optional — deterministic fallbacks keep demos 100% live)*
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `GEMINI_API_KEY` | — | Fast live Gemini (`gemini-3.1-flash-lite-preview`, `ThinkingLevel.MINIMAL`) for Shopping Agent & Firewall |
-| `OPENROUTER_API_KEY` | — | OpenRouter Free-Model (`openrouter/free`) multi-model Semantic Firewall |
+| `GEMINI_API_KEY` | — | **Primary AI defense:** live Google Gemini (`@google/genai`, sub-second latency) for SRHP comprehension & isolated Semantic Firewall |
+| `GEMINI_MODEL` | `gemini-3.1-flash-lite-preview` | Fastest Gemini Flash-Lite model with `ThinkingLevel.MINIMAL` |
+| `OPENROUTER_API_KEY` | — | **Secondary AI fallback:** OpenRouter Free-Model (`openrouter/free`) multi-model failover chain |
 | `STRIPE_SECRET_KEY` | Sandbox | Stripe Test Mode key (`sk_test_...`) for real manual-capture `PaymentIntent`s & Customers |
 | `STRIPE_WEBHOOK_SECRET` | — | Stripe CLI webhook signing secret (`whsec_...`) for `POST /api/webhooks/stripe` |
 | `SIGNET_SIGNING_SECRET` | Random | Persistent HMAC-SHA256 signing secret across serverless cold starts |
 | `APP_URL` | `http://localhost:3000` | Public deployment URL |
 
 ### Vercel Deployment
+- Live production app: **https://signet-eight-eta.vercel.app**
 - [api/index.ts](./api/index.ts) exports `createApiApp()` from [server/app.ts](./server/app.ts) as a Vercel Serverless Function.
 - [vercel.json](./vercel.json) builds Vite to `dist/` and routes `/api/*` and `/.well-known/http-message-signatures-directory` to `api/index.ts`.
 
@@ -191,7 +211,7 @@ npm run dev            # Runs Express API + Vite HMR at http://localhost:3000
 - `GET /api/health` · `GET /api/state` · `GET /.well-known/http-message-signatures-directory`
 - `POST /api/handshakes` · `POST /api/handshakes/:id/revoke`
 - `POST /api/checkout/execute` · `POST /api/checkout/:txId/step-up`
-- `POST /api/patterns/scan` · `POST /api/patterns/history` · `POST /api/patterns/:proposalId/decide` · `POST /api/patterns/rules/:ruleId/revoke`
+- `POST /api/patterns/scan` · `POST /api/patterns/history` · `POST /api/patterns/:proposalId/decide` · `POST /api/patterns/rules` · `POST /api/patterns/rules/:ruleId/revoke`
 - `GET /api/radar-rules` · `GET /api/transactions/:txId/dispute-evidence` · `POST /api/webhooks/stripe` · `POST /api/demo/reset`
 
 </details>
