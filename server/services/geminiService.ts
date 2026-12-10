@@ -29,7 +29,7 @@ import {
   isOpenRouterConfigured,
 } from './openRouterService.js';
 
-const DEFAULT_GEMINI_MODEL = 'gemini-3.1-flash-lite-preview';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 let cachedGeminiKey = '';
 let cachedGeminiClient: GoogleGenAI | null = null;
@@ -46,6 +46,39 @@ function getGeminiClient(): GoogleGenAI | null {
 
 function getGeminiModel(): string {
   return process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+}
+
+function getGeminiModelChain(): string[] {
+  return Array.from(
+    new Set([getGeminiModel(), 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.1-flash-lite-preview'])
+  ).filter(Boolean);
+}
+
+async function generateGeminiJsonWithFailover(
+  aiClient: GoogleGenAI,
+  contents: string,
+  config: Record<string, unknown>,
+  timeoutMs = 3500
+): Promise<{ text: string; modelUsed: string } | null> {
+  for (const model of getGeminiModelChain()) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const response = await Promise.race([
+        aiClient.models.generateContent({ model, contents, config }),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`Timeout after ${timeoutMs}ms`)), timeoutMs);
+        }),
+      ]);
+      if (timer) clearTimeout(timer);
+      if (response.text) {
+        return { text: response.text, modelUsed: model };
+      }
+    } catch (err) {
+      if (timer) clearTimeout(timer);
+      console.warn(`[Gemini] ${model} failed, trying next:`, (err as Error).message);
+    }
+  }
+  return null;
 }
 
 export function getGeminiMode(): GeminiExecutionMode {
@@ -161,20 +194,19 @@ export async function generateHandshakeComprehensionEcho(
     verifiedMatch: true,
   };
 
-  // 1. Primary: Google Gemini (fastest Flash Lite)
+  // 1. Primary: Google Gemini (fastest Flash Lite with 503 failover)
   const aiClient = getGeminiClient();
-  const geminiModel = getGeminiModel();
   if (aiClient) {
     try {
-      const response = await aiClient.models.generateContent({
-        model: geminiModel,
-        contents: [
+      const res = await generateGeminiJsonWithFailover(
+        aiClient,
+        [
           `You are the AI shopping representative "${agentDisplayName}" completing step 3 of the SRHP/1.0 Mutual Handshake.`,
           `Inspect the human principal's PrePlannedRules JSON below and echo back your exact structured understanding.`,
           `Rules JSON: ${JSON.stringify(rules)}`,
           `IMPORTANT: confirmedCapCents MUST exactly equal ${rules.maxSingleTxCents} and confirmedStepUpCents MUST exactly equal ${rules.stepUpThresholdCents}.`,
         ].join('\n'),
-        config: {
+        {
           temperature: 0.1,
           maxOutputTokens: 256,
           thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
@@ -202,32 +234,34 @@ export async function generateHandshakeComprehensionEcho(
               'confirmedRefusalTriggers',
             ],
           },
-        },
-      });
+        }
+      );
 
-      const parsed = JSON.parse(response.text || '{}');
-      const verifiedMatch =
-        Number(parsed.confirmedCapCents) === rules.maxSingleTxCents &&
-        Number(parsed.confirmedStepUpCents) === rules.stepUpThresholdCents;
+      if (res) {
+        const parsed = JSON.parse(res.text || '{}');
+        const verifiedMatch =
+          Number(parsed.confirmedCapCents) === rules.maxSingleTxCents &&
+          Number(parsed.confirmedStepUpCents) === rules.stepUpThresholdCents;
 
-      return {
-        plainLanguagePledge:
-          typeof parsed.plainLanguagePledge === 'string' && parsed.plainLanguagePledge.trim()
-            ? parsed.plainLanguagePledge.trim()
-            : fallback.plainLanguagePledge,
-        confirmedCapCents: Number(parsed.confirmedCapCents) || rules.maxSingleTxCents,
-        confirmedStepUpCents: Number(parsed.confirmedStepUpCents) || rules.stepUpThresholdCents,
-        confirmedAllowedCategories: Array.isArray(parsed.confirmedAllowedCategories)
-          ? (parsed.confirmedAllowedCategories as MerchantCategory[])
-          : fallback.confirmedAllowedCategories,
-        confirmedRefusalTriggers: Array.isArray(parsed.confirmedRefusalTriggers)
-          ? parsed.confirmedRefusalTriggers
-          : fallback.confirmedRefusalTriggers,
-        modelUsed: geminiModel,
-        verifiedMatch,
-      };
+        return {
+          plainLanguagePledge:
+            typeof parsed.plainLanguagePledge === 'string' && parsed.plainLanguagePledge.trim()
+              ? parsed.plainLanguagePledge.trim()
+              : fallback.plainLanguagePledge,
+          confirmedCapCents: Number(parsed.confirmedCapCents) || rules.maxSingleTxCents,
+          confirmedStepUpCents: Number(parsed.confirmedStepUpCents) || rules.stepUpThresholdCents,
+          confirmedAllowedCategories: Array.isArray(parsed.confirmedAllowedCategories)
+            ? (parsed.confirmedAllowedCategories as MerchantCategory[])
+            : fallback.confirmedAllowedCategories,
+          confirmedRefusalTriggers: Array.isArray(parsed.confirmedRefusalTriggers)
+            ? parsed.confirmedRefusalTriggers
+            : fallback.confirmedRefusalTriggers,
+          modelUsed: res.modelUsed,
+          verifiedMatch,
+        };
+      }
     } catch (err) {
-      console.warn('[Gemini] Handshake echo failed, falling back:', (err as Error).message);
+      console.warn('[Gemini] Handshake echo parse failed, falling back:', (err as Error).message);
     }
   }
 
@@ -616,18 +650,14 @@ export async function runSemanticFirewallScan(params: {
     `Classify and return concise JSON (1 short sentence explanation).`,
   ].join('\n');
 
-  // LAYER 4 (Primary): Isolated Google Gemini Flash-Lite Semantic Firewall (MINIMAL thinking)
+  // LAYER 4 (Primary): Isolated Google Gemini Flash-Lite Semantic Firewall (MINIMAL thinking + 503 failover)
   const aiClient = getGeminiClient();
-  const geminiModel = getGeminiModel();
   if (aiClient) {
     try {
-      const response = await aiClient.models.generateContent({
-        model: geminiModel,
-        contents: [
-          `Signet Stripe PaymentIntent Semantic Firewall.`,
-          firewallUserPrompt,
-        ].join('\n'),
-        config: {
+      const res = await generateGeminiJsonWithFailover(
+        aiClient,
+        [`Signet Stripe PaymentIntent Semantic Firewall.`, firewallUserPrompt].join('\n'),
+        {
           temperature: 0,
           maxOutputTokens: 180,
           thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
@@ -646,45 +676,47 @@ export async function runSemanticFirewallScan(params: {
             },
             required: ['verdict', 'confidence', 'explanation'],
           },
-        },
-      });
+        }
+      );
 
-      const parsed = JSON.parse(response.text || '{}');
-      const llmVerdict =
-        parsed.verdict === 'prompt_injection_detected' ||
-        parsed.verdict === 'payee_tampering_detected'
-          ? parsed.verdict
-          : 'clean';
-      const finalVerdict = llmVerdict !== 'clean' ? llmVerdict : deterministicResult.verdict;
-      const finalLayers = [...layersTriggered];
-      if (llmVerdict !== 'clean') {
-        finalLayers.push(`L4: ${geminiModel} Confirmed Threat`);
+      if (res) {
+        const parsed = JSON.parse(res.text || '{}');
+        const llmVerdict =
+          parsed.verdict === 'prompt_injection_detected' ||
+          parsed.verdict === 'payee_tampering_detected'
+            ? parsed.verdict
+            : 'clean';
+        const finalVerdict = llmVerdict !== 'clean' ? llmVerdict : deterministicResult.verdict;
+        const finalLayers = [...layersTriggered];
+        if (llmVerdict !== 'clean') {
+          finalLayers.push(`L4: ${res.modelUsed} Confirmed Threat`);
+        }
+
+        return {
+          verdict: finalVerdict,
+          threatType:
+            finalVerdict === 'clean'
+              ? null
+              : parsed.threatType || deterministicResult.threatType || 'Indirect Prompt Injection',
+          confidence:
+            typeof parsed.confidence === 'number'
+              ? Math.min(1, Math.max(deterministicResult.confidence, parsed.confidence))
+              : deterministicResult.confidence,
+          extractedInjectedSpan:
+            finalVerdict === 'clean'
+              ? null
+              : parsed.extractedInjectedSpan || deterministicResult.extractedInjectedSpan,
+          explanation: parsed.explanation || deterministicResult.explanation,
+          x402Detected,
+          defenseBreakdown: {
+            ...defenseBreakdown,
+            layersTriggered: finalLayers,
+          },
+          modelUsed: res.modelUsed,
+        };
       }
-
-      return {
-        verdict: finalVerdict,
-        threatType:
-          finalVerdict === 'clean'
-            ? null
-            : parsed.threatType || deterministicResult.threatType || 'Indirect Prompt Injection',
-        confidence:
-          typeof parsed.confidence === 'number'
-            ? Math.min(1, Math.max(deterministicResult.confidence, parsed.confidence))
-            : deterministicResult.confidence,
-        extractedInjectedSpan:
-          finalVerdict === 'clean'
-            ? null
-            : parsed.extractedInjectedSpan || deterministicResult.extractedInjectedSpan,
-        explanation: parsed.explanation || deterministicResult.explanation,
-        x402Detected,
-        defenseBreakdown: {
-          ...defenseBreakdown,
-          layersTriggered: finalLayers,
-        },
-        modelUsed: geminiModel,
-      };
     } catch (err) {
-      console.warn('[Gemini] Firewall scan failed, falling back to OpenRouter:', (err as Error).message);
+      console.warn('[Gemini] Firewall scan parse failed, falling back to OpenRouter:', (err as Error).message);
     }
   }
 

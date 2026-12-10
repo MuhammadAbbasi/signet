@@ -8,7 +8,7 @@
 
 <br />
 
-<img src="./docs/signet-demo.gif" alt="Signet live demo — Home prompt, hidden prompt-injection blocked (€720 saved), Stripe manual-capture step-up hold (€168), and Technical Studio" width="880" />
+<img src="./docs/signet-demo.gif" alt="Signet live prototype — Storefront AI X-Ray & 5 red-team attacks, €720 scam blocked, €168 Stripe manual-capture Passkey Push rescue, Approved Store auto-pay, and Technical Studio" width="880" />
 
 <br />
 
@@ -104,7 +104,7 @@ flowchart LR
 | **1. De-obfuscation** | Strips Unicode Tag blocks (`U+E0000–U+E007F`), zero-width/BiDi controls, HTML entities, hidden CSS (`display:none`, `opacity:0`), and embedded Base64 | Invisible character smuggling & hidden DOM prompts |
 | **2. Structural & AP2 Cart Divergence** | Weighted injection scoring + SHA-256 comparison of visible storefront vs. agent-proposed checkout (`AP2 Cart Mandate`) | Price inflation (`€149 → €720`), payee swaps, rogue `HTTP 402` / `x402` drains |
 | **3. Merchant Intelligence (5D)** | Scores storefront & payee across Verified Stripe Connect registry, historical baseline, offshore/shell signals, Levenshtein typosquatting, and dynamic threat memory | Lookalike domains, offshore shell payees, repeat hijack endpoints |
-| **4. Isolated Semantic LLM Firewall** | Zero-shared-context classifier powered by **Gemini** (`gemini-3.1-flash-lite-preview` with `ThinkingLevel.MINIMAL`) & **OpenRouter Free Models** (`openrouter/free` multi-model failover) | Novel natural-language prompt injections & social-engineering overrides |
+| **4. Isolated Semantic LLM Firewall** | Zero-shared-context classifier powered by **Gemini** (`gemini-3.5-flash-lite` with `ThinkingLevel.MINIMAL` + automatic Flash-Lite failover) & **OpenRouter Free Models** (`openrouter/free`) | Novel natural-language prompt injections & social-engineering overrides |
 | **5. Composite Risk Fusion** | Fuses deterministic, merchant-integrity, and LLM verdicts with fail-safe override rules | Guarantees deterministic tampers or high-risk payees can never slip through |
 
 ---
@@ -165,7 +165,7 @@ flowchart TD
 
 Signet opens on a zero-clutter **Home Demo** and expands into a 4-tab **Technical Studio**:
 
-1. **Home Demo (`/`)** — Clean light-theme 2-column front door pairing a natural-language shopping prompt + Active Agent Protection summary on the left with an interactive **Your Approved List** decision panel on the right (editable spending limits, live category toggles, 1-click/custom Approved Stores auto-pay list, and real-time rule preview), with interactive **Phase 1: Setup** & **Phase 2: Live Workflow** diagrams and advanced telemetry neatly tucked under *View Advanced*. *(An alternate obsidian dark-theme frontend is also available at `/v2`.)*
+1. **Home Demo (`/`)** — Clean light-theme 2-column front door pairing a natural-language shopping prompt, **Visual Storefront + AI X-Ray Simulator** (5 one-click red-team attacks: HTML Comment, Invisible Unicode, Hidden Base64, Lookalike Typosquat, Rogue `x402`), **Live Session Impact Bar**, **1-Click 60s Guided Demo**, and **Mobile Passkey Push** approval popup on the left with an interactive **`localStorage`-persisted Your Approved List** decision panel on the right. *(An alternate obsidian dark-theme frontend is also available at `/v2`.)*
 2. **Attack Lab** — 7 checkout scenarios (*Clean Purchase*, *Recurring Rule*, *Hidden Prompt Injection*, *Step-Up Hold*, *Spoofed Bot*, *Verified Human*, *Hidden x402 API Drain*) with editable hidden DOM payloads and live RFC 9421 tamper/replay testing.
 3. **Spending Rules** — `SRHP/1.0` Mutual Handshake builder, Ed25519 co-signature transcript, and Stripe ACP SPT JSON inspector.
 4. **Auto-Pay Bills** — Historical Stripe charge scanner (`CV <= 25%`), live charge injector, and opt-in Standing Auto-Approval co-signing.
@@ -195,7 +195,7 @@ npm run dev            # Runs Express API + Vite HMR at http://localhost:3000
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
 | `GEMINI_API_KEY` | — | **Primary AI defense:** live Google Gemini (`@google/genai`, sub-second latency) for SRHP comprehension & isolated Semantic Firewall |
-| `GEMINI_MODEL` | `gemini-3.1-flash-lite-preview` | Fastest Gemini Flash-Lite model with `ThinkingLevel.MINIMAL` |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Fastest reliable Gemini Flash-Lite model with `ThinkingLevel.MINIMAL` + automatic failover |
 | `OPENROUTER_API_KEY` | — | **Secondary AI fallback:** OpenRouter Free-Model (`openrouter/free`) multi-model failover chain |
 | `STRIPE_SECRET_KEY` | Sandbox | Stripe Test Mode key (`sk_test_...`) for real manual-capture `PaymentIntent`s & Customers |
 | `STRIPE_WEBHOOK_SECRET` | — | Stripe CLI webhook signing secret (`whsec_...`) for `POST /api/webhooks/stripe` |
@@ -218,7 +218,9 @@ npm run dev            # Runs Express API + Vite HMR at http://localhost:3000
 
 ---
 
-## Further Documentation
+## Further Documentation & Showcase Assets
 
+- [docs/index.html](./docs/index.html) — Standalone Signet product showcase webpage (with embedded prototype walkthrough & LinkedIn share kit).
+- [docs/signet-linkedin-post.jpg](./docs/signet-linkedin-post.jpg) — Ready-to-share LinkedIn post graphic summarizing Signet's architecture and capabilities.
 - [PROTOCOLS.md](./PROTOCOLS.md) — Deep dive into `SRHP/1.0`, Cloudflare Web Bot Auth (RFC 9421), Visa TAP, Google AP2 Dual-Mandates, x402, Mastercard Agent Pay, and Stripe ACP SPTs.
 - [HANDOFF.md](./HANDOFF.md) — Architecture map, service wiring, and engineering invariants.

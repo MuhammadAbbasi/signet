@@ -16,15 +16,7 @@ export function getConfiguredOpenRouterModel(): string {
 }
 
 function getFallbackChain(): string[] {
-  return Array.from(
-    new Set([
-      getConfiguredOpenRouterModel(),
-      'openrouter/free',
-      'meta-llama/llama-3.3-70b-instruct:free',
-      'google/gemma-3-27b-it:free',
-      'qwen/qwen-2.5-72b-instruct:free',
-    ])
-  ).filter(Boolean);
+  return Array.from(new Set([getConfiguredOpenRouterModel(), 'openrouter/free'])).filter(Boolean);
 }
 
 export function isOpenRouterConfigured(): boolean {
@@ -52,7 +44,7 @@ export async function callOpenRouterJson(params: {
   const apiKey = getApiKey();
   if (!apiKey) return null;
 
-  const timeoutMs = params.timeoutMs ?? 12000;
+  const timeoutMs = params.timeoutMs ?? 3500;
 
   for (const model of getFallbackChain()) {
     const controller = new AbortController();

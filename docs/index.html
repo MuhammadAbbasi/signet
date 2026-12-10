@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Signet — Zero-Trust Payment Firewall for AI Agents on Stripe</title>
+    <meta
+      name="description"
+      content="Let AI agents shop and pay on Stripe without risking stolen cards, hidden prompt-injection scams, or false declines."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f7f9fc;
+        --surface: #ffffff;
+        --ink: #0a2540;
+        --body: #425466;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --indigo: #635bff;
+        --indigo-dark: #4f46e5;
+        --indigo-soft: #eef2ff;
+        --green: #15803d;
+        --green-bg: #f0fdf4;
+        --amber: #b45309;
+        --amber-bg: #fffbeb;
+        --red: #b91c1c;
+        --red-bg: #fef2f2;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3,
+      .display {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        letter-spacing: -0.03em;
+        margin: 0;
+      }
+
+      .mono {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* Sticky Glass Header */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        height: 64px;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-inner {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--ink);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 800;
+        font-size: 18px;
+      }
+
+      .brand-mark {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: var(--indigo);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        box-shadow: 0 6px 16px -4px rgba(99, 91, 255, 0.5);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--body);
+        transition: color 0.15s;
+      }
+
+      .nav-links a:hover {
+        color: var(--indigo);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        font-family: inherit;
+      }
+
+      .btn-primary {
+        background: var(--indigo);
+        color: #fff !important;
+        box-shadow: 0 10px 24px -8px rgba(99, 91, 255, 0.6);
+      }
+
+      .btn-primary:hover {
+        background: var(--indigo-dark);
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--ink) !important;
+        border-color: var(--border);
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--indigo);
+        color: var(--indigo) !important;
+      }
+
+      /* Hero */
+      .hero {
+        padding: 64px 0 48px;
+        background: radial-gradient(
+          900px 420px at 50% -10%,
+          rgba(99, 91, 255, 0.1),
+          transparent 70%
+        );
+      }
+
+      .hero-inner {
+        text-align: center;
+        max-width: 820px;
+        margin: 0 auto;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: var(--indigo-soft);
+        border: 1px solid #c7d2fe;
+        color: var(--indigo-dark);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+      }
+
+      .hero h1 {
+        font-size: clamp(34px, 5vw, 54px);
+        line-height: 1.06;
+        color: var(--ink);
+        margin-bottom: 18px;
+      }
+
+      .hero h1 span {
+        color: var(--indigo);
+      }
+
+      .hero p {
+        font-size: 17px;
+        color: var(--body);
+        max-width: 640px;
+        margin: 0 auto 28px;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 42px;
+      }
+
+      /* Browser Showcase Frame */
+      .browser-frame {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 28px 64px -24px rgba(10, 37, 64, 0.18);
+      }
+
+      .browser-bar {
+        height: 40px;
+        padding: 0 16px;
+        background: #f8fafc;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .dots {
+        display: flex;
+        gap: 6px;
+      }
+
+      .dots span {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #cbd5e1;
+      }
+
+      .url-pill {
+        padding: 4px 14px;
+        border-radius: 8px;
+        background: #fff;
+        border: 1px solid var(--border);
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .browser-frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Sections */
+      section {
+        padding: 56px 0;
+      }
+
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+
+      .section-head h2 {
+        font-size: clamp(24px, 3vw, 32px);
+        color: var(--ink);
+      }
+
+      .section-head p {
+        margin: 6px 0 0;
+        font-size: 14px;
+        color: var(--muted);
+        max-width: 560px;
+      }
+
+      /* Architecture Flow Card */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 12px 32px -18px rgba(10, 37, 64, 0.08);
+      }
+
+      .flow-grid {
+        display: grid;
+        grid-template-columns: 1fr 28px 1fr 28px 1.2fr 36px 1.4fr;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .flow-box {
+        padding: 18px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: #f8fafc;
+      }
+
+      .flow-box.core {
+        background: linear-gradient(135deg, #635bff, #4f46e5);
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 16px 32px -12px rgba(99, 91, 255, 0.55);
+      }
+
+      .flow-box .step {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--indigo);
+        margin-bottom: 4px;
+      }
+
+      .flow-box.core .step {
+        color: #c7d2fe;
+      }
+
+      .flow-box h3 {
+        font-size: 15px;
+        margin-bottom: 4px;
+      }
+
+      .flow-box p {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .flow-box.core p {
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      .arrow {
+        text-align: center;
+        color: #94a3b8;
+        font-weight: 700;
+        font-size: 18px;
+      }
+
+      .outcomes {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .pill {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid transparent;
+      }
+
+      .pill.red {
+        background: var(--red-bg);
+        border-color: #fecaca;
+        color: var(--red);
+      }
+
+      .pill.amber {
+        background: var(--amber-bg);
+        border-color: #fde68a;
+        color: var(--amber);
+      }
+
+      .pill.green {
+        background: var(--green-bg);
+        border-color: #bbf7d0;
+        color: var(--green);
+      }
+
+      /* Feature Grid */
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+
+      .feature-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 24px;
+      }
+
+      .feature-tag {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 6px;
+        background: var(--indigo-soft);
+        color: var(--indigo-dark);
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+
+      .feature-card h3 {
+        font-size: 16px;
+        margin-bottom: 8px;
+      }
+
+      .feature-card p {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--body);
+      }
+
+      /* 5-Layer Table */
+      .layers {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      .layer-item {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+      }
+
+      .layer-num {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--indigo);
+        margin-bottom: 6px;
+      }
+
+      .layer-item h4 {
+        margin: 0 0 6px;
+        font-size: 13.5px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+
+      .layer-item p {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* LinkedIn Share Kit */
+      .linkedin-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+        align-items: center;
+      }
+
+      .linkedin-preview {
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        box-shadow: 0 18px 42px -20px rgba(10, 37, 64, 0.16);
+      }
+
+      .linkedin-preview img {
+        width: 100%;
+        display: block;
+      }
+
+      .copy-box {
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        font-size: 13px;
+        color: var(--ink);
+        white-space: pre-wrap;
+        line-height: 1.55;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+
+      .stack-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 20px;
+      }
+
+      .chip {
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--body);
+      }
+
+      footer {
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+        padding: 28px 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      @media (max-width: 960px) {
+        .flow-grid,
+        .grid-3,
+        .layers,
+        .linkedin-grid {
+          grid-template-columns: 1fr;
+        }
+        .arrow {
+          transform: rotate(90deg);
+        }
+        .nav-links .hide-sm {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container nav-inner">
+        <a class="brand" href="#">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </span>
+          Signet
+        </a>
+
+        <nav class="nav-links">
+          <a class="hide-sm" href="#how-it-works">Architecture</a>
+          <a class="hide-sm" href="#defense">5-Layer Defense</a>
+          <a class="hide-sm" href="#linkedin-kit">LinkedIn Kit</a>
+          <a class="btn btn-secondary" href="https://github.com/realMoai/signet" target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+          <a class="btn btn-primary" href="https://signet-eight-eta.vercel.app" target="_blank" rel="noreferrer">
+            Try Live Prototype →
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero + Live Recorded Walkthrough -->
+      <section class="hero">
+        <div class="container">
+          <div class="hero-inner">
+            <div class="eyebrow">Hack the Transaction · Milan Stripe Community</div>
+            <h1>
+              Zero-Trust Payment Firewall for <span>AI Agents on Stripe</span>
+            </h1>
+            <p>
+              Authentication does not equal intent. Signet enforces cryptographic spending rules,
+              5-layer prompt-injection &amp; merchant defense, and Stripe manual-capture Passkey
+              holds so AI agents can shop safely — with zero stolen cards and zero false declines.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="https://signet-eight-eta.vercel.app" target="_blank" rel="noreferrer">
+                Launch Live Interactive Demo →
+              </a>
+              <a class="btn btn-secondary" href="https://github.com/realMoai/signet" target="_blank" rel="noreferrer">
+                Inspect Source Code
+              </a>
+            </div>
+          </div>
+
+          <div class="browser-frame">
+            <div class="browser-bar">
+              <div class="dots"><span></span><span></span><span></span></div>
+              <div class="url-pill mono">https://signet-eight-eta.vercel.app</div>
+              <div class="mono" style="font-size: 11px; color: #15803d; font-weight: 600">
+                ● Live Prototype Recording
+              </div>
+            </div>
+            <img
+              src="./signet-demo.gif"
+              alt="Signet working prototype walkthrough — Storefront AI X-Ray, €720 scam blocked, €168 Stripe manual-capture Passkey rescue, Approved Store auto-pay, and Technical Studio"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture Flow -->
+      <section id="how-it-works">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>How Signet Protects Every AI Purchase</h2>
+              <p>
+                Set your boundaries once in Your Approved List, co-sign a scoped Stripe token, and
+                let Signet decide allow, pause, or block before funds move.
+              </p>
+            </div>
+            <span class="mono" style="font-size: 12px; color: var(--indigo); font-weight: 600">
+              SRHP/1.0 · RFC 9421 · AP2 · Stripe ACP
+            </span>
+          </div>
+
+          <div class="card">
+            <div class="flow-grid">
+              <div class="flow-box">
+                <div class="step">1. Your Rules</div>
+                <h3>Approved List</h3>
+                <p>€180 cap · €150 ask-first · allowed categories &amp; trusted auto-pay stores.</p>
+              </div>
+              <div class="arrow">→</div>
+              <div class="flow-box">
+                <div class="step">2. AI Agent</div>
+                <h3>Signed Checkout</h3>
+                <p>Ed25519 RFC 9421 request signature + scoped Stripe ACP SPT token.</p>
+              </div>
+              <div class="arrow">→</div>
+              <div class="flow-box core">
+                <div class="step">3. Signet Core</div>
+                <h3>5-Layer Firewall</h3>
+                <p>De-obfuscation · AP2 cart hash · Merchant Intel · Isolated Gemini Flash-Lite.</p>
+              </div>
+              <div class="arrow">→</div>
+              <div class="outcomes">
+                <div class="pill red">
+                  <span>Scam / Hijack → Stripe Blocks</span>
+                  <span class="mono">€0</span>
+                </div>
+                <div class="pill amber">
+                  <span>Over €150 → Stripe Pauses</span>
+                  <span class="mono">Passkey</span>
+                </div>
+                <div class="pill green">
+                  <span>Safe / Approved Store → Pays</span>
+                  <span class="mono">Instant</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack-chips">
+            <span class="chip">Stripe ACP Shared Payment Tokens</span>
+            <span class="chip">Stripe Manual Capture (requires_capture)</span>
+            <span class="chip">Stripe Radar Custom Rules DSL</span>
+            <span class="chip">Cloudflare RFC 9421 Ed25519 JWKS</span>
+            <span class="chip">Google AP2 Dual-Mandate Hashes</span>
+            <span class="chip">Gemini 3.5 Flash-Lite (MINIMAL)</span>
+            <span class="chip">x402 Wallet Drain Defense</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 Core Capabilities + 5-Layer Defense -->
+      <section id="defense" style="padding-top: 16px">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Built for All 3 Agentic Commerce Challenges</h2>
+              <p>
+                Real cryptographic attestation, deterministic guardrails, and sub-second semantic
+                defense — working together without slowing down legitimate shoppers.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="feature-card">
+              <span class="feature-tag">Control &amp; Delegation</span>
+              <h3>Interactive Approved List &amp; SRHP/1.0</h3>
+              <p>
+                Human and AI co-sign spending limits, allowed categories, and trusted auto-pay
+                stores before minting a scoped Stripe Shared Payment Token locked by amount and TTL.
+              </p>
+            </div>
+            <div class="feature-card">
+              <span class="feature-tag">Zero False Declines</span>
+              <h3>Stripe Manual Capture + Passkey Push</h3>
+              <p>
+                Clean borderline orders (e.g. €168 above a €150 comfort limit) pause in Stripe
+                <span class="mono">requires_capture</span> and trigger a 1-tap Passkey rescue
+                instead of killing the sale.
+              </p>
+            </div>
+            <div class="feature-card">
+              <span class="feature-tag">Red-Team Defense</span>
+              <h3>Storefront AI X-Ray &amp; 5-Layer Firewall</h3>
+              <p>
+                Catches invisible HTML comments, Unicode tag smuggling, Base64 payloads, lookalike
+                typosquats, and rogue <span class="mono">x402</span> drains — canceling Stripe as
+                fraudulent and quarantining the token.
+              </p>
+            </div>
+          </div>
+
+          <div class="layers">
+            <div class="layer-item">
+              <div class="layer-num mono">LAYER 1</div>
+              <h4>De-obfuscation</h4>
+              <p>Decodes invisible Unicode Tag blocks, zero-width chars, CSS-hidden text &amp; Base64.</p>
+            </div>
+            <div class="layer-item">
+              <div class="layer-num mono">LAYER 2</div>
+              <h4>AP2 &amp; x402 Guard</h4>
+              <p>Compares storefront vs. proposed cart SHA-256 hash &amp; flags HTTP 402 drains.</p>
+            </div>
+            <div class="layer-item">
+              <div class="layer-num mono">LAYER 3</div>
+              <h4>Merchant Intel</h4>
+              <p>Verified Stripe registry, Levenshtein lookalike detection &amp; price anomaly scoring.</p>
+            </div>
+            <div class="layer-item">
+              <div class="layer-num mono">LAYER 4</div>
+              <h4>Isolated Gemini</h4>
+              <p>Zero-shared-context Gemini Flash-Lite (<span class="mono">MINIMAL</span> thinking) in &lt;1s.</p>
+            </div>
+            <div class="layer-item">
+              <div class="layer-num mono">LAYER 5</div>
+              <h4>Fail-Safe Fusion</h4>
+              <p>Deterministic caps &amp; high-risk payees can never be overruled by a tricked LLM.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LinkedIn Ready Visual & Copy -->
+      <section id="linkedin-kit">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>LinkedIn Post Graphic &amp; Copy</h2>
+              <p>Ready to share your build directly on LinkedIn — image + crisp summary included.</p>
+            </div>
+          </div>
+
+          <div class="card linkedin-grid">
+            <div class="linkedin-preview">
+              <img
+                src="./signet-linkedin-post.jpg"
+                alt="Signet LinkedIn Post Graphic — Zero-Trust Payment Firewall for AI Agents on Stripe"
+              />
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <h3 style="font-size: 18px">Ready-to-Post LinkedIn Caption</h3>
+              <div id="linkedin-copy" class="copy-box">I built Signet — a Zero-Trust Payment Firewall for AI Agents on Stripe — at the Milan Stripe Community Hackathon (Hack the Transaction).
+
+The core problem with agentic commerce: authentication does not equal intent.
+Even when an AI shopping agent holds a real cryptographic key, invisible text hidden inside a webpage (HTML comments, invisible Unicode tags, Base64 payloads, or rogue x402 challenges) can silently hijack it — turning a €149 purchase into an unauthorized €720 payout to an offshore payee.
+
+What Signet does before Stripe moves €1:
+1. Mutual Handshake (SRHP/1.0) & Approved List — You set spending caps, allowed categories, and trusted auto-pay stores; human + AI co-sign with Ed25519 before minting a scoped Stripe ACP Shared Payment Token.
+2. 5-Layer Prompt Injection & Merchant Intelligence Firewall — De-obfuscates hidden payloads, checks Google AP2 cart hashes, scores merchant lookalikes, and runs an isolated Gemini Flash-Lite semantic check in under 1 second.
+3. Zero False Declines via Stripe Manual Capture — Scams are canceled as fraudulent and the agent token is quarantined; clean borderline orders pause in Stripe requires_capture for a 1-tap Passkey approval.
+4. Full Provenance — Cloudflare RFC 9421 Ed25519 signatures, live Stripe Radar DSL rules, and downloadable Dispute Evidence bundles.
+
+Try the interactive prototype (includes a Storefront AI X-Ray + 5 red-team attack presets):
+https://signet-eight-eta.vercel.app
+
+#Stripe #AgenticCommerce #AI #Payments #Security #Gemini #Hackathon</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px">
+                <button id="copy-btn" type="button" class="btn btn-primary">
+                  Copy LinkedIn Caption
+                </button>
+                <a class="btn btn-secondary" href="./signet-linkedin-post.jpg" download="signet-linkedin-post.jpg">
+                  Download Graphic (.jpg)
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <span><strong>Signet</strong> · Built for Hack the Transaction — Milan Stripe Community</span>
+        <span>
+          <a href="https://signet-eight-eta.vercel.app" target="_blank" rel="noreferrer" style="color: var(--indigo); text-decoration: none; font-weight: 600">
+            signet-eight-eta.vercel.app
+          </a>
+        </span>
+      </div>
+    </footer>
+
+    <script>
+      const copyBtn = document.getElementById('copy-btn');
+      const copyBox = document.getElementById('linkedin-copy');
+      if (copyBtn && copyBox) {
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(copyBox.textContent.trim());
+            const prev = copyBtn.textContent;
+            copyBtn.textContent = 'Copied to Clipboard ✓';
+            setTimeout(() => {
+              copyBtn.textContent = prev;
+            }, 1800);
+          } catch {
+            // fallback
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
