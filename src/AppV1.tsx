@@ -13,6 +13,10 @@ import {
 } from 'lucide-react';
 import type { StudioState } from '@shared/types';
 import { api } from './lib/api';
+import {
+  clearPersistedApprovedList,
+  loadPersistedApprovedList,
+} from './lib/approvedListStorage';
 import { HomeShowcaseView } from './components/HomeShowcaseView';
 import { HandshakeView } from './components/HandshakeView';
 import { AttackStudioView } from './components/AttackStudioView';
@@ -41,15 +45,82 @@ export default function AppV1({ onSwitchToV2 }: { onSwitchToV2?: () => void }) {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     api
       .getState()
-      .then((snap) => setState(snap))
-      .catch((err) => setLoadError((err as Error).message));
+      .then(async (snap) => {
+        if (cancelled) return;
+        const saved = loadPersistedApprovedList();
+        const hs =
+          snap.handshakes.find((h) => h.id === snap.activeHandshakeId) ?? snap.handshakes[0];
+        if (!saved || !hs) {
+          setState(snap);
+          return;
+        }
+
+        // Rehydrate saved custom Approved List (limits, categories, approved stores) across refreshes
+        let latestState = snap;
+        const rulesDiffer =
+          saved.rules.maxSingleTxCents !== hs.rules.maxSingleTxCents ||
+          saved.rules.stepUpThresholdCents !== hs.rules.stepUpThresholdCents ||
+          saved.rules.dailyAggregateCapCents !== hs.rules.dailyAggregateCapCents ||
+          saved.rules.allowedCategories.join('|') !== hs.rules.allowedCategories.join('|');
+
+        try {
+          if (rulesDiffer) {
+            const refreshed = await api.createHandshake({
+              humanPrincipal: hs.humanPrincipal,
+              agentDisplayName: hs.agentDisplayName,
+              agentId: hs.agentId,
+              rules: {
+                ...hs.rules,
+                maxSingleTxCents: saved.rules.maxSingleTxCents,
+                stepUpThresholdCents: saved.rules.stepUpThresholdCents,
+                dailyAggregateCapCents: saved.rules.dailyAggregateCapCents,
+                allowedCategories: saved.rules.allowedCategories,
+              },
+              carryForwardStandingRulesFromId: hs.id,
+            });
+            latestState = refreshed.state;
+          }
+
+          const currentHs =
+            latestState.handshakes.find((h) => h.id === latestState.activeHandshakeId) ??
+            latestState.handshakes[0];
+          const activeNames = new Set(
+            (currentHs?.standingRules ?? [])
+              .filter((r) => r.status === 'active')
+              .map((r) => r.merchantName.toLowerCase())
+          );
+
+          for (const store of saved.approvedStores) {
+            if (!activeNames.has(store.merchantName.toLowerCase())) {
+              const res = await api.addStandingRule({
+                merchantName: store.merchantName,
+                merchantCategory: store.merchantCategory,
+                maxApprovedAmountCents: store.maxApprovedAmountCents,
+              });
+              latestState = res.state;
+            }
+          }
+        } catch {
+          // Non-fatal: fall back to server snapshot if rehydration fails
+        }
+
+        if (!cancelled) setState(latestState);
+      })
+      .catch((err) => {
+        if (!cancelled) setLoadError((err as Error).message);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleReset = async () => {
     setIsResetting(true);
     try {
+      clearPersistedApprovedList();
       const res = await api.resetDemo();
       setState(res.state);
     } finally {

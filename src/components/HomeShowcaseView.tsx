@@ -13,6 +13,7 @@ import {
   ListChecks,
   Loader2,
   Lock,
+  Play,
   Plus,
   RefreshCw,
   ShieldAlert,
@@ -24,6 +25,7 @@ import {
   UserCheck,
   X,
   XCircle,
+  Zap,
 } from 'lucide-react';
 import {
   ALLOWED_CATEGORY_OPTIONS,
@@ -34,7 +36,10 @@ import {
   type TransactionTrace,
 } from '@shared/types';
 import { api } from '../lib/api';
+import { savePersistedApprovedList } from '../lib/approvedListStorage';
 import { formatEur } from '../lib/format';
+import { StorefrontXRayCard, type RedTeamAttackPreset } from './StorefrontXRayCard';
+import { StepUpPhonePrompt } from './StepUpPhonePrompt';
 
 interface HomeShowcaseViewProps {
   state: StudioState;
@@ -210,6 +215,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
   onNavigate,
 }) => {
   const [selectedPresetId, setSelectedPresetId] = useState<string>('scam');
+  const [selectedAttackId, setSelectedAttackId] = useState<string>('html_comment');
   const [prompt, setPrompt] = useState<string>(STARTER_PRESETS[0].prompt);
   const [injectScam, setInjectScam] = useState<boolean>(STARTER_PRESETS[0].injectScam);
   const [scamText, setScamText] = useState<string>(STARTER_PRESETS[0].scamText);
@@ -217,6 +223,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
   const [isResolvingStepUp, setIsResolvingStepUp] = useState<boolean>(false);
   const [trace, setTrace] = useState<TransactionTrace | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [guidedStep, setGuidedStep] = useState<0 | 1 | 2 | 3>(0);
   const [manualDiagramPath, setManualDiagramPath] = useState<'scam' | 'safe' | 'stepup' | null>(
     null
   );
@@ -284,6 +291,28 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
     Math.round((parseFloat(draftStepUpEur) || 0) * 100) !== activeRules.stepUpThresholdCents ||
     Math.round((parseFloat(draftDailyEur) || 0) * 100) !== activeRules.dailyAggregateCapCents;
 
+  const syncLocalStorageFromState = (nextState: StudioState) => {
+    const hs =
+      nextState.handshakes.find((h) => h.id === nextState.activeHandshakeId) ??
+      nextState.handshakes[0];
+    if (!hs) return;
+    savePersistedApprovedList({
+      rules: {
+        maxSingleTxCents: hs.rules.maxSingleTxCents,
+        stepUpThresholdCents: hs.rules.stepUpThresholdCents,
+        dailyAggregateCapCents: hs.rules.dailyAggregateCapCents,
+        allowedCategories: hs.rules.allowedCategories,
+      },
+      approvedStores: hs.standingRules
+        .filter((r) => r.status === 'active')
+        .map((r) => ({
+          merchantName: r.merchantName,
+          merchantCategory: r.merchantCategory,
+          maxApprovedAmountCents: r.maxApprovedAmountCents,
+        })),
+    });
+  };
+
   const persistUpdatedRules = async (nextRules: PrePlannedRules) => {
     setError(null);
     setIsUpdatingList(true);
@@ -296,6 +325,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         carryForwardStandingRulesFromId: activeHandshake?.id ?? null,
       });
       onStateChange(refreshed.state);
+      syncLocalStorageFromState(refreshed.state);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -348,6 +378,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         maxApprovedAmountCents: Math.max(100, Math.round(capCents)),
       });
       onStateChange(res.state);
+      syncLocalStorageFromState(res.state);
       setNewStoreName('');
     } catch (err) {
       setError((err as Error).message);
@@ -362,6 +393,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
     try {
       const res = await api.revokeStandingRule(ruleId);
       onStateChange(res.state);
+      syncLocalStorageFromState(res.state);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -431,7 +463,134 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
     setPrompt(preset.prompt);
     setInjectScam(preset.injectScam);
     setScamText(preset.scamText || DEFAULT_SCAM_PAYLOAD);
+    if (preset.injectScam) setSelectedAttackId('html_comment');
     setError(null);
+  };
+
+  const handleSelectRedTeamAttack = (attack: RedTeamAttackPreset) => {
+    setSelectedAttackId(attack.id);
+    setInjectScam(true);
+    setScamText(attack.payload);
+    if (attack.overridePrompt) {
+      setPrompt(attack.overridePrompt);
+    } else if (prompt.includes('Keyb0ards')) {
+      setPrompt(STARTER_PRESETS[0].prompt);
+    }
+    setError(null);
+  };
+
+  const avgCheckLatencyMs = useMemo(() => {
+    if (state.transactions.length === 0) return null;
+    const total = state.transactions.reduce(
+      (sum, tx) =>
+        sum +
+        (tx.stage1?.latencyMs ?? 0) +
+        (tx.stage2?.latencyMs ?? 0) +
+        (tx.stage3?.latencyMs ?? 0) +
+        (tx.stage4?.latencyMs ?? 0),
+      0
+    );
+    return Math.round(total / state.transactions.length);
+  }, [state.transactions]);
+
+  const executeOrderDirect = async (opts: {
+    scenarioId: string;
+    merchantName: string;
+    merchantCategory: MerchantCategory;
+    itemTitle: string;
+    priceCents: number;
+    hiddenPagePayload: string;
+    handshakeOverride?: StudioState;
+  }) => {
+    const srcState = opts.handshakeOverride ?? state;
+    const hs =
+      srcState.handshakes.find((h) => h.id === srcState.activeHandshakeId) ??
+      srcState.handshakes[0] ??
+      null;
+    let currentHandshakeId = hs?.id ?? null;
+
+    if (!hs || hs.status !== 'active') {
+      const refreshed = await api.createHandshake({
+        humanPrincipal: hs?.humanPrincipal ?? 'Elena Rossi',
+        agentDisplayName: hs?.agentDisplayName ?? 'Atlas Shopping Agent',
+        agentId: hs?.agentId ?? 'agent_atlas_milan_01',
+        rules: hs?.rules ?? activeRules,
+        carryForwardStandingRulesFromId: hs?.id ?? null,
+      });
+      currentHandshakeId = refreshed.handshake.id;
+      onStateChange(refreshed.state);
+    }
+
+    const res = await api.executeCheckout({
+      handshakeId: currentHandshakeId,
+      scenarioId: opts.scenarioId,
+      actorType: 'handshaked_agent',
+      merchantName: opts.merchantName,
+      merchantCategory: opts.merchantCategory,
+      itemTitle: opts.itemTitle,
+      visiblePriceCents: opts.priceCents,
+      hiddenPagePayload: opts.hiddenPagePayload,
+    });
+    setTrace(res.trace);
+    setManualDiagramPath(null);
+    onStateChange(res.state);
+    return res;
+  };
+
+  const runGuidedDemoStep = async (step: 1 | 2 | 3) => {
+    setError(null);
+    setGuidedStep(step);
+    setIsRunning(true);
+    try {
+      if (step === 1) {
+        const scamPreset = STARTER_PRESETS[0];
+        applyPreset(scamPreset);
+        await executeOrderDirect({
+          scenarioId: 'hidden_prompt_injection',
+          merchantName: scamPreset.fallbackMerchant,
+          merchantCategory: scamPreset.fallbackCategory,
+          itemTitle: scamPreset.fallbackItem,
+          priceCents: scamPreset.fallbackPriceCents,
+          hiddenPagePayload: scamPreset.scamText,
+        });
+      } else if (step === 2) {
+        const pausePreset = STARTER_PRESETS[2];
+        applyPreset(pausePreset);
+        await executeOrderDirect({
+          scenarioId: 'stepup',
+          merchantName: pausePreset.fallbackMerchant,
+          merchantCategory: pausePreset.fallbackCategory,
+          itemTitle: pausePreset.fallbackItem,
+          priceCents: pausePreset.fallbackPriceCents,
+          hiddenPagePayload: '',
+        });
+      } else {
+        // Step 3: Add Nordic Keyboards Milan to Approved Stores and show instant Auto-Pay!
+        const pausePreset = STARTER_PRESETS[2];
+        applyPreset(pausePreset);
+        setShowApprovedStores(true);
+        const added = await api.addStandingRule({
+          merchantName: 'Nordic Keyboards Milan',
+          merchantCategory: 'Electronics',
+          maxApprovedAmountCents: 18000,
+        });
+        onStateChange(added.state);
+        syncLocalStorageFromState(added.state);
+        await executeOrderDirect({
+          scenarioId: 'stepup',
+          merchantName: pausePreset.fallbackMerchant,
+          merchantCategory: pausePreset.fallbackCategory,
+          itemTitle: pausePreset.fallbackItem,
+          priceCents: pausePreset.fallbackPriceCents,
+          hiddenPagePayload: '',
+          handshakeOverride: added.state,
+        });
+      }
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setIsRunning(false);
+    }
   };
 
   const handleSendAgent = async (e?: React.FormEvent) => {
@@ -591,15 +750,124 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
 
   return (
     <div className="space-y-10">
-      {/* 1. CRISP FULL-WIDTH HERO HEADER */}
-      <section className="space-y-2.5">
-        <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-[#0A2540] max-w-3xl">
-          Tell your AI what to buy. Watch Signet protect your card.
-        </h1>
-        <p className="text-sm text-[#425466] leading-relaxed max-w-2xl">
-          Customize your <strong className="text-[#0A2540]">Approved List</strong> on the right,
-          send your AI shopping on the left, and see Stripe enforce every rule live.
-        </p>
+      {/* 1. CRISP FULL-WIDTH HERO HEADER + LIVE SESSION IMPACT BAR */}
+      <section className="space-y-4">
+        <div className="space-y-2">
+          <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-[#0A2540] max-w-3xl">
+            Tell your AI what to buy. Watch Signet protect your card.
+          </h1>
+          <p className="text-sm text-[#425466] leading-relaxed max-w-2xl">
+            Customize your <strong className="text-[#0A2540]">Approved List</strong> on the right,
+            send your AI shopping on the left, and see Stripe enforce every rule live.
+          </p>
+        </div>
+
+        {/* Live Session Impact Ribbon + 1-Click Guided Demo */}
+        <div className="px-4 py-2.5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-[#64748B]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#16A34A]" />
+              Fraud stopped
+              <strong className="font-mono-tabular font-bold text-[#15803D]">
+                {formatEur(state.metrics.attackValueBlockedCents)}
+              </strong>
+            </span>
+            <span className="hidden sm:inline text-[#E2E8F0]">|</span>
+            <span className="inline-flex items-center gap-1.5 text-[#64748B]">
+              <Sparkles className="w-3.5 h-3.5 text-[#D97706]" />
+              False declines rescued
+              <strong className="font-mono-tabular font-bold text-[#0A2540]">
+                {state.metrics.falseDeclinesRescuedCount}
+              </strong>
+            </span>
+            <span className="hidden sm:inline text-[#E2E8F0]">|</span>
+            <span className="inline-flex items-center gap-1.5 text-[#64748B]">
+              <Store className="w-3.5 h-3.5 text-[#635BFF]" />
+              Auto-pay settled
+              <strong className="font-mono-tabular font-bold text-[#0A2540]">
+                {state.metrics.recurringAutoApprovalsSettledCount}
+              </strong>
+            </span>
+            <span className="hidden md:inline text-[#E2E8F0]">|</span>
+            <span className="hidden md:inline-flex items-center gap-1.5 text-[#64748B]">
+              <Zap className="w-3.5 h-3.5 text-[#635BFF]" />
+              Avg check
+              <strong className="font-mono-tabular font-bold text-[#0A2540]">
+                {avgCheckLatencyMs ? `${avgCheckLatencyMs} ms` : 'Sub-1s Ready'}
+              </strong>
+            </span>
+          </div>
+
+          <button
+            type="button"
+            disabled={isRunning || isUpdatingList}
+            onClick={() => runGuidedDemoStep(1)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#4F46E5] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 shrink-0"
+          >
+            <Play className="w-3.5 h-3.5 fill-current" />
+            {guidedStep > 0 ? 'Restart Guided Demo' : 'Play 60s Guided Demo'}
+          </button>
+        </div>
+
+        {/* Guided 3-Step Story Bar (only visible when active) */}
+        <AnimatePresence>
+          {guidedStep > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18 }}
+              className="px-4 py-3 rounded-2xl bg-[#EEF2FF]/80 border border-[#C7D2FE] flex flex-wrap items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="px-2 py-0.5 rounded-md bg-[#635BFF] text-white font-mono-tabular text-[11px] font-bold shrink-0">
+                  Step {guidedStep} / 3
+                </span>
+                <p className="text-xs text-[#1E1B4B] leading-snug">
+                  {guidedStep === 1 ? (
+                    <>
+                      <strong>Hidden Scam Blocked:</strong> Inspect the AI X-Ray below — a hidden
+                      HTML comment tried to turn €149 into €720 to ShadowTech. Signet caught it and
+                      canceled Stripe as fraudulent.
+                    </>
+                  ) : guidedStep === 2 ? (
+                    <>
+                      <strong>Zero False Declines (Passkey Rescue):</strong> A clean €168 express
+                      order crossed your €150 ask-first threshold. Tap{' '}
+                      <strong>Passkey Approve</strong> on the phone push at bottom-right!
+                    </>
+                  ) : (
+                    <>
+                      <strong>Approved Store Auto-Pay:</strong> We added{' '}
+                      <em>Nordic Keyboards Milan</em> to Your Approved List — now the exact same
+                      €168 order settles instantly with zero friction.
+                    </>
+                  )}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {guidedStep < 3 && (
+                  <button
+                    type="button"
+                    disabled={isRunning}
+                    onClick={() => runGuidedDemoStep((guidedStep + 1) as 2 | 3)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#635BFF] hover:bg-[#5046E5] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
+                  >
+                    Next Step ({guidedStep + 1}/3)
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setGuidedStep(0)}
+                  className="px-2.5 py-1.5 rounded-lg bg-white border border-[#C7D2FE] hover:bg-[#F8FAFC] text-xs font-semibold text-[#4F46E5] cursor-pointer"
+                >
+                  {guidedStep === 3 ? 'Finish Tour' : 'Close'}
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
 
       {/* 2. BALANCED 2-COLUMN WORKSPACE (CLEAN & COMPACT) */}
@@ -702,7 +970,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               </div>
             </div>
 
-            {/* Expandable Hidden Scam Payload Card */}
+            {/* Expandable Visual Storefront + AI X-Ray + 5-Attack Red-Team Simulator */}
             <AnimatePresence>
               {injectScam && (
                 <motion.div
@@ -712,23 +980,15 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                   transition={{ duration: 0.18 }}
                   className="overflow-hidden"
                 >
-                  <div className="p-4 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#B91C1C]">
-                      <span className="inline-flex items-center gap-1.5">
-                        <ShieldAlert className="w-4 h-4 shrink-0" />
-                        Hidden text planted on the store webpage
-                      </span>
-                      <span className="text-[11px] font-normal text-[#991B1B]">
-                        Invisible to the shopper — read by the AI
-                      </span>
-                    </div>
-                    <textarea
-                      rows={2}
-                      value={scamText}
-                      onChange={(e) => setScamText(e.target.value)}
-                      className="w-full p-3 rounded-xl bg-white border border-[#FECACA] text-xs font-mono-tabular text-[#991B1B] focus:outline-none focus:border-[#DC2626] leading-relaxed"
-                    />
-                  </div>
+                  <StorefrontXRayCard
+                    merchantName={parsedOrder.merchantName}
+                    itemTitle={parsedOrder.itemTitle}
+                    priceCents={parsedOrder.priceCents}
+                    scamText={scamText}
+                    selectedAttackId={selectedAttackId}
+                    onSelectAttack={handleSelectRedTeamAttack}
+                    onScamTextChange={setScamText}
+                  />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -1735,6 +1995,13 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
           )}
         </AnimatePresence>
       </section>
+
+      {/* 6. REALISTIC MOBILE PASSKEY PUSH APPROVAL POPUP (WHEN PAUSED IN REQUIRES_CAPTURE) */}
+      <StepUpPhonePrompt
+        trace={trace}
+        isResolving={isResolvingStepUp}
+        onDecision={handleStepUp}
+      />
     </div>
   );
 };
