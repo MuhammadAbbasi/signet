@@ -31,11 +31,11 @@ const NAV_ITEMS: Array<{
   title: string;
   Icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: 'home', label: 'Home Demo', title: 'Signet', Icon: Home },
-  { id: 'attack', label: 'Attack Lab', title: 'Attack & Checkout Lab', Icon: ShieldAlert },
-  { id: 'handshake', label: 'Spending Rules', title: 'Spending Rules & Handshake', Icon: KeyRound },
-  { id: 'patterns', label: 'Auto-Pay Bills', title: 'Auto-Pay Recurring Bills', Icon: Sparkles },
-  { id: 'ledger', label: 'History & Radar', title: 'Payment History & Stripe Radar', Icon: FileText },
+  { id: 'home', label: 'Home', title: 'Signet', Icon: Home },
+  { id: 'attack', label: 'Live Test Lab', title: 'Live Test & Scam Lab', Icon: ShieldAlert },
+  { id: 'handshake', label: 'Spending Rules', title: 'Spending Rules & Setup', Icon: KeyRound },
+  { id: 'patterns', label: 'Recurring Bills', title: 'Recurring Auto-Pay Bills', Icon: Sparkles },
+  { id: 'ledger', label: 'Activity & Proof', title: 'Payment Activity & Proof', Icon: FileText },
 ];
 
 export default function AppV1({ onSwitchToV2 }: { onSwitchToV2?: () => void }) {
@@ -155,31 +155,16 @@ export default function AppV1({ onSwitchToV2 }: { onSwitchToV2?: () => void }) {
             </button>
 
             <div className="flex items-center gap-3 sm:gap-4">
-              <div className="hidden md:flex items-center gap-2.5 text-xs font-mono-tabular text-[#64748B]">
-                <span>
-                  Stripe{' '}
-                  <strong className="text-[#09192B] font-semibold">
-                    {state?.stripeMode === 'live_test_api' ? 'Test API' : 'Sandbox'}
-                  </strong>
-                </span>
-                <span className="text-[#CBD5E1]">·</span>
-                <span>
-                  AI{' '}
-                  <strong className="text-[#09192B] font-semibold">
-                    {state?.geminiMode === 'live_gemini'
-                      ? 'Gemini Live'
-                      : state?.geminiMode === 'openrouter_free'
-                        ? 'OpenRouter'
-                        : '5-Layer Local'}
-                  </strong>
-                </span>
-              </div>
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0FDFA] border border-[#CCFBF1] text-[11px] font-semibold text-[#0F766E]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0D9488]" />
+                Protection Active
+              </span>
               <button
                 type="button"
                 onClick={() => setActiveView('attack')}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#E2E8F0] bg-white hover:border-[#0D9488] hover:bg-[#F0FDFA] text-[#09192B] transition-colors cursor-pointer"
               >
-                Technical Studio
+                Advanced View
                 <ArrowRight className="w-3.5 h-3.5 text-[#0F766E]" />
               </button>
             </div>

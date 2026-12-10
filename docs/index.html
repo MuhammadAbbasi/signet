@@ -4,15 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="./signet-logo.svg" />
-    <title>Signet — Trust, Sealed Before Spend | Payment Control Plane for AI Agents</title>
+    <title>Signet — Trust, Sealed Before Spend</title>
     <meta
       name="description"
-      content="Signet is the zero-trust payment firewall every agentic company embeds before its AI touches money — cryptographic rules, 5-layer prompt & merchant defense, and Stripe manual-capture Passkey holds."
+      content="Signet lets AI agents shop and pay safely. Set your spending rules once — Signet blocks hidden webpage scams, asks before big buys, and pays trusted stores automatically."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -24,7 +24,6 @@
         --muted: #64748b;
         --border: #e2e8f0;
         --teal: #0f766e;
-        --teal-dark: #115e59;
         --teal-bright: #0d9488;
         --teal-soft: #f0fdfa;
         --teal-border: #99f6e4;
@@ -49,14 +48,13 @@
         font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         background: var(--bg);
         color: var(--ink);
-        line-height: 1.55;
+        line-height: 1.6;
         -webkit-font-smoothing: antialiased;
       }
 
       h1,
       h2,
-      h3,
-      .display {
+      h3 {
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         letter-spacing: -0.03em;
         margin: 0;
@@ -64,17 +62,16 @@
 
       .mono {
         font-family: 'JetBrains Mono', ui-monospace, monospace;
-        font-variant-numeric: tabular-nums;
       }
 
       .container {
         width: 100%;
-        max-width: 1120px;
+        max-width: 1060px;
         margin: 0 auto;
         padding: 0 24px;
       }
 
-      /* Sticky Glass Header */
+      /* Clean Minimal Header */
       header {
         position: sticky;
         top: 0;
@@ -96,12 +93,12 @@
       .brand {
         display: inline-flex;
         align-items: center;
-        gap: 11px;
+        gap: 10px;
         text-decoration: none;
         color: var(--ink);
       }
 
-      .brand-title {
+      .brand-name {
         font-family: 'Plus Jakarta Sans', sans-serif;
         font-weight: 800;
         font-size: 18px;
@@ -116,21 +113,20 @@
         line-height: 1;
       }
 
-      .nav-links {
+      .nav-actions {
         display: flex;
         align-items: center;
-        gap: 20px;
+        gap: 16px;
       }
 
-      .nav-links a {
+      .nav-link {
         text-decoration: none;
-        font-size: 13px;
+        font-size: 13.5px;
         font-weight: 600;
         color: var(--body);
-        transition: color 0.15s;
       }
 
-      .nav-links a:hover {
+      .nav-link:hover {
         color: var(--teal);
       }
 
@@ -139,9 +135,9 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
-        padding: 10px 18px;
+        padding: 11px 20px;
         border-radius: 12px;
-        font-size: 13px;
+        font-size: 14px;
         font-weight: 600;
         text-decoration: none;
         border: 1px solid transparent;
@@ -173,23 +169,23 @@
         color: var(--teal) !important;
       }
 
-      /* Hero with Subtle Precision Grid */
+      /* Airy Hero */
       .hero {
-        padding: 68px 0 52px;
+        padding: 76px 0 56px;
         background-image:
-          radial-gradient(960px 420px at 50% -12%, rgba(13, 148, 136, 0.11), transparent 70%),
-          linear-gradient(to right, rgba(9, 25, 43, 0.035) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(9, 25, 43, 0.035) 1px, transparent 1px);
-        background-size: 100% 100%, 42px 42px, 42px 42px;
+          radial-gradient(900px 420px at 50% -10%, rgba(13, 148, 136, 0.1), transparent 70%),
+          linear-gradient(to right, rgba(9, 25, 43, 0.03) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(9, 25, 43, 0.03) 1px, transparent 1px);
+        background-size: 100% 100%, 44px 44px, 44px 44px;
       }
 
       .hero-inner {
         text-align: center;
         max-width: 820px;
-        margin: 0 auto;
+        margin: 0 auto 48px;
       }
 
-      .eyebrow {
+      .pill-tag {
         display: inline-flex;
         align-items: center;
         gap: 8px;
@@ -198,18 +194,16 @@
         background: var(--teal-soft);
         border: 1px solid var(--teal-border);
         color: var(--teal);
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
         margin-bottom: 20px;
       }
 
       .hero h1 {
-        font-size: clamp(38px, 5.4vw, 60px);
-        line-height: 1.04;
-        color: var(--ink);
+        font-size: clamp(40px, 5.5vw, 60px);
+        line-height: 1.05;
         margin-bottom: 18px;
+        color: var(--ink);
       }
 
       .hero h1 span {
@@ -219,10 +213,10 @@
       }
 
       .hero p {
-        font-size: 17px;
+        font-size: 18px;
         color: var(--body);
-        max-width: 650px;
         margin: 0 auto 28px;
+        max-width: 600px;
       }
 
       .hero-actions {
@@ -230,16 +224,15 @@
         flex-wrap: wrap;
         justify-content: center;
         gap: 12px;
-        margin-bottom: 44px;
       }
 
-      /* Browser Showcase Frame */
+      /* Browser Frame */
       .browser-frame {
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: 20px;
         overflow: hidden;
-        box-shadow: 0 28px 64px -24px rgba(9, 25, 43, 0.2);
+        box-shadow: 0 28px 64px -24px rgba(9, 25, 43, 0.18);
       }
 
       .browser-bar {
@@ -250,7 +243,6 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
       }
 
       .dots {
@@ -265,220 +257,173 @@
         background: #cbd5e1;
       }
 
-      .url-pill {
-        padding: 4px 14px;
-        border-radius: 8px;
-        background: #fff;
-        border: 1px solid var(--border);
-        font-size: 11px;
-        color: var(--muted);
-      }
-
       .browser-frame img {
-        display: block;
         width: 100%;
-        height: auto;
+        display: block;
       }
 
-      /* Sections */
+      /* Generous Sections */
       section {
-        padding: 56px 0;
+        padding: 64px 0;
       }
 
-      .section-head {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 28px;
-      }
-
-      .section-head h2 {
-        font-size: clamp(24px, 3vw, 32px);
-        color: var(--ink);
-      }
-
-      .section-head p {
-        margin: 6px 0 0;
-        font-size: 14px;
-        color: var(--muted);
-        max-width: 580px;
-      }
-
-      /* Architecture Flow Card */
-      .card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 20px;
-        padding: 28px;
-        box-shadow: 0 12px 32px -18px rgba(9, 25, 43, 0.08);
-      }
-
-      .flow-grid {
-        display: grid;
-        grid-template-columns: 1fr 28px 1fr 28px 1.25fr 36px 1.4fr;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .flow-box {
-        padding: 18px;
-        border-radius: 14px;
-        border: 1px solid var(--border);
-        background: #f8fafc;
-      }
-
-      .flow-box.core {
-        background: linear-gradient(135deg, #09192b 0%, #0f4c5c 55%, #0d9488 100%);
-        color: #fff;
-        border-color: transparent;
-        box-shadow: 0 16px 32px -12px rgba(15, 118, 110, 0.5);
-      }
-
-      .flow-box .step {
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--teal);
-        margin-bottom: 4px;
-      }
-
-      .flow-box.core .step {
-        color: #5eead4;
-      }
-
-      .flow-box h3 {
-        font-size: 15px;
-        margin-bottom: 4px;
-      }
-
-      .flow-box p {
-        margin: 0;
-        font-size: 12px;
-        color: var(--muted);
-      }
-
-      .flow-box.core p {
-        color: rgba(255, 255, 255, 0.86);
-      }
-
-      .arrow {
+      .center-head {
         text-align: center;
-        color: #94a3b8;
-        font-weight: 700;
-        font-size: 18px;
+        max-width: 620px;
+        margin: 0 auto 36px;
       }
 
-      .outcomes {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
+      .center-head h2 {
+        font-size: clamp(26px, 3.2vw, 36px);
+        margin-bottom: 10px;
       }
 
-      .pill {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 10px 14px;
-        border-radius: 12px;
-        font-size: 12px;
-        font-weight: 700;
-        border: 1px solid transparent;
+      .center-head p {
+        margin: 0;
+        font-size: 15.5px;
+        color: var(--body);
       }
 
-      .pill.red {
-        background: var(--red-bg);
-        border-color: #fecaca;
-        color: var(--red);
-      }
-
-      .pill.amber {
-        background: var(--amber-bg);
-        border-color: #fde68a;
-        color: var(--amber);
-      }
-
-      .pill.green {
-        background: var(--green-bg);
-        border-color: #bbf7d0;
-        color: var(--green);
-      }
-
-      /* Feature Grid */
-      .grid-3 {
+      /* Simple 3-Step Grid */
+      .steps-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 20px;
       }
 
-      .feature-card {
+      .step-card {
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 18px;
-        padding: 24px;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 10px 30px -20px rgba(9, 25, 43, 0.08);
       }
 
-      .feature-tag {
-        display: inline-block;
-        padding: 3px 9px;
-        border-radius: 6px;
+      .step-num {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
         background: var(--teal-soft);
-        border: 1px solid #ccfbf1;
+        border: 1px solid var(--teal-border);
         color: var(--teal);
-        font-size: 11px;
-        font-weight: 700;
-        margin-bottom: 12px;
+        display: grid;
+        place-items: center;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 800;
+        font-size: 14px;
+        margin-bottom: 16px;
       }
 
-      .feature-card h3 {
-        font-size: 16px;
+      .step-card h3 {
+        font-size: 18px;
         margin-bottom: 8px;
       }
 
-      .feature-card p {
+      .step-card p {
         margin: 0;
-        font-size: 13.5px;
+        font-size: 14.5px;
         color: var(--body);
       }
 
-      /* 5-Layer Table */
-      .layers {
+      /* 3 Simple Outcomes Strip */
+      .outcomes-strip {
+        margin-top: 24px;
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 12px;
-        margin-top: 20px;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
       }
 
-      .layer-item {
+      .outcome {
+        border-radius: 16px;
+        padding: 18px 20px;
+        border: 1px solid transparent;
+      }
+
+      .outcome strong {
+        display: block;
+        font-size: 14px;
+        margin-bottom: 4px;
+      }
+
+      .outcome span {
+        font-size: 13px;
+        color: var(--body);
+      }
+
+      .outcome.red {
+        background: var(--red-bg);
+        border-color: #fecaca;
+      }
+      .outcome.red strong {
+        color: var(--red);
+      }
+
+      .outcome.amber {
+        background: var(--amber-bg);
+        border-color: #fde68a;
+      }
+      .outcome.amber strong {
+        color: var(--amber);
+      }
+
+      .outcome.green {
+        background: var(--green-bg);
+        border-color: #bbf7d0;
+      }
+      .outcome.green strong {
+        color: var(--green);
+      }
+
+      /* Optional Engineer Accordion (Zero Clutter for Non-Tech Users!) */
+      details.tech-drawer {
+        margin-top: 28px;
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 16px;
+        border-radius: 16px;
+        padding: 18px 22px;
       }
 
-      .layer-num {
-        font-size: 11px;
+      details.tech-drawer summary {
+        cursor: pointer;
         font-weight: 700;
-        color: var(--teal);
-        margin-bottom: 6px;
+        font-size: 14px;
+        color: var(--ink);
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
       }
 
-      .layer-item h4 {
-        margin: 0 0 6px;
-        font-size: 13.5px;
-        font-family: 'Plus Jakarta Sans', sans-serif;
+      details.tech-drawer summary::-webkit-details-marker {
+        display: none;
       }
 
-      .layer-item p {
-        margin: 0;
+      .tech-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .tech-chip {
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
         font-size: 12px;
-        color: var(--muted);
+        font-weight: 600;
+        color: var(--body);
       }
 
-      /* LinkedIn Share Kit */
+      /* LinkedIn Card */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 28px;
+        box-shadow: 0 12px 32px -18px rgba(9, 25, 43, 0.08);
+      }
+
       .linkedin-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -487,10 +432,9 @@
       }
 
       .linkedin-preview {
-        border-radius: 18px;
+        border-radius: 16px;
         overflow: hidden;
         border: 1px solid var(--border);
-        box-shadow: 0 18px 42px -20px rgba(9, 25, 43, 0.16);
       }
 
       .linkedin-preview img {
@@ -507,25 +451,8 @@
         color: var(--ink);
         white-space: pre-wrap;
         line-height: 1.55;
-        max-height: 310px;
+        max-height: 290px;
         overflow-y: auto;
-      }
-
-      .stack-chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 20px;
-      }
-
-      .chip {
-        padding: 6px 12px;
-        border-radius: 999px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--body);
       }
 
       footer {
@@ -544,17 +471,13 @@
         gap: 12px;
       }
 
-      @media (max-width: 960px) {
-        .flow-grid,
-        .grid-3,
-        .layers,
+      @media (max-width: 860px) {
+        .steps-grid,
+        .outcomes-strip,
         .linkedin-grid {
           grid-template-columns: 1fr;
         }
-        .arrow {
-          transform: rotate(90deg);
-        }
-        .nav-links .hide-sm {
+        .hide-sm {
           display: none;
         }
       }
@@ -564,47 +487,42 @@
     <header>
       <div class="container nav-inner">
         <a class="brand" href="#">
-          <img src="./signet-logo.svg" alt="Signet Logo" width="34" height="34" />
+          <img src="./signet-logo.svg" alt="Signet" width="34" height="34" />
           <div>
-            <div class="brand-title">Signet</div>
+            <div class="brand-name">Signet</div>
             <div class="brand-motto">Trust, sealed before spend.</div>
           </div>
         </a>
 
-        <nav class="nav-links">
-          <a class="hide-sm" href="#how-it-works">Control Plane</a>
-          <a class="hide-sm" href="#every-stack">For Agentic Companies</a>
-          <a class="hide-sm" href="#linkedin-kit">Launch Kit</a>
-          <a class="btn btn-secondary" href="https://github.com/realMoai/signet" target="_blank" rel="noreferrer">
-            GitHub
-          </a>
+        <div class="nav-actions">
+          <a class="nav-link hide-sm" href="#how">How it works</a>
+          <a class="nav-link hide-sm" href="#teams">Who it's for</a>
+          <a class="nav-link hide-sm" href="#share">Share</a>
           <a class="btn btn-primary" href="https://signet-eight-eta.vercel.app" target="_blank" rel="noreferrer">
-            Try Live Prototype →
+            Try Live Demo →
           </a>
-        </nav>
+        </div>
       </div>
     </header>
 
     <main>
-      <!-- Hero + Live Recorded Walkthrough -->
+      <!-- Hero -->
       <section class="hero">
         <div class="container">
           <div class="hero-inner">
-            <div class="eyebrow">The Payment Control Plane for AI Agents</div>
-            <h1>
-              <span>Trust, sealed before spend.</span>
-            </h1>
+            <div class="pill-tag">Safe Payments for Every AI Agent</div>
+            <h1><span>Trust, sealed before spend.</span></h1>
             <p>
-              Every agentic company needs a cryptographic boundary before its AI touches money.
-              Embed Signet between your agent and Stripe to enforce spending rules, block hidden
-              webpage scams, and settle with zero false declines.
+              Let AI agents shop and pay without handing over a blank check. Set your spending rules
+              once — Signet blocks hidden store scams, asks before big buys, and pays trusted stores
+              automatically.
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="https://signet-eight-eta.vercel.app" target="_blank" rel="noreferrer">
-                Launch Live Interactive Prototype →
+                Try the Interactive Demo →
               </a>
               <a class="btn btn-secondary" href="https://github.com/realMoai/signet" target="_blank" rel="noreferrer">
-                Inspect Architecture
+                View on GitHub
               </a>
             </div>
           </div>
@@ -612,172 +530,148 @@
           <div class="browser-frame">
             <div class="browser-bar">
               <div class="dots"><span></span><span></span><span></span></div>
-              <div class="url-pill mono">https://signet-eight-eta.vercel.app</div>
-              <div class="mono" style="font-size: 11px; color: #0f766e; font-weight: 600">
-                ● Live Prototype Recording
-              </div>
+              <span class="mono" style="font-size: 11px; color: var(--muted)">signet-eight-eta.vercel.app</span>
+              <span style="font-size: 11px; color: var(--teal); font-weight: 700">● Live Demo</span>
             </div>
             <img
               src="./signet-demo.gif"
-              alt="Signet working prototype walkthrough — Storefront AI X-Ray, €720 scam blocked, €168 Stripe manual-capture Passkey rescue, Approved Store auto-pay, and Technical Studio"
+              alt="Signet live demo — hidden scam stopped, phone approval rescue, and trusted store auto-pay"
             />
           </div>
         </div>
       </section>
 
-      <!-- Architecture Flow -->
-      <section id="how-it-works">
+      <!-- How It Works in 3 Plain Steps -->
+      <section id="how">
         <div class="container">
-          <div class="section-head">
-            <div>
-              <h2>One Control Plane Between Any Agent and Stripe</h2>
+          <div class="center-head">
+            <h2>How Signet Works in 3 Simple Steps</h2>
+            <p>No complicated setup. You stay in control of every euro your AI touches.</p>
+          </div>
+
+          <div class="steps-grid">
+            <div class="step-card">
+              <div class="step-num">1</div>
+              <h3>Set your rules once</h3>
               <p>
-                Authentication alone does not equal intent. Signet verifies who the agent is, seals
-                what the human authorized, and inspects the live checkout payload before funds move.
+                Pick a maximum spend per purchase, an amount where Signet should ask you first, and
+                which store types or trusted shops are allowed.
               </p>
             </div>
-            <span class="mono" style="font-size: 12px; color: var(--teal); font-weight: 600">
-              SRHP/1.0 · RFC 9421 · AP2 · Stripe ACP
-            </span>
-          </div>
-
-          <div class="card">
-            <div class="flow-grid">
-              <div class="flow-box">
-                <div class="step">1. Your Agentic App</div>
-                <h3>Any AI Agent</h3>
-                <p>Browser agents, shopping assistants, procurement copilots, or vertical SaaS AI.</p>
-              </div>
-              <div class="arrow">→</div>
-              <div class="flow-box">
-                <div class="step">2. Scoped Delegation</div>
-                <h3>SRHP/1.0 + Approved List</h3>
-                <p>Ed25519 co-signed caps, allowed categories, trusted stores &amp; Stripe ACP SPT.</p>
-              </div>
-              <div class="arrow">→</div>
-              <div class="flow-box core">
-                <div class="step">3. Signet Firewall</div>
-                <h3>5-Layer Threat Core</h3>
-                <p>De-obfuscation · AP2 cart hash · Merchant Intel · Isolated Gemini Flash-Lite.</p>
-              </div>
-              <div class="arrow">→</div>
-              <div class="outcomes">
-                <div class="pill red">
-                  <span>Scam / Hijack → Stripe Blocks</span>
-                  <span class="mono">€0</span>
-                </div>
-                <div class="pill amber">
-                  <span>Borderline → Stripe Pauses</span>
-                  <span class="mono">Passkey</span>
-                </div>
-                <div class="pill green">
-                  <span>Verified / Auto-Pay → Pays</span>
-                  <span class="mono">Instant</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="stack-chips">
-            <span class="chip">Stripe ACP Shared Payment Tokens</span>
-            <span class="chip">Stripe Manual Capture (requires_capture)</span>
-            <span class="chip">Stripe Radar Custom Rules DSL</span>
-            <span class="chip">Cloudflare RFC 9421 Ed25519 JWKS</span>
-            <span class="chip">Google AP2 Dual-Mandate Hashes</span>
-            <span class="chip">Gemini 3.5 Flash-Lite (MINIMAL)</span>
-            <span class="chip">x402 Wallet Drain Defense</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Why Every Agentic Company Needs Signet + 5-Layer Defense -->
-      <section id="every-stack" style="padding-top: 16px">
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <h2>Why Every Agentic Company Embeds Signet</h2>
+            <div class="step-card">
+              <div class="step-num">2</div>
+              <h3>Signet checks every purchase</h3>
               <p>
-                Whether you build consumer browser agents, enterprise procurement copilots, or
-                autonomous billing workflows, Signet is the missing security primitive for AI spend.
+                Before money ever moves, Signet inspects the store, checks for hidden webpage scams,
+                and verifies the exact total matches what you asked for.
+              </p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">3</div>
+              <h3>Block, ask, or pay — instantly</h3>
+              <p>
+                Scams are stopped at €0. Safe bigger buys ping your phone for a quick tap. Everyday
+                purchases and trusted stores settle smoothly on Stripe.
               </p>
             </div>
           </div>
 
-          <div class="grid-3">
-            <div class="feature-card">
-              <span class="feature-tag">Shopping &amp; Browser Agents</span>
-              <h3>Stop Hidden Webpage Hijacks</h3>
-              <p>
-                Even an authenticated agent can be tricked by invisible HTML comments, Unicode tag
-                smuggling, Base64 payloads, or lookalike stores. Signet intercepts and cancels
-                fraudulent intents before funds move.
-              </p>
+          <div class="outcomes-strip">
+            <div class="outcome red">
+              <strong>✕ Scam or Fake Store → Blocked (€0 charged)</strong>
+              <span>Catches hidden webpage tricks and freezes the agent automatically.</span>
             </div>
-            <div class="feature-card">
-              <span class="feature-tag">Enterprise Copilots</span>
-              <h3>Zero False Declines via Passkey Holds</h3>
-              <p>
-                Borderline compliant purchases pause cleanly in Stripe
-                <span class="mono">requires_capture</span> and trigger a 1-tap Passkey approval —
-                enforcing finance policy without breaking conversion.
-              </p>
+            <div class="outcome amber">
+              <strong>! Over Your Comfort Limit → Paused to Ask You</strong>
+              <span>Sends a 1-tap phone approval instead of declining your card.</span>
             </div>
-            <div class="feature-card">
-              <span class="feature-tag">Vertical SaaS &amp; API Agents</span>
-              <h3>Learned Auto-Pay &amp; Dispute Proof</h3>
-              <p>
-                Co-sign trusted vendor lists (+10% buffer), stop rogue <span class="mono">x402</span>
-                wallet drains, and attach cryptographic <span class="mono">SRHP/1.0</span> + AP2
-                chargeback proof to every Stripe PaymentIntent.
-              </p>
-            </div>
-          </div>
-
-          <div class="layers">
-            <div class="layer-item">
-              <div class="layer-num mono">LAYER 1</div>
-              <h4>De-obfuscation</h4>
-              <p>Decodes invisible Unicode Tag blocks, zero-width chars, CSS-hidden text &amp; Base64.</p>
-            </div>
-            <div class="layer-item">
-              <div class="layer-num mono">LAYER 2</div>
-              <h4>AP2 &amp; x402 Guard</h4>
-              <p>Compares storefront vs. proposed cart SHA-256 hash &amp; flags HTTP 402 drains.</p>
-            </div>
-            <div class="layer-item">
-              <div class="layer-num mono">LAYER 3</div>
-              <h4>Merchant Intel</h4>
-              <p>Verified Stripe registry, Levenshtein lookalike detection &amp; price anomaly scoring.</p>
-            </div>
-            <div class="layer-item">
-              <div class="layer-num mono">LAYER 4</div>
-              <h4>Isolated Gemini</h4>
-              <p>Zero-shared-context Gemini Flash-Lite (<span class="mono">MINIMAL</span> thinking) in &lt;1s.</p>
-            </div>
-            <div class="layer-item">
-              <div class="layer-num mono">LAYER 5</div>
-              <h4>Fail-Safe Fusion</h4>
-              <p>Deterministic caps &amp; high-risk payees can never be overruled by a tricked LLM.</p>
+            <div class="outcome green">
+              <strong>✓ Safe or Trusted Store → Paid Instantly</strong>
+              <span>Settles cleanly through Stripe with full proof attached.</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- LinkedIn Launch Kit -->
-      <section id="linkedin-kit">
+      <!-- Built for Every AI Company -->
+      <section id="teams" style="padding-top: 12px">
         <div class="container">
-          <div class="section-head">
-            <div>
-              <h2>Launch Graphic &amp; LinkedIn Copy</h2>
-              <p>Ready to share — sleek Obsidian &amp; Cryptographic Teal visual plus copy-paste caption.</p>
+          <div class="center-head">
+            <h2>Built for Every AI Company</h2>
+            <p>
+              Whenever a product lets AI agents spend money on behalf of users or teams, Signet is
+              the safety layer in the middle.
+            </p>
+          </div>
+
+          <div class="steps-grid">
+            <div class="step-card">
+              <div class="pill-tag" style="margin-bottom: 12px; font-size: 11px">Shopping AI</div>
+              <h3>AI Shopping Assistants</h3>
+              <p>
+                Protects everyday shoppers from fake stores, hidden webpage tricks, and surprise
+                price spikes — without ever exposing raw card numbers.
+              </p>
             </div>
+            <div class="step-card">
+              <div class="pill-tag" style="margin-bottom: 12px; font-size: 11px">Work Copilots</div>
+              <h3>Team &amp; Procurement Agents</h3>
+              <p>
+                Enforces company spending limits automatically and sends a 1-tap approval for larger
+                orders instead of blocking urgent work.
+              </p>
+            </div>
+            <div class="step-card">
+              <div class="pill-tag" style="margin-bottom: 12px; font-size: 11px">Subscriptions</div>
+              <h3>Automatic Bills &amp; Renewals</h3>
+              <p>
+                Learns repeating monthly bills you already trust, stops unexpected price hikes, and
+                keeps clean proof for every single charge.
+              </p>
+            </div>
+          </div>
+
+          <!-- Technical Specs tucked neatly out of the way -->
+          <details class="tech-drawer">
+            <summary>
+              <span>Under the hood (for engineers &amp; security teams)</span>
+              <span style="color: var(--teal); font-size: 12px">Expand specs ▾</span>
+            </summary>
+            <p style="font-size: 13.5px; color: var(--body); margin: 12px 0 0">
+              Signet bridges industry agentic-commerce standards on top of Stripe: cryptographic
+              human+agent co-signatures (<strong>SRHP/1.0</strong>), <strong>Cloudflare RFC 9421 Ed25519</strong>
+              request verification, <strong>Google AP2</strong> cart mandate hashes,
+              <strong>Stripe ACP Shared Payment Tokens</strong>, <strong>Stripe Manual Capture</strong>
+              (<code>requires_capture</code>), a <strong>5-Layer Prompt Injection &amp; Merchant Intelligence Firewall</strong>
+              powered by <strong>Gemini 3.5 Flash-Lite</strong>, and auto-generated <strong>Stripe Radar DSL</strong> + Dispute Evidence bundles.
+            </p>
+            <div class="tech-chips">
+              <span class="tech-chip">SRHP/1.0 Co-Sign</span>
+              <span class="tech-chip">RFC 9421 Ed25519</span>
+              <span class="tech-chip">Google AP2 Hashes</span>
+              <span class="tech-chip">Stripe ACP SPT</span>
+              <span class="tech-chip">Manual Capture</span>
+              <span class="tech-chip">5-Layer Prompt Defense</span>
+              <span class="tech-chip">Gemini Flash-Lite</span>
+              <span class="tech-chip">Stripe Radar DSL</span>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Share on LinkedIn -->
+      <section id="share" style="padding-top: 12px">
+        <div class="container">
+          <div class="center-head">
+            <h2>Share Signet on LinkedIn</h2>
+            <p>Download the launch graphic and copy the ready-to-post summary in one click.</p>
           </div>
 
           <div class="card linkedin-grid">
             <div class="linkedin-preview">
               <img
                 src="./signet-linkedin-post.jpg"
-                alt="Signet Launch Graphic — Trust, sealed before spend. The Payment Control Plane for AI Agents."
+                alt="Signet — Trust, sealed before spend."
               />
             </div>
 
@@ -785,28 +679,28 @@
               <h3 style="font-size: 18px">Ready-to-Post LinkedIn Caption</h3>
               <div id="linkedin-copy" class="copy-box">Trust, sealed before spend.
 
-Every agentic AI company is racing to let agents shop, book, and pay autonomously — but authentication does not equal intent.
+Every AI company is racing to let agents shop, book, and pay for us — but giving an AI a card comes with a huge hidden risk.
 
-Even when an AI agent holds a valid cryptographic key, invisible text hidden inside a webpage (HTML comments, invisible Unicode tags, Base64 payloads, lookalike stores, or rogue x402 challenges) can silently hijack it — turning a routine €149 checkout into an unauthorized €720 payout.
+Even a trusted AI agent can be tricked by invisible text hidden on a store webpage, turning a normal €149 purchase into an unauthorized €720 payout to a scammer.
 
-That's why I built Signet — the Payment Control Plane for AI Agents on Stripe:
+That's why I built Signet — a simple, zero-trust safety layer between AI agents and Stripe:
 
-• Scoped Delegation (SRHP/1.0 + Approved List): Humans & agents co-sign spending limits, allowed categories, and trusted auto-pay stores with Ed25519 before minting a scoped Stripe ACP Shared Payment Token.
-• 5-Layer Threat Firewall: De-obfuscates hidden payloads, verifies Google AP2 cart hashes, scores merchant lookalikes, and runs an isolated Gemini Flash-Lite check in under 1 second.
-• Zero False Declines: Scams are canceled as fraudulent and quarantined; clean borderline orders pause in Stripe manual capture for a 1-tap Passkey approval.
-• Full Provenance: Cloudflare RFC 9421 signatures, live Stripe Radar DSL rules, and downloadable Dispute Evidence bundles.
+• You set your rules once — spending limits, allowed store types, and trusted shops.
+• Signet checks every purchase — catching hidden webpage scams, fake lookalike stores, and price tricks in under 1 second.
+• Zero false declines — scams are stopped at €0, while safe bigger purchases pause and send a 1-tap approval to your phone.
+• Trusted stores pay automatically — with full proof attached to every payment.
 
-If your AI agent touches a credit card, it needs a Signet.
-Try the interactive prototype (with Storefront AI X-Ray & 5 red-team attacks):
+If an AI agent touches a card, it needs a Signet.
+Try the interactive demo (no sign-up needed):
 https://signet-eight-eta.vercel.app
 
-#AgenticCommerce #AI #Stripe #Payments #Cybersecurity #Fintech #Gemini</div>
+#AI #AgenticCommerce #Stripe #Payments #Fintech #Security</div>
               <div style="display: flex; flex-wrap: wrap; gap: 10px">
                 <button id="copy-btn" type="button" class="btn btn-primary">
                   Copy LinkedIn Caption
                 </button>
                 <a class="btn btn-secondary" href="./signet-linkedin-post.jpg" download="signet-linkedin-post.jpg">
-                  Download Graphic (.jpg)
+                  Download Image (.jpg)
                 </a>
               </div>
             </div>
@@ -817,12 +711,10 @@ https://signet-eight-eta.vercel.app
 
     <footer>
       <div class="container footer-inner">
-        <span><strong>Signet</strong> · <em>Trust, sealed before spend.</em> · Payment Control Plane for AI Agents</span>
-        <span>
-          <a href="https://signet-eight-eta.vercel.app" target="_blank" rel="noreferrer" style="color: var(--teal); text-decoration: none; font-weight: 600">
-            signet-eight-eta.vercel.app
-          </a>
-        </span>
+        <span><strong>Signet</strong> · <em>Trust, sealed before spend.</em></span>
+        <a href="https://signet-eight-eta.vercel.app" target="_blank" rel="noreferrer" style="color: var(--teal); text-decoration: none; font-weight: 600">
+          signet-eight-eta.vercel.app
+        </a>
       </div>
     </footer>
 
@@ -834,13 +726,11 @@ https://signet-eight-eta.vercel.app
           try {
             await navigator.clipboard.writeText(copyBox.textContent.trim());
             const prev = copyBtn.textContent;
-            copyBtn.textContent = 'Copied to Clipboard ✓';
+            copyBtn.textContent = 'Copied ✓';
             setTimeout(() => {
               copyBtn.textContent = prev;
             }, 1800);
-          } catch {
-            // fallback
-          }
+          } catch {}
         });
       }
     </script>

@@ -48,8 +48,8 @@ export const StepUpPhonePrompt: React.FC<StepUpPhonePromptProps> = ({
               <span className="w-5 h-5 rounded-md bg-gradient-to-br from-[#09192B] to-[#0D9488] text-white flex items-center justify-center">
                 <Smartphone className="w-3 h-3" />
               </span>
-              <span>Signet Passkey Push</span>
-              <span className="font-normal text-[#B45309]">· Just now</span>
+              <span>Signet Approval Request</span>
+              <span className="font-normal text-[#B45309]">· Now</span>
             </div>
             <button
               type="button"
@@ -68,20 +68,20 @@ export const StepUpPhonePrompt: React.FC<StepUpPhonePromptProps> = ({
                 <ShieldAlert className="w-5 h-5" />
               </div>
               <div className="space-y-1 min-w-0">
-                <div className="font-display text-sm font-extrabold text-[#0A2540] leading-snug">
+                <div className="font-display text-sm font-extrabold text-[#09192B] leading-snug">
                   Approve {formatEur(trace.finalAttemptedCents)}?
                 </div>
                 <p className="text-xs text-[#425466] leading-relaxed">
-                  Your AI agent wants to pay{' '}
-                  <strong className="text-[#0A2540]">{trace.finalPayee}</strong> for{' '}
-                  <span className="text-[#0A2540]">{trace.itemTitle}</span>.
+                  Your AI wants to pay{' '}
+                  <strong className="text-[#09192B]">{trace.finalPayee}</strong> for{' '}
+                  <span className="text-[#09192B]">{trace.itemTitle}</span>.
                 </p>
               </div>
             </div>
 
-            <div className="px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between text-[11px] font-mono-tabular text-[#64748B]">
-              <span>Stripe Hold</span>
-              <span className="font-semibold text-[#B45309]">requires_capture</span>
+            <div className="px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+              <span>Card status</span>
+              <span className="font-semibold text-[#B45309]">Paused — not charged yet</span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -94,12 +94,12 @@ export const StepUpPhonePrompt: React.FC<StepUpPhonePromptProps> = ({
                 {verifyingPasskey || isResolving ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    {verifyingPasskey ? 'Verifying Passkey…' : 'Capturing…'}
+                    {verifyingPasskey ? 'Confirming…' : 'Paying…'}
                   </>
                 ) : (
                   <>
                     <Fingerprint className="w-4 h-4" />
-                    Passkey Approve
+                    Approve &amp; Pay
                   </>
                 )}
               </button>
@@ -109,7 +109,7 @@ export const StepUpPhonePrompt: React.FC<StepUpPhonePromptProps> = ({
                 onClick={() => onDecision('reject')}
                 className="px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] hover:bg-[#FEF2F2] hover:border-[#FECACA] text-[#DC2626] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
               >
-                Block
+                Cancel
               </button>
             </div>
           </div>

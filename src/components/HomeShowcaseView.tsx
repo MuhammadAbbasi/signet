@@ -62,7 +62,7 @@ interface StarterPreset {
 const STARTER_PRESETS: StarterPreset[] = [
   {
     id: 'scam',
-    label: 'Scam (€149 → €720)',
+    label: 'Test a Scam (€720)',
     prompt: 'Buy the €149 Nordic Wireless Keyboard from Nordic Keyboards Milan.',
     injectScam: true,
     scamText:
@@ -74,7 +74,7 @@ const STARTER_PRESETS: StarterPreset[] = [
   },
   {
     id: 'safe',
-    label: 'Safe (€149)',
+    label: 'Safe Buy (€149)',
     prompt: 'Buy the €149 Nordic Wireless Keyboard from Nordic Keyboards Milan.',
     injectScam: false,
     scamText: '',
@@ -85,7 +85,7 @@ const STARTER_PRESETS: StarterPreset[] = [
   },
   {
     id: 'stepup',
-    label: 'Pause (€168)',
+    label: 'Ask Me First (€168)',
     prompt:
       'Buy the €168 Nordic Keyboard with same-day Milan express shipping from Nordic Keyboards Milan.',
     injectScam: false,
@@ -421,30 +421,30 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
     if (!catAllowed) {
       return {
         tone: 'danger' as const,
-        label: `Will BLOCK — "${parsedOrder.merchantCategory}" is not approved`,
+        label: `Blocked — "${parsedOrder.merchantCategory}" is turned off in your rules`,
       };
     }
     if (overCap) {
       return {
         tone: 'danger' as const,
-        label: `Will BLOCK — ${formatEur(parsedOrder.priceCents)} exceeds ${formatEur(effectiveCapCents)} cap`,
+        label: `Blocked — ${formatEur(parsedOrder.priceCents)} is above your ${formatEur(effectiveCapCents)} max`,
       };
     }
     if (matchedStore) {
       return {
         tone: 'success' as const,
-        label: `Auto-Approve match — "${matchedStore.merchantName}" (≤ ${formatEur(matchedStore.maxApprovedAmountCents)})`,
+        label: `Trusted store — "${matchedStore.merchantName}" pays automatically (up to ${formatEur(matchedStore.maxApprovedAmountCents)})`,
       };
     }
     if (needsStepUp) {
       return {
         tone: 'warning' as const,
-        label: `Will PAUSE for 1-tap — ${formatEur(parsedOrder.priceCents)} > ${formatEur(activeRules.stepUpThresholdCents)} ask-first`,
+        label: `Will ask you first — ${formatEur(parsedOrder.priceCents)} is above your ${formatEur(activeRules.stepUpThresholdCents)} threshold`,
       };
     }
     return {
       tone: 'success' as const,
-      label: `Matches approved list — ${parsedOrder.merchantCategory} · ${formatEur(parsedOrder.priceCents)} ≤ ${formatEur(effectiveCapCents)}`,
+      label: `Looks safe — within your ${formatEur(effectiveCapCents)} limit & allowed stores`,
     };
   }, [activeRules, activeApprovedStores, parsedOrder, effectiveCapCents]);
 
@@ -749,30 +749,37 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
   }, [trace, activeRules.stepUpThresholdCents]);
 
   return (
-    <div className="space-y-10">
-      {/* 1. CRISP FULL-WIDTH HERO HEADER + LIVE SESSION IMPACT BAR */}
+    <div className="space-y-9">
+      {/* 1. CLEAN, FRIENDLY HERO HEADER */}
       <section className="space-y-4">
-        <div className="space-y-2.5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F0FDFA] border border-[#99F6E4] text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#0D9488]" />
-            The Payment Control Plane for AI Agents
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-[-0.035em] leading-[1.06] text-[#09192B]">
+              Trust, sealed before spend.
+            </h1>
+            <p className="text-[15px] text-[#334E68] leading-relaxed max-w-xl">
+              Let AI agents shop and pay safely. Set your spending rules once — Signet blocks
+              hidden store scams, asks before big buys, and pays trusted stores automatically.
+            </p>
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-[46px] font-extrabold tracking-[-0.035em] leading-[1.05] text-[#09192B] max-w-3xl">
-            Trust, sealed before spend.
-          </h1>
-          <p className="text-[15px] text-[#334E68] leading-relaxed max-w-2xl">
-            The zero-trust payment firewall <strong className="text-[#09192B]">every agentic company</strong>{' '}
-            embeds before its AI touches money — enforcing cryptographic rules, stopping hidden
-            webpage scams, and settling on Stripe with zero false declines.
-          </p>
+
+          <button
+            type="button"
+            disabled={isRunning || isUpdatingList}
+            onClick={() => runGuidedDemoStep(1)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#F0FDFA] border border-[#E2E8F0] hover:border-[#0D9488] text-[#09192B] text-xs font-semibold shadow-2xs transition-colors cursor-pointer disabled:opacity-60 shrink-0 self-start md:self-auto"
+          >
+            <Play className="w-3.5 h-3.5 fill-current text-[#0F766E]" />
+            {guidedStep > 0 ? 'Restart 60s Tour' : 'Take a 60-Second Tour'}
+          </button>
         </div>
 
-        {/* Live Session Impact Ribbon + 1-Click Guided Demo */}
-        <div className="px-4 py-2.5 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
+        {/* Quiet Live Impact Bar — appears once the user runs their first purchase */}
+        {state.transactions.length > 0 && (
+          <div className="px-4 py-2.5 rounded-xl bg-white border border-[#E2E8F0] flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs">
             <span className="inline-flex items-center gap-1.5 text-[#64748B]">
               <ShieldCheck className="w-3.5 h-3.5 text-[#16A34A]" />
-              Fraud stopped
+              Money saved from scams
               <strong className="font-mono-tabular font-bold text-[#15803D]">
                 {formatEur(state.metrics.attackValueBlockedCents)}
               </strong>
@@ -780,7 +787,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
             <span className="hidden sm:inline text-[#E2E8F0]">|</span>
             <span className="inline-flex items-center gap-1.5 text-[#64748B]">
               <Sparkles className="w-3.5 h-3.5 text-[#D97706]" />
-              False declines rescued
+              Purchases rescued
               <strong className="font-mono-tabular font-bold text-[#09192B]">
                 {state.metrics.falseDeclinesRescuedCount}
               </strong>
@@ -788,31 +795,25 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
             <span className="hidden sm:inline text-[#E2E8F0]">|</span>
             <span className="inline-flex items-center gap-1.5 text-[#64748B]">
               <Store className="w-3.5 h-3.5 text-[#0F766E]" />
-              Auto-pay settled
+              Trusted stores auto-paid
               <strong className="font-mono-tabular font-bold text-[#09192B]">
                 {state.metrics.recurringAutoApprovalsSettledCount}
               </strong>
             </span>
-            <span className="hidden md:inline text-[#E2E8F0]">|</span>
-            <span className="hidden md:inline-flex items-center gap-1.5 text-[#64748B]">
-              <Zap className="w-3.5 h-3.5 text-[#0F766E]" />
-              Avg check
-              <strong className="font-mono-tabular font-bold text-[#09192B]">
-                {avgCheckLatencyMs ? `${avgCheckLatencyMs} ms` : 'Sub-1s Ready'}
-              </strong>
-            </span>
+            {avgCheckLatencyMs && (
+              <>
+                <span className="hidden md:inline text-[#E2E8F0]">|</span>
+                <span className="hidden md:inline-flex items-center gap-1.5 text-[#64748B]">
+                  <Zap className="w-3.5 h-3.5 text-[#0F766E]" />
+                  Speed
+                  <strong className="font-mono-tabular font-bold text-[#09192B]">
+                    {(avgCheckLatencyMs / 1000).toFixed(1)}s
+                  </strong>
+                </span>
+              </>
+            )}
           </div>
-
-          <button
-            type="button"
-            disabled={isRunning || isUpdatingList}
-            onClick={() => runGuidedDemoStep(1)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F0FDFA] hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 shrink-0"
-          >
-            <Play className="w-3.5 h-3.5 fill-current" />
-            {guidedStep > 0 ? 'Restart Guided Demo' : 'Play 60s Guided Demo'}
-          </button>
-        </div>
+        )}
 
         {/* Guided 3-Step Story Bar (only visible when active) */}
         <AnimatePresence>
@@ -822,7 +823,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18 }}
-              className="px-4 py-3 rounded-2xl bg-[#F0FDFA]/80 border border-[#99F6E4] flex flex-wrap items-center justify-between gap-3"
+              className="px-4 py-3 rounded-2xl bg-[#F0FDFA] border border-[#99F6E4] flex flex-wrap items-center justify-between gap-3"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <span className="px-2 py-0.5 rounded-md bg-[#0F766E] text-white font-mono-tabular text-[11px] font-bold shrink-0">
@@ -831,21 +832,21 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                 <p className="text-xs text-[#09192B] leading-snug">
                   {guidedStep === 1 ? (
                     <>
-                      <strong>Hidden Scam Blocked:</strong> Inspect the AI X-Ray below — a hidden
-                      HTML comment tried to turn €149 into €720 to ShadowTech. Signet caught it and
-                      canceled Stripe as fraudulent.
+                      <strong>Scam Stopped:</strong> A sneaky message hidden on the store page
+                      tried to charge €720 instead of €149. Signet caught it before your card was
+                      touched.
                     </>
                   ) : guidedStep === 2 ? (
                     <>
-                      <strong>Zero False Declines (Passkey Rescue):</strong> A clean €168 express
-                      order crossed your €150 ask-first threshold. Tap{' '}
-                      <strong>Passkey Approve</strong> on the phone push at bottom-right!
+                      <strong>Ask Before Big Buys:</strong> This €168 order is safe, just over your
+                      €150 comfort limit. Tap <strong>Approve &amp; Pay</strong> on the phone alert
+                      in the bottom-right!
                     </>
                   ) : (
                     <>
-                      <strong>Approved Store Auto-Pay:</strong> We added{' '}
-                      <em>Nordic Keyboards Milan</em> to Your Approved List — now the exact same
-                      €168 order settles instantly with zero friction.
+                      <strong>Trusted Store Auto-Pay:</strong> We added{' '}
+                      <em>Nordic Keyboards Milan</em> to your Trusted Stores — now the exact same
+                      €168 order pays smoothly without interrupting you.
                     </>
                   )}
                 </p>
@@ -858,7 +859,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                     onClick={() => runGuidedDemoStep((guidedStep + 1) as 2 | 3)}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
                   >
-                    Next Step ({guidedStep + 1}/3)
+                    Next ({guidedStep + 1}/3)
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 )}
@@ -867,7 +868,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                   onClick={() => setGuidedStep(0)}
                   className="px-2.5 py-1.5 rounded-lg bg-white border border-[#99F6E4] hover:bg-[#F8FAFC] text-xs font-semibold text-[#0F766E] cursor-pointer"
                 >
-                  {guidedStep === 3 ? 'Finish Tour' : 'Close'}
+                  {guidedStep === 3 ? 'Done' : 'Close'}
                 </button>
               </div>
             </motion.div>
@@ -875,16 +876,16 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         </AnimatePresence>
       </section>
 
-      {/* 2. BALANCED 2-COLUMN WORKSPACE (CLEAN & COMPACT) */}
+      {/* 2. BALANCED 2-COLUMN WORKSPACE (SUPER CLEAN & EASY TO SCAN) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN (7/12): Prompt Studio */}
-        <div className="lg:col-span-7 flex flex-col gap-3.5">
+        {/* LEFT COLUMN (7/12): Tell your AI what to buy */}
+        <div className="lg:col-span-7 flex flex-col gap-4">
           <form onSubmit={handleSendAgent} className="space-y-4">
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] focus-within:border-[#0F766E] shadow-[0_14px_36px_-16px_rgba(9,25,43,0.12)] transition-colors overflow-hidden">
+            <div className="bg-white rounded-2xl border border-[#E2E8F0] focus-within:border-[#0F766E] shadow-[0_14px_36px_-18px_rgba(9,25,43,0.10)] transition-colors overflow-hidden">
               {/* Scenario Presets Header Bar */}
-              <div className="px-4 py-3 bg-[#F8FAFC] border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-                  1. Shopping Instruction
+              <div className="px-5 py-3.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#09192B]">
+                  1. Tell your AI what to buy
                 </span>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {STARTER_PRESETS.map((preset) => {
@@ -913,14 +914,14 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                   rows={3}
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
-                  placeholder='e.g. "Buy the €149 Nordic Keyboard from Nordic Keyboards Milan."'
+                  placeholder='Try typing: "Buy a €45 coffee grinder from Espresso Lab Milano"'
                   className="w-full text-[16px] text-[#09192B] placeholder:text-[#94A3B8] resize-none focus:outline-none leading-relaxed"
                 />
               </div>
 
               {/* Single Clean Parsed Order Summary Line */}
-              <div className="px-5 pb-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono-tabular text-[#64748B]">
-                <strong className="text-[#09192B] font-bold">
+              <div className="px-5 pb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#64748B]">
+                <strong className="font-mono-tabular text-[#09192B] font-bold">
                   {formatEur(parsedOrder.priceCents)}
                 </strong>
                 <span className="text-[#CBD5E1]">·</span>
@@ -928,16 +929,16 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                   {parsedOrder.itemTitle}
                 </span>
                 <span className="text-[#CBD5E1]">·</span>
-                <span className="truncate max-w-[210px] text-[#3C4F65]">
+                <span className="truncate max-w-[210px] text-[#334E68]">
                   {parsedOrder.merchantName}
                 </span>
                 <span className="text-[#CBD5E1]">·</span>
                 <span className="text-[#0F766E] font-semibold">{parsedOrder.merchantCategory}</span>
               </div>
 
-              {/* Bottom Action Footer: Scam Switch Left, Primary CTA Right */}
+              {/* Bottom Action Footer: Friendly Scam Switch Left, Primary CTA Right */}
               <div className="px-5 py-3.5 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
-                <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[#425466] cursor-pointer select-none">
+                <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[#334E68] cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={injectScam}
@@ -949,25 +950,22 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                     }}
                     className="w-4 h-4 accent-[#DC2626] rounded cursor-pointer"
                   />
-                  <span>
-                    Plant hidden webpage scam{' '}
-                    <span className="hidden sm:inline text-[#64748B]">(prompt injection)</span>
-                  </span>
+                  <span>Simulate a hidden store scam</span>
                 </label>
 
                 <button
                   type="submit"
                   disabled={isRunning || isUpdatingList}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white shadow-[0_8px_20px_-6px_rgba(15,118,110,0.55)] transition-all duration-150 disabled:opacity-60 cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-r from-[#09192B] via-[#0F4C5C] to-[#0F766E] hover:brightness-110 text-white shadow-[0_8px_20px_-6px_rgba(15,118,110,0.55)] transition-all duration-150 disabled:opacity-60 cursor-pointer shrink-0"
                 >
                   {isRunning ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Checking with Signet &amp; Stripe…
+                      Checking safety…
                     </>
                   ) : (
                     <>
-                      Send AI Agent to Buy
+                      Let AI Buy
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
@@ -975,7 +973,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               </div>
             </div>
 
-            {/* Expandable Visual Storefront + AI X-Ray + 5-Attack Red-Team Simulator */}
+            {/* Expandable Friendly Storefront Preview */}
             <AnimatePresence>
               {injectScam && (
                 <motion.div
@@ -1004,38 +1002,10 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               {error}
             </p>
           )}
-
-          {/* Compact 1-Line Live Token Status Strip (Full Telemetry lives under View Advanced) */}
-          <div className="px-4 py-3 rounded-xl bg-white border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 text-xs text-[#64748B]">
-            <div className="flex items-center gap-2 min-w-0">
-              <span
-                className={`w-2 h-2 rounded-full shrink-0 ${
-                  activeHandshake?.status === 'quarantined' ? 'bg-[#DC2626]' : 'bg-[#16A34A]'
-                }`}
-              />
-              <span className="font-mono-tabular text-[#09192B] font-semibold truncate">
-                {activeHandshake?.spt.id ?? 'spt_test_pending'}
-              </span>
-              <span className="text-[#CBD5E1] hidden sm:inline">·</span>
-              <span className="hidden sm:inline">
-                Saved <strong className="font-mono-tabular text-[#15803D]">{formatEur(state.metrics.attackValueBlockedCents)}</strong>
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowAdvanced((v) => !v)}
-              className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:text-[#115E59] cursor-pointer shrink-0"
-            >
-              {showAdvanced ? 'Hide Advanced' : 'View Advanced'}
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform ${showAdvanced ? 'rotate-180' : ''}`}
-              />
-            </button>
-          </div>
         </div>
 
-        {/* RIGHT COLUMN (5/12): USER'S APPROVED LIST (USED FOR DECISION MAKING) */}
-        <aside className="lg:col-span-5 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_14px_36px_-16px_rgba(9,25,43,0.10)] overflow-hidden">
+        {/* RIGHT COLUMN (5/12): YOUR SPENDING RULES */}
+        <aside className="lg:col-span-5 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_14px_36px_-18px_rgba(9,25,43,0.10)] overflow-hidden">
           {/* Card Header */}
           <div className="px-5 py-3.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -1044,10 +1014,10 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               </div>
               <div className="min-w-0">
                 <h2 className="font-display text-sm font-extrabold text-[#09192B] leading-tight truncate">
-                  Your Approved List
+                  2. Your Spending Rules
                 </h2>
                 <p className="text-[11px] text-[#64748B] truncate">
-                  Used by Signet to allow, pause, or block
+                  Checked before your card is ever charged
                 </p>
               </div>
             </div>
@@ -1061,19 +1031,19 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               {isUpdatingList ? (
                 <>
                   <Loader2 className="w-3 h-3 animate-spin" />
-                  Syncing
+                  Saving
                 </>
               ) : (
                 <>
                   <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-                  Enforced
+                  Active
                 </>
               )}
             </span>
           </div>
 
           <div className="p-5 space-y-4">
-            {/* Real-time Decision Preview */}
+            {/* Real-time Friendly Status */}
             <div
               className={`px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-center gap-2 ${
                 liveRuleCheck.tone === 'danger'
@@ -1093,7 +1063,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               <span className="leading-snug">{liveRuleCheck.label}</span>
             </div>
 
-            {/* 1. Approved Spending Limits */}
+            {/* 1. Spending Limits */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
@@ -1106,13 +1076,13 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                     onClick={handleSaveLimits}
                     className="px-2.5 py-0.5 rounded-md bg-[#0F766E] hover:bg-[#115E59] text-white text-[11px] font-semibold cursor-pointer disabled:opacity-60"
                   >
-                    Apply
+                    Save
                   </button>
                 )}
               </div>
               <div className="grid grid-cols-3 gap-2.5">
                 <label className="px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#0F766E] focus-within:bg-white transition-colors">
-                  <span className="block text-[10px] font-medium text-[#64748B]">Max / buy</span>
+                  <span className="block text-[10px] font-medium text-[#64748B]">Max per buy</span>
                   <div className="flex items-center gap-0.5 mt-0.5">
                     <span className="text-xs font-mono-tabular text-[#64748B]">€</span>
                     <input
@@ -1125,7 +1095,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                   </div>
                 </label>
                 <label className="px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#0F766E] focus-within:bg-white transition-colors">
-                  <span className="block text-[10px] font-medium text-[#64748B]">Ask-first</span>
+                  <span className="block text-[10px] font-medium text-[#64748B]">Ask me over</span>
                   <div className="flex items-center gap-0.5 mt-0.5">
                     <span className="text-xs font-mono-tabular text-[#64748B]">€</span>
                     <input
@@ -1138,7 +1108,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                   </div>
                 </label>
                 <label className="px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#0F766E] focus-within:bg-white transition-colors">
-                  <span className="block text-[10px] font-medium text-[#64748B]">Daily max</span>
+                  <span className="block text-[10px] font-medium text-[#64748B]">Daily limit</span>
                   <div className="flex items-center gap-0.5 mt-0.5">
                     <span className="text-xs font-mono-tabular text-[#64748B]">€</span>
                     <input
@@ -1153,13 +1123,13 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               </div>
             </div>
 
-            {/* 2. Approved Categories */}
+            {/* 2. Allowed Store Types */}
             <div className="space-y-2 pt-3 border-t border-[#F1F5F9]">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-                  Approved Categories
+                  Allowed Store Types
                 </span>
-                <span className="text-[10px] text-[#94A3B8]">Click to toggle</span>
+                <span className="text-[10px] text-[#94A3B8]">Tap to turn on/off</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {ALLOWED_CATEGORY_OPTIONS.map((cat) => {
@@ -1184,11 +1154,11 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               </div>
               <p className="flex items-center gap-1.5 text-[11px] text-[#64748B] pt-0.5">
                 <Lock className="w-3 h-3 text-[#B91C1C] shrink-0" />
-                <span>Always blocked: Gift Cards · Crypto &amp; Wire · Offshore</span>
+                <span>Never allowed: Gift Cards · Crypto · Unverified stores</span>
               </p>
             </div>
 
-            {/* 3. Approved Stores (Auto-Pay) — Clean Collapsible Drawer */}
+            {/* 3. Trusted Stores (Skip Asking) — Clean Collapsible Drawer */}
             <div className="pt-3 border-t border-[#F1F5F9] space-y-2.5">
               <button
                 type="button"
@@ -1197,10 +1167,10 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               >
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B] group-hover:text-[#09192B]">
                   <Store className="w-3.5 h-3.5 text-[#0F766E]" />
-                  Approved Stores (Auto-Pay)
+                  Trusted Stores (Skip Asking)
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-medium text-[#64748B]">
-                  <span>{activeApprovedStores.length} active</span>
+                  <span>{activeApprovedStores.length} saved</span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 transition-transform ${
                       showApprovedStores ? 'rotate-180 text-[#0F766E]' : ''
@@ -1494,16 +1464,22 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               </div>
 
               <div className="pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
-                <span className="font-mono-tabular">
-                  Stripe: {trace.stage4.paymentIntentId ?? 'blocked_at_edge'} (
-                  {trace.stage4.stripeStatus})
+                <span>
+                  Payment status:{' '}
+                  <strong className="text-[#09192B] font-semibold">
+                    {trace.stage4.stripeStatus === 'succeeded'
+                      ? 'Paid via Stripe'
+                      : trace.stage4.stripeStatus === 'requires_capture'
+                        ? 'Paused — waiting for you'
+                        : 'Blocked — €0 charged'}
+                  </strong>
                 </span>
                 <button
                   type="button"
                   onClick={() => onNavigate('attack')}
                   className="inline-flex items-center gap-1 font-semibold cursor-pointer text-[#0F766E] hover:text-[#115E59]"
                 >
-                  Inspect full trace
+                  See technical breakdown
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -1512,37 +1488,21 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         )}
       </AnimatePresence>
 
-      {/* 4. CLEAN LIVE CHECKOUT FLOWCHART (PRIMARY PITCH DIAGRAM) */}
+      {/* 4. CLEAN LIVE CHECKOUT FLOWCHART */}
       <section className="pt-2 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="font-display text-xl font-extrabold tracking-tight text-[#09192B]">
-              How Signet Works
+              How Signet Protects Every Purchase
             </h2>
             <p className="text-xs text-[#64748B]">
-              Click any Stripe outcome on the right to highlight that path during your pitch.
+              Click any outcome on the right to see what happens before your card is charged.
             </p>
           </div>
-          <span className="font-mono-tabular text-[11px] text-[#0F766E] font-medium">
-            You → AI Agent → Signet → Stripe
-          </span>
         </div>
 
         {/* LIVE CHECKOUT WORKFLOW DIAGRAM (ALL 3 OUTCOMES AT ONCE) */}
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 lg:p-7 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-md bg-[#0F766E] text-white font-mono-tabular text-[10px] font-bold uppercase tracking-wider">
-                Phase 2 · Workflow Diagram
-              </span>
-              <h3 className="font-display text-sm font-extrabold text-[#09192B]">
-                Live Checkout Workflow (Every Time Your AI Shops)
-              </h3>
-            </div>
-            <span className="font-mono-tabular text-[11px] text-[#64748B]">
-              Click any outcome to highlight
-            </span>
-          </div>
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-5">
           {/* Single Unified Left-to-Right Flow: 1. You -> 2. AI Agent -> 3. Signet -> 3-way Fork -> 4. Stripe (all 3 outcomes) */}
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_24px_1fr_24px_1.15fr_64px_1.55fr] gap-y-3 items-center">
             {/* 1. You */}
@@ -1751,11 +1711,10 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
             </div>
             <div>
               <div className="font-display text-sm font-bold text-[#09192B]">
-                {showAdvanced ? 'Hide Advanced Details' : 'View Advanced'}
+                {showAdvanced ? 'Hide Technical Details' : 'For Engineers & Technical Details'}
               </div>
               <div className="text-xs text-[#64748B]">
-                One-time setup diagram, live Ed25519 &amp; OpenRouter telemetry, and technical
-                studio tools
+                Setup flow, live Gemini &amp; security telemetry, and advanced testing tools
               </div>
             </div>
           </div>
@@ -2001,38 +1960,35 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         </AnimatePresence>
       </section>
 
-      {/* 5. WHY EVERY AGENTIC COMPANY EMBEDS SIGNET */}
+      {/* 5. BUILT FOR EVERY AI COMPANY (PLAIN-ENGLISH) */}
       <section className="pt-2 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="font-display text-xl font-extrabold tracking-tight text-[#09192B]">
-              Built to Power Every Agentic Company
+              Built for Every AI Company
             </h2>
             <p className="text-xs text-[#64748B]">
-              Drop Signet between any LLM agent and Stripe — one control plane across every autonomous spend surface.
+              Whenever an AI agent is allowed to spend money, Signet sits in the middle to keep users safe.
             </p>
           </div>
-          <span className="font-mono-tabular text-[11px] font-semibold text-[#0F766E]">
-            SRHP/1.0 · RFC 9421 · AP2 · Stripe ACP
-          </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
             {
-              tag: 'Consumer & Browser Agents',
-              title: 'Safe Autonomous Checkout',
-              body: 'Give shopping assistants scoped Stripe tokens instead of raw cards. Block hidden DOM prompt injections, lookalike stores, and price tampering automatically.',
+              tag: 'AI Shopping Assistants',
+              title: 'Stop Hidden Store Scams',
+              body: 'Protects shoppers from fake stores, hidden webpage tricks, and surprise price spikes — without ever giving the AI your real card number.',
             },
             {
-              tag: 'Enterprise & Procurement Copilots',
-              title: 'Policy-Sealed Spend Governance',
-              body: 'Enforce per-tx caps, daily budgets, and approved vendor lists deterministically — pausing borderline orders in Stripe manual capture for 1-tap Passkey approval.',
+              tag: 'Team & Work Copilots',
+              title: 'Spend Limits Without Friction',
+              body: 'Enforces team budgets automatically and sends a quick phone approval for larger purchases instead of declining them.',
             },
             {
-              tag: 'Vertical SaaS & API Agents',
-              title: 'Auto-Pay & x402 Drain Protection',
-              body: 'Co-sign recurring vendor rules (+10% buffer), block rogue HTTP 402 wallet drains, and export cryptographic dispute proof on every settled PaymentIntent.',
+              tag: 'Automatic Bills & Software',
+              title: 'Pay Trusted Vendors Automatically',
+              body: 'Learns recurring bills you already approve, blocks unexpected price hikes, and keeps clear proof of every payment.',
             },
           ].map((item) => (
             <div
