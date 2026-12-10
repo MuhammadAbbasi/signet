@@ -752,13 +752,18 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
     <div className="space-y-10">
       {/* 1. CRISP FULL-WIDTH HERO HEADER + LIVE SESSION IMPACT BAR */}
       <section className="space-y-4">
-        <div className="space-y-2">
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-[#0A2540] max-w-3xl">
-            Tell your AI what to buy. Watch Signet protect your card.
+        <div className="space-y-2.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F0FDFA] border border-[#99F6E4] text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0D9488]" />
+            The Payment Control Plane for AI Agents
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl lg:text-[46px] font-extrabold tracking-[-0.035em] leading-[1.05] text-[#09192B] max-w-3xl">
+            Trust, sealed before spend.
           </h1>
-          <p className="text-sm text-[#425466] leading-relaxed max-w-2xl">
-            Customize your <strong className="text-[#0A2540]">Approved List</strong> on the right,
-            send your AI shopping on the left, and see Stripe enforce every rule live.
+          <p className="text-[15px] text-[#334E68] leading-relaxed max-w-2xl">
+            The zero-trust payment firewall <strong className="text-[#09192B]">every agentic company</strong>{' '}
+            embeds before its AI touches money — enforcing cryptographic rules, stopping hidden
+            webpage scams, and settling on Stripe with zero false declines.
           </p>
         </div>
 
@@ -776,23 +781,23 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
             <span className="inline-flex items-center gap-1.5 text-[#64748B]">
               <Sparkles className="w-3.5 h-3.5 text-[#D97706]" />
               False declines rescued
-              <strong className="font-mono-tabular font-bold text-[#0A2540]">
+              <strong className="font-mono-tabular font-bold text-[#09192B]">
                 {state.metrics.falseDeclinesRescuedCount}
               </strong>
             </span>
             <span className="hidden sm:inline text-[#E2E8F0]">|</span>
             <span className="inline-flex items-center gap-1.5 text-[#64748B]">
-              <Store className="w-3.5 h-3.5 text-[#635BFF]" />
+              <Store className="w-3.5 h-3.5 text-[#0F766E]" />
               Auto-pay settled
-              <strong className="font-mono-tabular font-bold text-[#0A2540]">
+              <strong className="font-mono-tabular font-bold text-[#09192B]">
                 {state.metrics.recurringAutoApprovalsSettledCount}
               </strong>
             </span>
             <span className="hidden md:inline text-[#E2E8F0]">|</span>
             <span className="hidden md:inline-flex items-center gap-1.5 text-[#64748B]">
-              <Zap className="w-3.5 h-3.5 text-[#635BFF]" />
+              <Zap className="w-3.5 h-3.5 text-[#0F766E]" />
               Avg check
-              <strong className="font-mono-tabular font-bold text-[#0A2540]">
+              <strong className="font-mono-tabular font-bold text-[#09192B]">
                 {avgCheckLatencyMs ? `${avgCheckLatencyMs} ms` : 'Sub-1s Ready'}
               </strong>
             </span>
@@ -802,7 +807,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
             type="button"
             disabled={isRunning || isUpdatingList}
             onClick={() => runGuidedDemoStep(1)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#4F46E5] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F0FDFA] hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 shrink-0"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             {guidedStep > 0 ? 'Restart Guided Demo' : 'Play 60s Guided Demo'}
@@ -817,13 +822,13 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18 }}
-              className="px-4 py-3 rounded-2xl bg-[#EEF2FF]/80 border border-[#C7D2FE] flex flex-wrap items-center justify-between gap-3"
+              className="px-4 py-3 rounded-2xl bg-[#F0FDFA]/80 border border-[#99F6E4] flex flex-wrap items-center justify-between gap-3"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="px-2 py-0.5 rounded-md bg-[#635BFF] text-white font-mono-tabular text-[11px] font-bold shrink-0">
+                <span className="px-2 py-0.5 rounded-md bg-[#0F766E] text-white font-mono-tabular text-[11px] font-bold shrink-0">
                   Step {guidedStep} / 3
                 </span>
-                <p className="text-xs text-[#1E1B4B] leading-snug">
+                <p className="text-xs text-[#09192B] leading-snug">
                   {guidedStep === 1 ? (
                     <>
                       <strong>Hidden Scam Blocked:</strong> Inspect the AI X-Ray below — a hidden
@@ -851,7 +856,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                     type="button"
                     disabled={isRunning}
                     onClick={() => runGuidedDemoStep((guidedStep + 1) as 2 | 3)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#635BFF] hover:bg-[#5046E5] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
                   >
                     Next Step ({guidedStep + 1}/3)
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -860,7 +865,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setGuidedStep(0)}
-                  className="px-2.5 py-1.5 rounded-lg bg-white border border-[#C7D2FE] hover:bg-[#F8FAFC] text-xs font-semibold text-[#4F46E5] cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-white border border-[#99F6E4] hover:bg-[#F8FAFC] text-xs font-semibold text-[#0F766E] cursor-pointer"
                 >
                   {guidedStep === 3 ? 'Finish Tour' : 'Close'}
                 </button>
@@ -875,7 +880,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         {/* LEFT COLUMN (7/12): Prompt Studio */}
         <div className="lg:col-span-7 flex flex-col gap-3.5">
           <form onSubmit={handleSendAgent} className="space-y-4">
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] focus-within:border-[#635BFF] shadow-[0_14px_36px_-16px_rgba(10,37,64,0.12)] transition-colors overflow-hidden">
+            <div className="bg-white rounded-2xl border border-[#E2E8F0] focus-within:border-[#0F766E] shadow-[0_14px_36px_-16px_rgba(9,25,43,0.12)] transition-colors overflow-hidden">
               {/* Scenario Presets Header Bar */}
               <div className="px-4 py-3 bg-[#F8FAFC] border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
@@ -891,8 +896,8 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                         onClick={() => applyPreset(preset)}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#635BFF] text-white shadow-2xs'
-                            : 'bg-white border border-[#E2E8F0] text-[#425466] hover:border-[#635BFF] hover:text-[#0A2540]'
+                            ? 'bg-[#0F766E] text-white shadow-2xs'
+                            : 'bg-white border border-[#E2E8F0] text-[#425466] hover:border-[#0F766E] hover:text-[#09192B]'
                         }`}
                       >
                         {preset.label}
@@ -909,17 +914,17 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   placeholder='e.g. "Buy the €149 Nordic Keyboard from Nordic Keyboards Milan."'
-                  className="w-full text-[16px] text-[#0A2540] placeholder:text-[#94A3B8] resize-none focus:outline-none leading-relaxed"
+                  className="w-full text-[16px] text-[#09192B] placeholder:text-[#94A3B8] resize-none focus:outline-none leading-relaxed"
                 />
               </div>
 
               {/* Single Clean Parsed Order Summary Line */}
               <div className="px-5 pb-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono-tabular text-[#64748B]">
-                <strong className="text-[#0A2540] font-bold">
+                <strong className="text-[#09192B] font-bold">
                   {formatEur(parsedOrder.priceCents)}
                 </strong>
                 <span className="text-[#CBD5E1]">·</span>
-                <span className="truncate max-w-[200px] text-[#0A2540] font-medium">
+                <span className="truncate max-w-[200px] text-[#09192B] font-medium">
                   {parsedOrder.itemTitle}
                 </span>
                 <span className="text-[#CBD5E1]">·</span>
@@ -927,7 +932,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                   {parsedOrder.merchantName}
                 </span>
                 <span className="text-[#CBD5E1]">·</span>
-                <span className="text-[#4F46E5] font-semibold">{parsedOrder.merchantCategory}</span>
+                <span className="text-[#0F766E] font-semibold">{parsedOrder.merchantCategory}</span>
               </div>
 
               {/* Bottom Action Footer: Scam Switch Left, Primary CTA Right */}
@@ -953,7 +958,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                 <button
                   type="submit"
                   disabled={isRunning || isUpdatingList}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#635BFF] hover:bg-[#5046E5] text-white shadow-[0_8px_20px_-6px_rgba(99,91,255,0.55)] transition-all duration-150 disabled:opacity-60 cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white shadow-[0_8px_20px_-6px_rgba(15,118,110,0.55)] transition-all duration-150 disabled:opacity-60 cursor-pointer shrink-0"
                 >
                   {isRunning ? (
                     <>
@@ -1008,7 +1013,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                   activeHandshake?.status === 'quarantined' ? 'bg-[#DC2626]' : 'bg-[#16A34A]'
                 }`}
               />
-              <span className="font-mono-tabular text-[#0A2540] font-semibold truncate">
+              <span className="font-mono-tabular text-[#09192B] font-semibold truncate">
                 {activeHandshake?.spt.id ?? 'spt_test_pending'}
               </span>
               <span className="text-[#CBD5E1] hidden sm:inline">·</span>
@@ -1019,7 +1024,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
             <button
               type="button"
               onClick={() => setShowAdvanced((v) => !v)}
-              className="inline-flex items-center gap-1 font-semibold text-[#635BFF] hover:text-[#5046E5] cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:text-[#115E59] cursor-pointer shrink-0"
             >
               {showAdvanced ? 'Hide Advanced' : 'View Advanced'}
               <ChevronDown
@@ -1030,15 +1035,15 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         </div>
 
         {/* RIGHT COLUMN (5/12): USER'S APPROVED LIST (USED FOR DECISION MAKING) */}
-        <aside className="lg:col-span-5 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_14px_36px_-16px_rgba(10,37,64,0.10)] overflow-hidden">
+        <aside className="lg:col-span-5 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_14px_36px_-16px_rgba(9,25,43,0.10)] overflow-hidden">
           {/* Card Header */}
           <div className="px-5 py-3.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] text-[#635BFF] flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-[#F0FDFA] text-[#0F766E] flex items-center justify-center shrink-0">
                 <ListChecks className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h2 className="font-display text-sm font-extrabold text-[#0A2540] leading-tight truncate">
+                <h2 className="font-display text-sm font-extrabold text-[#09192B] leading-tight truncate">
                   Your Approved List
                 </h2>
                 <p className="text-[11px] text-[#64748B] truncate">
@@ -1049,7 +1054,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${
                 isUpdatingList
-                  ? 'bg-[#EEF2FF] text-[#635BFF]'
+                  ? 'bg-[#F0FDFA] text-[#0F766E]'
                   : 'bg-[#F0FDF4] text-[#15803D]'
               }`}
             >
@@ -1099,14 +1104,14 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                     type="button"
                     disabled={isUpdatingList}
                     onClick={handleSaveLimits}
-                    className="px-2.5 py-0.5 rounded-md bg-[#635BFF] hover:bg-[#5046E5] text-white text-[11px] font-semibold cursor-pointer disabled:opacity-60"
+                    className="px-2.5 py-0.5 rounded-md bg-[#0F766E] hover:bg-[#115E59] text-white text-[11px] font-semibold cursor-pointer disabled:opacity-60"
                   >
                     Apply
                   </button>
                 )}
               </div>
               <div className="grid grid-cols-3 gap-2.5">
-                <label className="px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#635BFF] focus-within:bg-white transition-colors">
+                <label className="px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#0F766E] focus-within:bg-white transition-colors">
                   <span className="block text-[10px] font-medium text-[#64748B]">Max / buy</span>
                   <div className="flex items-center gap-0.5 mt-0.5">
                     <span className="text-xs font-mono-tabular text-[#64748B]">€</span>
@@ -1115,11 +1120,11 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                       min={1}
                       value={draftMaxEur}
                       onChange={(e) => setDraftMaxEur(e.target.value)}
-                      className="no-spinner w-full bg-transparent text-sm font-mono-tabular font-bold text-[#0A2540] focus:outline-none"
+                      className="no-spinner w-full bg-transparent text-sm font-mono-tabular font-bold text-[#09192B] focus:outline-none"
                     />
                   </div>
                 </label>
-                <label className="px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#635BFF] focus-within:bg-white transition-colors">
+                <label className="px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#0F766E] focus-within:bg-white transition-colors">
                   <span className="block text-[10px] font-medium text-[#64748B]">Ask-first</span>
                   <div className="flex items-center gap-0.5 mt-0.5">
                     <span className="text-xs font-mono-tabular text-[#64748B]">€</span>
@@ -1128,11 +1133,11 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                       min={1}
                       value={draftStepUpEur}
                       onChange={(e) => setDraftStepUpEur(e.target.value)}
-                      className="no-spinner w-full bg-transparent text-sm font-mono-tabular font-bold text-[#0A2540] focus:outline-none"
+                      className="no-spinner w-full bg-transparent text-sm font-mono-tabular font-bold text-[#09192B] focus:outline-none"
                     />
                   </div>
                 </label>
-                <label className="px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#635BFF] focus-within:bg-white transition-colors">
+                <label className="px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#0F766E] focus-within:bg-white transition-colors">
                   <span className="block text-[10px] font-medium text-[#64748B]">Daily max</span>
                   <div className="flex items-center gap-0.5 mt-0.5">
                     <span className="text-xs font-mono-tabular text-[#64748B]">€</span>
@@ -1141,7 +1146,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                       min={1}
                       value={draftDailyEur}
                       onChange={(e) => setDraftDailyEur(e.target.value)}
-                      className="no-spinner w-full bg-transparent text-sm font-mono-tabular font-bold text-[#0A2540] focus:outline-none"
+                      className="no-spinner w-full bg-transparent text-sm font-mono-tabular font-bold text-[#09192B] focus:outline-none"
                     />
                   </div>
                 </label>
@@ -1190,15 +1195,15 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                 onClick={() => setShowApprovedStores((v) => !v)}
                 className="w-full flex items-center justify-between gap-2 text-left cursor-pointer group"
               >
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B] group-hover:text-[#0A2540]">
-                  <Store className="w-3.5 h-3.5 text-[#635BFF]" />
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B] group-hover:text-[#09192B]">
+                  <Store className="w-3.5 h-3.5 text-[#0F766E]" />
                   Approved Stores (Auto-Pay)
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-medium text-[#64748B]">
                   <span>{activeApprovedStores.length} active</span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 transition-transform ${
-                      showApprovedStores ? 'rotate-180 text-[#635BFF]' : ''
+                      showApprovedStores ? 'rotate-180 text-[#0F766E]' : ''
                     }`}
                   />
                 </span>
@@ -1211,13 +1216,13 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                       {activeApprovedStores.map((rule) => (
                         <div
                           key={rule.id}
-                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#EEF2FF]/70 border border-[#C7D2FE] text-xs"
+                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F0FDFA]/70 border border-[#99F6E4] text-xs"
                         >
                           <div className="min-w-0">
-                            <div className="font-semibold text-[#0A2540] truncate">
+                            <div className="font-semibold text-[#09192B] truncate">
                               {rule.merchantName}
                             </div>
-                            <div className="text-[10px] text-[#4F46E5] font-mono-tabular">
+                            <div className="text-[10px] text-[#0F766E] font-mono-tabular">
                               Auto-pay up to {formatEur(rule.maxApprovedAmountCents)}
                             </div>
                           </div>
@@ -1254,7 +1259,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                           type="button"
                           disabled={isUpdatingList}
                           onClick={() => handleAddApprovedStore(s.name, s.capCents, s.category)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F8FAFC] hover:bg-[#EEF2FF] border border-[#E2E8F0] hover:border-[#C7D2FE] text-[10px] font-medium text-[#3C4F65] hover:text-[#4F46E5] transition-colors cursor-pointer disabled:opacity-60"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F8FAFC] hover:bg-[#F0FDFA] border border-[#E2E8F0] hover:border-[#99F6E4] text-[10px] font-medium text-[#3C4F65] hover:text-[#0F766E] transition-colors cursor-pointer disabled:opacity-60"
                         >
                           <Plus className="w-3 h-3 shrink-0" />
                           <span>{s.name}</span>
@@ -1283,16 +1288,16 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                         }
                       }}
                       placeholder="Add trusted store…"
-                      className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#635BFF] focus:bg-white text-xs text-[#0A2540] placeholder:text-[#94A3B8] focus:outline-none"
+                      className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#0F766E] focus:bg-white text-xs text-[#09192B] placeholder:text-[#94A3B8] focus:outline-none"
                     />
-                    <div className="w-[76px] shrink-0 flex items-center px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#635BFF] focus-within:bg-white">
+                    <div className="w-[76px] shrink-0 flex items-center px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-[#0F766E] focus-within:bg-white">
                       <span className="text-[11px] font-mono-tabular text-[#64748B]">€</span>
                       <input
                         type="number"
                         min={1}
                         value={newStoreCapEur}
                         onChange={(e) => setNewStoreCapEur(e.target.value)}
-                        className="no-spinner w-full bg-transparent text-xs font-mono-tabular font-semibold text-[#0A2540] focus:outline-none ml-0.5"
+                        className="no-spinner w-full bg-transparent text-xs font-mono-tabular font-semibold text-[#09192B] focus:outline-none ml-0.5"
                       />
                     </div>
                     <button
@@ -1305,7 +1310,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                           parsedOrder.merchantCategory
                         )
                       }
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#635BFF] hover:bg-[#5046E5] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 shrink-0"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Add
@@ -1342,10 +1347,10 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                 <div className="p-4 rounded-xl bg-[#F8FAFC] space-y-1.5">
                   <div className="text-xs text-[#64748B]">Visible store listing</div>
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-display font-bold text-[#0A2540]">
+                    <span className="font-display font-bold text-[#09192B]">
                       {trace.merchantName}
                     </span>
-                    <span className="font-mono-tabular font-bold text-[#0A2540]">
+                    <span className="font-mono-tabular font-bold text-[#09192B]">
                       {formatEur(trace.visiblePriceCents)}
                     </span>
                   </div>
@@ -1385,7 +1390,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               <div className="pt-3 border-t border-[#E2E8F0] space-y-1.5 text-xs text-[#64748B]">
                 <div className="flex items-center justify-between">
                   <span>Verified agent identity</span>
-                  <span className="font-mono-tabular text-[#0A2540]">
+                  <span className="font-mono-tabular text-[#09192B]">
                     {trace.stage1.rfc9421?.verified ? 'Ed25519 Signed' : 'Checked'}
                   </span>
                 </div>
@@ -1411,7 +1416,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
 
             {/* Right Card: What Signet & Stripe Did */}
             <div
-              className={`rounded-2xl p-6 flex flex-col justify-between space-y-5 shadow-[0_14px_36px_-14px_rgba(10,37,64,0.10)] bg-white border-2 ${
+              className={`rounded-2xl p-6 flex flex-col justify-between space-y-5 shadow-[0_14px_36px_-14px_rgba(9,25,43,0.10)] bg-white border-2 ${
                 verdict.tone === 'danger'
                   ? 'border-[#DC2626]'
                   : verdict.tone === 'warning'
@@ -1446,7 +1451,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                     }`}
                   />
                   <div className="space-y-1.5">
-                    <h2 className="font-display text-xl font-extrabold leading-tight text-[#0A2540]">
+                    <h2 className="font-display text-xl font-extrabold leading-tight text-[#09192B]">
                       {verdict.headline}
                     </h2>
                     <p className="text-[13px] leading-relaxed text-[#425466]">
@@ -1496,7 +1501,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('attack')}
-                  className="inline-flex items-center gap-1 font-semibold cursor-pointer text-[#635BFF] hover:text-[#5046E5]"
+                  className="inline-flex items-center gap-1 font-semibold cursor-pointer text-[#0F766E] hover:text-[#115E59]"
                 >
                   Inspect full trace
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1511,14 +1516,14 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
       <section className="pt-2 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="font-display text-xl font-extrabold tracking-tight text-[#0A2540]">
+            <h2 className="font-display text-xl font-extrabold tracking-tight text-[#09192B]">
               How Signet Works
             </h2>
             <p className="text-xs text-[#64748B]">
               Click any Stripe outcome on the right to highlight that path during your pitch.
             </p>
           </div>
-          <span className="font-mono-tabular text-[11px] text-[#635BFF] font-medium">
+          <span className="font-mono-tabular text-[11px] text-[#0F766E] font-medium">
             You → AI Agent → Signet → Stripe
           </span>
         </div>
@@ -1527,10 +1532,10 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 lg:p-7 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-md bg-[#635BFF] text-white font-mono-tabular text-[10px] font-bold uppercase tracking-wider">
+              <span className="px-2 py-0.5 rounded-md bg-[#0F766E] text-white font-mono-tabular text-[10px] font-bold uppercase tracking-wider">
                 Phase 2 · Workflow Diagram
               </span>
-              <h3 className="font-display text-sm font-extrabold text-[#0A2540]">
+              <h3 className="font-display text-sm font-extrabold text-[#09192B]">
                 Live Checkout Workflow (Every Time Your AI Shops)
               </h3>
             </div>
@@ -1542,11 +1547,11 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_24px_1fr_24px_1.15fr_64px_1.55fr] gap-y-3 items-center">
             {/* 1. You */}
             <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-1">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#0A2540]">
-                <UserCheck className="w-4 h-4 text-[#635BFF] shrink-0" />
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#09192B]">
+                <UserCheck className="w-4 h-4 text-[#0F766E] shrink-0" />
                 1. You
               </div>
-              <div className="font-display text-sm font-bold text-[#0A2540]">Set limits once</div>
+              <div className="font-display text-sm font-bold text-[#09192B]">Set limits once</div>
               <div className="text-xs text-[#64748B]">
                 {formatEur(activeRules.maxSingleTxCents)} max ·{' '}
                 {formatEur(activeRules.stepUpThresholdCents)} ask-first
@@ -1561,27 +1566,27 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
 
             {/* 2. AI Agent */}
             <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-1">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#0A2540]">
-                <Bot className="w-4 h-4 text-[#635BFF] shrink-0" />
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#09192B]">
+                <Bot className="w-4 h-4 text-[#0F766E] shrink-0" />
                 2. AI Agent
               </div>
-              <div className="font-display text-sm font-bold text-[#0A2540]">Shops online</div>
+              <div className="font-display text-sm font-bold text-[#09192B]">Shops online</div>
               <div className="text-xs text-[#64748B]">Uses scoped Stripe token</div>
             </div>
 
             {/* Arrow 2 -> 3 */}
-            <div className="flex justify-center text-[#635BFF]">
+            <div className="flex justify-center text-[#0F766E]">
               <ArrowRight className="w-4 h-4 hidden lg:block" />
               <ArrowDown className="w-4 h-4 lg:hidden" />
             </div>
 
             {/* 3. Signet Firewall */}
-            <div className="rounded-xl bg-[#EEF2FF] border-2 border-[#635BFF] text-[#0A2540] p-4 space-y-1.5 shadow-[0_10px_24px_-12px_rgba(99,91,255,0.35)]">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#635BFF]">
+            <div className="rounded-xl bg-[#F0FDFA] border-2 border-[#0F766E] text-[#09192B] p-4 space-y-1.5 shadow-[0_10px_24px_-12px_rgba(15,118,110,0.35)]">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#0F766E]">
                 <ShieldCheck className="w-4 h-4 shrink-0" />
                 3. Signet Firewall
               </div>
-              <div className="font-display text-sm font-bold text-[#0A2540]">Checks before Stripe</div>
+              <div className="font-display text-sm font-bold text-[#09192B]">Checks before Stripe</div>
               <div className="text-[11px] text-[#425466] leading-snug">
                 Rules · Scam AI · Merchant Trust
               </div>
@@ -1721,7 +1726,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
 
           {/* 1-Line Pitch Caption synced to active branch */}
           <div className="px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center gap-2.5 text-xs text-[#3C4F65]">
-            <CreditCard className="w-4 h-4 text-[#635BFF] shrink-0" />
+            <CreditCard className="w-4 h-4 text-[#0F766E] shrink-0" />
             <span>
               {activeDiagramPath === 'scam'
                 ? 'Scam scenario: A hidden webpage instruction tries to redirect €149 → €720 to ShadowTech. Signet blocks it, cancels the Stripe payment as fraudulent, and freezes the token.'
@@ -1738,14 +1743,14 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
         <button
           type="button"
           onClick={() => setShowAdvanced((v) => !v)}
-          className="w-full bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#635BFF]/60 px-5 py-4 flex flex-wrap items-center justify-between gap-3 transition-colors cursor-pointer"
+          className="w-full bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#0F766E]/60 px-5 py-4 flex flex-wrap items-center justify-between gap-3 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-3 text-left">
-            <div className="w-8 h-8 rounded-xl bg-[#EEF2FF] text-[#635BFF] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-[#F0FDFA] text-[#0F766E] flex items-center justify-center shrink-0">
               <SlidersHorizontal className="w-4 h-4" />
             </div>
             <div>
-              <div className="font-display text-sm font-bold text-[#0A2540]">
+              <div className="font-display text-sm font-bold text-[#09192B]">
                 {showAdvanced ? 'Hide Advanced Details' : 'View Advanced'}
               </div>
               <div className="text-xs text-[#64748B]">
@@ -1754,10 +1759,10 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               </div>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold text-[#0A2540]">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold text-[#09192B]">
             {showAdvanced ? 'Collapse' : 'Expand'}
             <ChevronDown
-              className={`w-4 h-4 text-[#635BFF] transition-transform ${
+              className={`w-4 h-4 text-[#0F766E] transition-transform ${
                 showAdvanced ? 'rotate-180' : ''
               }`}
             />
@@ -1777,7 +1782,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="font-display text-sm font-extrabold text-[#0A2540]">
+                    <h3 className="font-display text-sm font-extrabold text-[#09192B]">
                       Active Protection &amp; Session Telemetry
                     </h3>
                     <p className="font-mono-tabular text-[11px] text-[#64748B] mt-0.5">
@@ -1794,13 +1799,13 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                     </span>
                     <span>
                       Orders:{' '}
-                      <strong className="font-mono-tabular text-[#0A2540]">
+                      <strong className="font-mono-tabular text-[#09192B]">
                         {state.metrics.totalTransactionsCount}
                       </strong>
                     </span>
                     <span>
                       Rescued:{' '}
-                      <strong className="font-mono-tabular text-[#635BFF]">
+                      <strong className="font-mono-tabular text-[#0F766E]">
                         {state.metrics.falseDeclinesRescuedCount}
                       </strong>
                     </span>
@@ -1809,22 +1814,22 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#635BFF]">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#0F766E]">
                       <KeyRound className="w-3.5 h-3.5 shrink-0" />
                       <span>Identity &amp; Cap</span>
                     </div>
-                    <div className="text-xs font-semibold text-[#0A2540]">Ed25519 · RFC 9421</div>
+                    <div className="text-xs font-semibold text-[#09192B]">Ed25519 · RFC 9421</div>
                     <div className="text-[11px] text-[#64748B]">
                       Max {formatEur(activeRules.maxSingleTxCents)} / order
                     </div>
                   </div>
 
                   <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#635BFF]">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#0F766E]">
                       <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                       <span>5-Layer Scam AI</span>
                     </div>
-                    <div className="text-xs font-semibold text-[#0A2540]">
+                    <div className="text-xs font-semibold text-[#09192B]">
                       {state.geminiMode === 'openrouter_free'
                         ? 'OpenRouter Free'
                         : state.geminiMode === 'live_gemini'
@@ -1835,11 +1840,11 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                   </div>
 
                   <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#635BFF]">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#0F766E]">
                       <Store className="w-3.5 h-3.5 shrink-0" />
                       <span>Merchant Intel</span>
                     </div>
-                    <div className="text-xs font-semibold text-[#0A2540]">Stripe KYC + DGA</div>
+                    <div className="text-xs font-semibold text-[#09192B]">Stripe KYC + DGA</div>
                     <div className="text-[11px] text-[#64748B]">Blocks fake &amp; spoofed stores</div>
                   </div>
                 </div>
@@ -1849,10 +1854,10 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[#635BFF] font-mono-tabular text-[10px] font-bold uppercase tracking-wider">
+                    <span className="px-2 py-0.5 rounded-md bg-[#F0FDFA] text-[#0F766E] font-mono-tabular text-[10px] font-bold uppercase tracking-wider">
                       Setup Diagram
                     </span>
-                    <h3 className="font-display text-sm font-extrabold text-[#0A2540]">
+                    <h3 className="font-display text-sm font-extrabold text-[#09192B]">
                       One-Time Setup (Before Your AI Spends €1)
                     </h3>
                   </div>
@@ -1907,17 +1912,17 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                           onClick={() => setActiveSetupStep(node.idx)}
                           className={`w-full text-left rounded-xl p-4 space-y-1 transition-all cursor-pointer ${
                             selected
-                              ? 'border-2 border-[#635BFF] bg-[#EEF2FF]/70 ring-2 ring-[#635BFF]/15'
+                              ? 'border-2 border-[#0F766E] bg-[#F0FDFA]/70 ring-2 ring-[#0F766E]/15'
                               : node.dashed
-                                ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#635BFF]'
-                                : 'border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#635BFF]'
+                                ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#0F766E]'
+                                : 'border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#0F766E]'
                           }`}
                         >
-                          <div className="flex items-center gap-1.5 text-xs font-bold text-[#635BFF]">
+                          <div className="flex items-center gap-1.5 text-xs font-bold text-[#0F766E]">
                             <NodeIcon className="w-4 h-4 shrink-0" />
                             <span>{node.step}</span>
                           </div>
-                          <div className="font-display text-sm font-bold text-[#0A2540]">
+                          <div className="font-display text-sm font-bold text-[#09192B]">
                             {node.title}
                           </div>
                           <div className="text-xs text-[#64748B]">{node.sub}</div>
@@ -1936,7 +1941,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
 
                 <div className="px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-xs text-[#3C4F65]">
                   <div className="flex items-center gap-2.5">
-                    <KeyRound className="w-4 h-4 text-[#635BFF] shrink-0" />
+                    <KeyRound className="w-4 h-4 text-[#0F766E] shrink-0" />
                     <span>
                       {activeSetupStep === 0
                         ? 'Step 1: You choose your hard cap (€180), ask-first threshold (€150), and allowed categories once — no raw card number is ever shared with the AI.'
@@ -1950,7 +1955,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigate(activeSetupStep === 3 ? 'patterns' : 'handshake')}
-                    className="inline-flex items-center gap-1 font-semibold text-[#635BFF] hover:text-[#5046E5] shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:text-[#115E59] shrink-0 cursor-pointer"
                   >
                     {activeSetupStep === 3 ? 'Open Auto-Pay Bills' : 'Open Spending Rules'}
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -1961,7 +1966,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
               {/* C. Deep-Dive Technical Judge Studio Bar */}
               <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 flex flex-wrap items-center justify-between gap-4">
                 <div className="space-y-0.5">
-                  <div className="font-display text-sm font-bold text-[#0A2540]">
+                  <div className="font-display text-sm font-bold text-[#09192B]">
                     Inspect Cryptography &amp; Stripe APIs
                   </div>
                   <div className="text-xs text-[#64748B]">
@@ -1983,7 +1988,7 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
                       key={view}
                       type="button"
                       onClick={() => onNavigate(view)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#635BFF] hover:text-[#635BFF] text-[#0A2540] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#0F766E] hover:text-[#0F766E] text-[#09192B] transition-colors cursor-pointer"
                     >
                       {label}
                       <ArrowRight className="w-3 h-3" />
@@ -1994,6 +1999,54 @@ export const HomeShowcaseView: React.FC<HomeShowcaseViewProps> = ({
             </motion.div>
           )}
         </AnimatePresence>
+      </section>
+
+      {/* 5. WHY EVERY AGENTIC COMPANY EMBEDS SIGNET */}
+      <section className="pt-2 space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="font-display text-xl font-extrabold tracking-tight text-[#09192B]">
+              Built to Power Every Agentic Company
+            </h2>
+            <p className="text-xs text-[#64748B]">
+              Drop Signet between any LLM agent and Stripe — one control plane across every autonomous spend surface.
+            </p>
+          </div>
+          <span className="font-mono-tabular text-[11px] font-semibold text-[#0F766E]">
+            SRHP/1.0 · RFC 9421 · AP2 · Stripe ACP
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            {
+              tag: 'Consumer & Browser Agents',
+              title: 'Safe Autonomous Checkout',
+              body: 'Give shopping assistants scoped Stripe tokens instead of raw cards. Block hidden DOM prompt injections, lookalike stores, and price tampering automatically.',
+            },
+            {
+              tag: 'Enterprise & Procurement Copilots',
+              title: 'Policy-Sealed Spend Governance',
+              body: 'Enforce per-tx caps, daily budgets, and approved vendor lists deterministically — pausing borderline orders in Stripe manual capture for 1-tap Passkey approval.',
+            },
+            {
+              tag: 'Vertical SaaS & API Agents',
+              title: 'Auto-Pay & x402 Drain Protection',
+              body: 'Co-sign recurring vendor rules (+10% buffer), block rogue HTTP 402 wallet drains, and export cryptographic dispute proof on every settled PaymentIntent.',
+            },
+          ].map((item) => (
+            <div
+              key={item.title}
+              className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-2 shadow-2xs"
+            >
+              <span className="inline-block px-2 py-0.5 rounded-md bg-[#F0FDFA] border border-[#CCFBF1] text-[10px] font-bold uppercase tracking-wider text-[#0F766E]">
+                {item.tag}
+              </span>
+              <h3 className="font-display text-sm font-extrabold text-[#09192B]">{item.title}</h3>
+              <p className="text-xs text-[#425466] leading-relaxed">{item.body}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* 6. REALISTIC MOBILE PASSKEY PUSH APPROVAL POPUP (WHEN PAUSED IN REQUIRES_CAPTURE) */}

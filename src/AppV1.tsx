@@ -8,7 +8,6 @@ import {
   Loader2,
   RotateCcw,
   ShieldAlert,
-  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import type { StudioState } from '@shared/types';
@@ -22,6 +21,7 @@ import { HandshakeView } from './components/HandshakeView';
 import { AttackStudioView } from './components/AttackStudioView';
 import { LearnedPatternsView } from './components/LearnedPatternsView';
 import { LedgerAuditView } from './components/LedgerAuditView';
+import { SignetLogo } from './components/SignetLogo';
 
 type NavView = 'home' | 'handshake' | 'attack' | 'patterns' | 'ledger';
 
@@ -135,34 +135,37 @@ export default function AppV1({ onSwitchToV2 }: { onSwitchToV2?: () => void }) {
   // Full-screen, zero-clutter Front Door when on Home Demo
   if (activeView === 'home') {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#0A2540]">
-        <header className="h-16 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] sticky top-0 z-30">
+      <div className="min-h-screen flex flex-col bg-[#F6F9FC] bg-signet-grid text-[#09192B]">
+        <header className="h-16 bg-white/90 backdrop-blur-md border-b border-[#E2E8F0] sticky top-0 z-30">
           <div className="max-w-[1220px] h-full mx-auto px-6 flex items-center justify-between gap-4">
             <button
               type="button"
               onClick={() => setActiveView('home')}
-              className="flex items-center gap-2.5 cursor-pointer"
+              className="flex items-center gap-2.5 cursor-pointer group"
             >
-              <div className="w-8 h-8 rounded-lg bg-[#635BFF] flex items-center justify-center text-white shadow-sm">
-                <ShieldCheck className="w-4 h-4 stroke-[2.2]" />
+              <SignetLogo size={34} className="shrink-0 transition-transform duration-150 group-hover:scale-[1.03]" />
+              <div className="text-left">
+                <div className="font-display text-[17px] font-extrabold tracking-tight text-[#09192B] leading-none">
+                  Signet
+                </div>
+                <div className="text-[10px] font-medium tracking-wide text-[#0F766E] mt-0.5 leading-none">
+                  Trust, sealed before spend.
+                </div>
               </div>
-              <span className="font-display text-[17px] font-extrabold tracking-tight text-[#0A2540]">
-                Signet
-              </span>
             </button>
 
             <div className="flex items-center gap-3 sm:gap-4">
               <div className="hidden md:flex items-center gap-2.5 text-xs font-mono-tabular text-[#64748B]">
                 <span>
                   Stripe{' '}
-                  <strong className="text-[#0A2540] font-semibold">
+                  <strong className="text-[#09192B] font-semibold">
                     {state?.stripeMode === 'live_test_api' ? 'Test API' : 'Sandbox'}
                   </strong>
                 </span>
                 <span className="text-[#CBD5E1]">·</span>
                 <span>
                   AI{' '}
-                  <strong className="text-[#0A2540] font-semibold">
+                  <strong className="text-[#09192B] font-semibold">
                     {state?.geminiMode === 'live_gemini'
                       ? 'Gemini Live'
                       : state?.geminiMode === 'openrouter_free'
@@ -174,10 +177,10 @@ export default function AppV1({ onSwitchToV2 }: { onSwitchToV2?: () => void }) {
               <button
                 type="button"
                 onClick={() => setActiveView('attack')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] text-[#0A2540] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#E2E8F0] bg-white hover:border-[#0D9488] hover:bg-[#F0FDFA] text-[#09192B] transition-colors cursor-pointer"
               >
                 Technical Studio
-                <ArrowRight className="w-3.5 h-3.5 text-[#635BFF]" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#0F766E]" />
               </button>
             </div>
           </div>
@@ -190,7 +193,7 @@ export default function AppV1({ onSwitchToV2 }: { onSwitchToV2?: () => void }) {
             </div>
           ) : !state ? (
             <div className="py-24 flex items-center justify-center gap-2.5 text-sm text-[#64748B]">
-              <Loader2 className="w-4 h-4 animate-spin text-[#635BFF]" />
+              <Loader2 className="w-4 h-4 animate-spin text-[#0F766E]" />
               Loading Signet…
             </div>
           ) : (
@@ -205,25 +208,23 @@ export default function AppV1({ onSwitchToV2 }: { onSwitchToV2?: () => void }) {
     );
   }
 
-  // Full Technical Studio Shell (with Stripe-Ink Navy Navigation Rail)
+  // Full Technical Studio Shell (Obsidian Seal Navigation Rail)
   return (
-    <div className="min-h-screen flex bg-[#F5F7FA] text-[#0A2540]">
-      <aside className="w-[248px] shrink-0 bg-[#0A2540] text-[#F0F4F8] flex flex-col justify-between select-none">
+    <div className="min-h-screen flex bg-[#F6F9FC] text-[#09192B]">
+      <aside className="w-[248px] shrink-0 bg-[#09192B] text-[#F0F6FA] flex flex-col justify-between select-none">
         <div>
           <button
             type="button"
             onClick={() => setActiveView('home')}
             className="w-full h-16 px-5 flex items-center gap-3 border-b border-white/10 text-left hover:bg-white/[0.03] transition-colors cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-lg bg-[#635BFF] flex items-center justify-center text-white shrink-0">
-              <ShieldCheck className="w-4 h-4 stroke-[2.2]" />
-            </div>
+            <SignetLogo size={32} className="shrink-0" />
             <div className="min-w-0">
               <div className="font-display text-[15px] font-bold tracking-tight text-white leading-none">
                 Signet
               </div>
-              <div className="text-[11px] text-[#93A7BE] mt-1 leading-none truncate">
-                Agent Payment Firewall
+              <div className="text-[10.5px] text-[#5EEAD4] mt-1 leading-none truncate">
+                Trust, sealed before spend.
               </div>
             </div>
           </button>
@@ -237,19 +238,19 @@ export default function AppV1({ onSwitchToV2 }: { onSwitchToV2?: () => void }) {
                   type="button"
                   onClick={() => setActiveView(id)}
                   className={`relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13px] font-medium transition-colors duration-150 cursor-pointer ${
-                    active ? 'text-white' : 'text-[#93A7BE] hover:text-white hover:bg-white/[0.04]'
+                    active ? 'text-white' : 'text-[#8FA8BE] hover:text-white hover:bg-white/[0.04]'
                   }`}
                 >
                   {active && (
                     <motion.div
                       layoutId="signet-active-nav"
                       transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                      className="absolute inset-0 rounded-lg bg-white/[0.11] border border-white/[0.08]"
+                      className="absolute inset-0 rounded-lg bg-[#0D9488]/20 border border-[#5EEAD4]/25"
                     />
                   )}
                   <Icon
                     className={`w-4 h-4 shrink-0 relative z-10 ${
-                      active ? 'text-[#A5B4FC]' : 'text-[#7B93AF]'
+                      active ? 'text-[#5EEAD4]' : 'text-[#7B93AF]'
                     }`}
                   />
                   <span className="truncate relative z-10">{label}</span>
@@ -289,9 +290,9 @@ export default function AppV1({ onSwitchToV2 }: { onSwitchToV2?: () => void }) {
         </div>
 
         <div className="p-4 border-t border-white/10 space-y-3">
-          <div className="text-[11px] text-[#93A7BE] space-y-0.5">
-            <div className="font-medium text-[#E2E8F0]">Hack the Transaction</div>
-            <div>Milan Stripe Community · 2026</div>
+          <div className="text-[11px] text-[#8FA8BE] space-y-0.5">
+            <div className="font-semibold text-[#F0F6FA]">Signet Control Plane</div>
+            <div className="text-[#5EEAD4]">Trust, sealed before spend.</div>
             {state?.stripeCustomerId && (
               <div className="font-mono-tabular text-[#7B93AF] truncate pt-0.5">
                 {state.stripeCustomerId}
@@ -312,21 +313,21 @@ export default function AppV1({ onSwitchToV2 }: { onSwitchToV2?: () => void }) {
 
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="h-16 bg-white border-b border-[#E2E8F0] px-7 flex items-center justify-between gap-4 shrink-0">
-          <h1 className="font-display text-[17px] font-bold text-[#0A2540] truncate">
+          <h1 className="font-display text-[17px] font-bold text-[#09192B] truncate">
             {currentNav.title}
           </h1>
 
           <div className="hidden md:flex items-center gap-3 text-xs font-mono-tabular text-[#64748B] whitespace-nowrap shrink-0">
             <span>
               Stripe{' '}
-              <strong className="text-[#0A2540] font-semibold">
+              <strong className="text-[#09192B] font-semibold">
                 {state?.stripeMode === 'live_test_api' ? 'Test API' : 'Sandbox'}
               </strong>
             </span>
             <span className="text-[#CBD5E1]">·</span>
             <span>
               Defense{' '}
-              <strong className="text-[#0A2540] font-semibold">
+              <strong className="text-[#09192B] font-semibold">
                 {state?.geminiMode === 'openrouter_free'
                   ? 'OpenRouter Free'
                   : state?.geminiMode === 'live_gemini'
@@ -340,7 +341,7 @@ export default function AppV1({ onSwitchToV2 }: { onSwitchToV2?: () => void }) {
             <button
               type="button"
               onClick={() => setActiveView(activeView === 'attack' ? 'handshake' : 'attack')}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#635BFF] hover:bg-[#5046E5] text-white transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
               {activeView === 'attack' ? 'New Handshake' : 'Open Attack Studio'}
             </button>
@@ -354,7 +355,7 @@ export default function AppV1({ onSwitchToV2 }: { onSwitchToV2?: () => void }) {
             </div>
           ) : !state ? (
             <div className="py-24 flex items-center justify-center gap-2.5 text-sm text-[#64748B]">
-              <Loader2 className="w-4 h-4 animate-spin text-[#635BFF]" />
+              <Loader2 className="w-4 h-4 animate-spin text-[#0F766E]" />
               Hydrating Signet Studio…
             </div>
           ) : (

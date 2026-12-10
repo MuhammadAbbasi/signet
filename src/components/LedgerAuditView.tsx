@@ -141,13 +141,13 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
             label: 'Recurring Auto-Approvals',
             value: String(state.metrics.recurringAutoApprovalsSettledCount),
             detail: 'Co-signed standing rules settled',
-            color: 'text-[#635BFF]',
+            color: 'text-[#0F766E]',
           },
           {
             label: 'Active Handshakes',
             value: String(state.metrics.activeHandshakesCount),
             detail: `${state.metrics.totalTransactionsCount} total traces logged`,
-            color: 'text-[#0A2540]',
+            color: 'text-[#09192B]',
           },
         ].map((item) => (
           <div key={item.label} className="px-5 py-4">
@@ -176,8 +176,8 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
             onClick={() => setSubTab(key)}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 cursor-pointer ${
               subTab === key
-                ? 'bg-white text-[#0A2540] shadow-[0_1px_2px_rgba(10,37,64,0.08)]'
-                : 'text-[#3C4F65] hover:text-[#0A2540]'
+                ? 'bg-white text-[#09192B] shadow-[0_1px_2px_rgba(9,25,43,0.08)]'
+                : 'text-[#3C4F65] hover:text-[#09192B]'
             }`}
           >
             {label}
@@ -196,7 +196,7 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search merchant, item, or pi_… ID"
-                className="w-full pl-9 pr-3 py-2 text-xs border border-[#E2E8F0] rounded-lg text-[#0A2540]"
+                className="w-full pl-9 pr-3 py-2 text-xs border border-[#E2E8F0] rounded-lg text-[#09192B]"
               />
             </div>
 
@@ -215,7 +215,7 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
                   type="button"
                   onClick={() => setStatusFilter(k)}
                   className={`px-2.5 py-1.5 rounded-md text-xs font-medium cursor-pointer ${
-                    statusFilter === k ? 'bg-white text-[#0A2540]' : 'text-[#64748B]'
+                    statusFilter === k ? 'bg-white text-[#09192B]' : 'text-[#64748B]'
                   }`}
                 >
                   {label}
@@ -262,7 +262,7 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
                             : 'Unknown Bot'}
                       </td>
                       <td className="py-3 pr-3">
-                        <div className="font-medium text-[#0A2540]">{tx.finalPayee}</div>
+                        <div className="font-medium text-[#09192B]">{tx.finalPayee}</div>
                         <div className="text-xs text-[#64748B] truncate max-w-xs">
                           {tx.itemTitle}
                         </div>
@@ -291,7 +291,7 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
                                   : 'Blocked'}
                         </span>
                       </td>
-                      <td className="py-3 text-right font-mono-tabular text-xs font-semibold text-[#0A2540]">
+                      <td className="py-3 text-right font-mono-tabular text-xs font-semibold text-[#09192B]">
                         {formatEur(tx.finalAttemptedCents)}
                       </td>
                     </tr>
@@ -325,11 +325,11 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
                     onClick={() => setSelectedHandshake(hs)}
                     className="hover:bg-[#F5F7FA] cursor-pointer transition-colors duration-100"
                   >
-                    <td className="py-3 pr-3 font-mono-tabular text-xs font-semibold text-[#0A2540]">
+                    <td className="py-3 pr-3 font-mono-tabular text-xs font-semibold text-[#09192B]">
                       {hs.id}
                     </td>
                     <td className="py-3 pr-3">
-                      <div className="font-medium text-[#0A2540]">{hs.agentDisplayName}</div>
+                      <div className="font-medium text-[#09192B]">{hs.agentDisplayName}</div>
                       <div className="text-xs text-[#64748B]">Principal: {hs.humanPrincipal}</div>
                     </td>
                     <td className="py-3 pr-3 font-mono-tabular text-xs text-[#64748B]">
@@ -366,7 +366,7 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
       {subTab === 'policy' && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           <section className="xl:col-span-5 bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-5">
-            <h3 className="font-display text-[15px] font-bold text-[#0A2540] border-b border-[#E2E8F0] pb-3.5">
+            <h3 className="font-display text-[15px] font-bold text-[#09192B] border-b border-[#E2E8F0] pb-3.5">
               Global Routing &amp; Firewall Policy
             </h3>
 
@@ -393,14 +393,14 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
                   className="flex items-start justify-between gap-4 py-3.5 first:pt-0 cursor-pointer"
                 >
                   <div>
-                    <div className="text-xs font-semibold text-[#0A2540]">{item.title}</div>
+                    <div className="text-xs font-semibold text-[#09192B]">{item.title}</div>
                     <div className="text-xs text-[#64748B] mt-0.5 leading-relaxed">{item.desc}</div>
                   </div>
                   <input
                     type="checkbox"
                     checked={state.routingPolicy[item.key]}
                     onChange={(e) => handlePolicyToggle({ [item.key]: e.target.checked })}
-                    className="mt-1 accent-[#635BFF] w-4 h-4 shrink-0"
+                    className="mt-1 accent-[#0F766E] w-4 h-4 shrink-0"
                   />
                 </label>
               ))}
@@ -408,7 +408,7 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
 
             <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-semibold text-[#0A2540]">
+                <div className="text-xs font-semibold text-[#09192B]">
                   Semantic Firewall Sensitivity
                 </div>
                 <div className="text-xs text-[#64748B] mt-0.5">
@@ -423,7 +423,7 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
                     onClick={() => handlePolicyToggle({ semanticFirewallSensitivity: mode })}
                     className={`px-3 py-1.5 rounded-md text-xs font-medium capitalize cursor-pointer ${
                       state.routingPolicy.semanticFirewallSensitivity === mode
-                        ? 'bg-white text-[#0A2540]'
+                        ? 'bg-white text-[#09192B]'
                         : 'text-[#64748B]'
                     }`}
                   >
@@ -438,8 +438,8 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
           <section className="xl:col-span-7 bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
               <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-[#635BFF]" />
-                <h3 className="font-display text-[15px] font-bold text-[#0A2540]">
+                <Shield className="w-4 h-4 text-[#0F766E]" />
+                <h3 className="font-display text-[15px] font-bold text-[#09192B]">
                   Generated Stripe Radar Custom Rules (Live DSL)
                 </h3>
               </div>
@@ -452,17 +452,17 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
               {radarRules.map((rule) => (
                 <div key={rule.id} className="py-4 first:pt-0 last:pb-0 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#0A2540]">{rule.title}</span>
+                    <span className="text-xs font-semibold text-[#09192B]">{rule.title}</span>
                     <button
                       type="button"
                       onClick={() => handleCopyDsl(rule)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#635BFF] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#0F766E] hover:underline cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5" />
                       {copiedRuleId === rule.id ? 'Copied' : 'Copy DSL'}
                     </button>
                   </div>
-                  <pre className="p-3 rounded-lg bg-[#0A2540] text-[#E2E8F0] text-xs font-mono-tabular whitespace-pre-wrap break-all leading-relaxed">
+                  <pre className="p-3 rounded-lg bg-[#09192B] text-[#E2E8F0] text-xs font-mono-tabular whitespace-pre-wrap break-all leading-relaxed">
                     {rule.dsl}
                   </pre>
                   <p className="text-xs text-[#64748B]">{rule.rationale}</p>
@@ -479,14 +479,14 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Radio className="w-4 h-4 text-[#635BFF]" />
-                <h3 className="font-display text-[15px] font-bold text-[#0A2540]">
+                <Radio className="w-4 h-4 text-[#0F766E]" />
+                <h3 className="font-display text-[15px] font-bold text-[#09192B]">
                   Live Stripe Webhook Receiver (POST /api/webhooks/stripe)
                 </h3>
               </div>
               <p className="text-xs text-[#64748B]">
                 Receives real events forwarded via Stripe CLI with{' '}
-                <code className="font-mono-tabular text-[#0A2540]">
+                <code className="font-mono-tabular text-[#09192B]">
                   stripe.webhooks.constructEvent
                 </code>{' '}
                 signature verification.
@@ -505,14 +505,14 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-lg bg-[#0A2540] text-[#E2E8F0]">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-lg bg-[#09192B] text-[#E2E8F0]">
             <code className="text-xs font-mono-tabular break-all">
               stripe listen --forward-to localhost:3000/api/webhooks/stripe
             </code>
             <button
               type="button"
               onClick={handleCopyWebhookCmd}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#A5B4FC] hover:text-white shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#5EEAD4] hover:text-white shrink-0 cursor-pointer"
             >
               <Copy className="w-3.5 h-3.5" />
               {copiedWebhookCmd ? 'Copied' : 'Copy CLI Command'}
@@ -541,10 +541,10 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
                       <td className="py-3 pr-3 font-mono-tabular text-xs text-[#64748B] whitespace-nowrap">
                         {formatDateTime(evt.receivedAt)}
                       </td>
-                      <td className="py-3 pr-3 font-mono-tabular text-xs font-semibold text-[#635BFF]">
+                      <td className="py-3 pr-3 font-mono-tabular text-xs font-semibold text-[#0F766E]">
                         {evt.type}
                       </td>
-                      <td className="py-3 pr-3 font-mono-tabular text-xs text-[#0A2540]">
+                      <td className="py-3 pr-3 font-mono-tabular text-xs text-[#09192B]">
                         {evt.paymentIntentId ?? '—'}
                       </td>
                       <td className="py-3 pr-3 font-mono-tabular text-xs">
@@ -568,11 +568,11 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
 
       {/* Slide-Over Detail Drawer: Transaction Forensic Trace + Dispute Evidence */}
       {selectedTx && (
-        <div className="fixed inset-0 z-50 bg-[#0A2540]/35 flex justify-end">
-          <div className="w-full max-w-2xl bg-white h-full overflow-y-auto shadow-[-8px_0_28px_rgba(10,37,64,0.14)] p-6 space-y-5">
+        <div className="fixed inset-0 z-50 bg-[#09192B]/35 flex justify-end">
+          <div className="w-full max-w-2xl bg-white h-full overflow-y-auto shadow-[-8px_0_28px_rgba(9,25,43,0.14)] p-6 space-y-5">
             <div className="flex items-start justify-between border-b border-[#E2E8F0] pb-4">
               <div>
-                <h3 className="font-display text-base font-bold text-[#0A2540]">
+                <h3 className="font-display text-base font-bold text-[#09192B]">
                   Transaction Forensic Trace · {selectedTx.id}
                 </h3>
                 <p className="text-xs font-mono-tabular text-[#64748B] mt-1">
@@ -583,7 +583,7 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
               <button
                 type="button"
                 onClick={() => setSelectedTx(null)}
-                className="text-[#64748B] hover:text-[#0A2540] cursor-pointer"
+                className="text-[#64748B] hover:text-[#09192B] cursor-pointer"
                 aria-label="Close drawer"
               >
                 <X className="w-5 h-5" />
@@ -601,7 +601,7 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
                       href={`https://dashboard.stripe.com/test/payments/${selectedTx.stage4.paymentIntentId}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-mono-tabular font-medium text-[#635BFF] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-mono-tabular font-medium text-[#0F766E] hover:underline"
                     >
                       View {selectedTx.stage4.paymentIntentId} in Stripe Dashboard
                       <ExternalLink className="w-3 h-3" />
@@ -611,7 +611,7 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
               <button
                 type="button"
                 onClick={() => handleExportDisputeBundle(selectedTx.id)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#635BFF] hover:bg-[#5046E5] text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 Export Dispute Evidence
@@ -628,7 +628,7 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
                   <button
                     type="button"
                     onClick={() => handleDownloadDisputeJson(disputeBundle)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#635BFF] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#0F766E] hover:underline cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     Download .json
@@ -639,7 +639,7 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
             )}
 
             <div className="space-y-2">
-              <div className="text-xs font-semibold text-[#0A2540]">Complete 4-Stage JSON Trace</div>
+              <div className="text-xs font-semibold text-[#09192B]">Complete 4-Stage JSON Trace</div>
               <JsonBlock data={selectedTx} maxHeightClass="max-h-[420px]" />
             </div>
           </div>
@@ -648,11 +648,11 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
 
       {/* Slide-Over Detail Drawer: Handshake Cryptographic Transcript */}
       {selectedHandshake && (
-        <div className="fixed inset-0 z-50 bg-[#0A2540]/35 flex justify-end">
-          <div className="w-full max-w-2xl bg-white h-full overflow-y-auto shadow-[-8px_0_28px_rgba(10,37,64,0.14)] p-6 space-y-5">
+        <div className="fixed inset-0 z-50 bg-[#09192B]/35 flex justify-end">
+          <div className="w-full max-w-2xl bg-white h-full overflow-y-auto shadow-[-8px_0_28px_rgba(9,25,43,0.14)] p-6 space-y-5">
             <div className="flex items-start justify-between border-b border-[#E2E8F0] pb-4">
               <div>
-                <h3 className="font-display text-base font-bold text-[#0A2540]">
+                <h3 className="font-display text-base font-bold text-[#09192B]">
                   SRHP/1.0 Handshake Transcript · {selectedHandshake.id}
                 </h3>
                 <p className="text-xs font-mono-tabular text-[#64748B] mt-1">
@@ -662,7 +662,7 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
               <button
                 type="button"
                 onClick={() => setSelectedHandshake(null)}
-                className="text-[#64748B] hover:text-[#0A2540] cursor-pointer"
+                className="text-[#64748B] hover:text-[#09192B] cursor-pointer"
                 aria-label="Close drawer"
               >
                 <X className="w-5 h-5" />
@@ -682,7 +682,7 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
               </div>
             )}
 
-            <div className="p-4 rounded-xl bg-[#0A2540] text-[#E2E8F0] text-xs font-mono-tabular space-y-1.5">
+            <div className="p-4 rounded-xl bg-[#09192B] text-[#E2E8F0] text-xs font-mono-tabular space-y-1.5">
               <div>Nonce: {selectedHandshake.nonce}</div>
               <div>Rules Hash: {selectedHandshake.rulesHash}</div>
               <div>Human Sig: {selectedHandshake.humanSignature}</div>
@@ -693,12 +693,12 @@ export const LedgerAuditView: React.FC<LedgerAuditViewProps> = ({ state, onState
             </div>
 
             <div className="space-y-2.5">
-              <div className="text-xs font-semibold text-[#0A2540]">Append-Only Audit Timeline</div>
+              <div className="text-xs font-semibold text-[#09192B]">Append-Only Audit Timeline</div>
               <ol className="divide-y divide-[#E2E8F0] border-t border-b border-[#E2E8F0]">
                 {selectedHandshake.auditEvents.map((evt) => (
                   <li key={evt.id} className="py-3 text-xs space-y-1">
                     <div className="flex items-center justify-between font-mono-tabular">
-                      <span className="font-semibold text-[#635BFF]">{evt.type}</span>
+                      <span className="font-semibold text-[#0F766E]">{evt.type}</span>
                       <span className="text-[#64748B]">{formatDateTime(evt.timestamp)}</span>
                     </div>
                     <p className="text-[#3C4F65]">{evt.summary}</p>

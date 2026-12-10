@@ -45,7 +45,7 @@ export const StepUpPhonePrompt: React.FC<StepUpPhonePromptProps> = ({
           {/* Simulated Phone Push Notification Top Bar */}
           <div className="px-4 py-2.5 bg-[#FFFBEB] border-b border-[#FDE68A] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-[11px] font-bold text-[#92400E]">
-              <span className="w-5 h-5 rounded-md bg-[#635BFF] text-white flex items-center justify-center">
+              <span className="w-5 h-5 rounded-md bg-gradient-to-br from-[#09192B] to-[#0D9488] text-white flex items-center justify-center">
                 <Smartphone className="w-3 h-3" />
               </span>
               <span>Signet Passkey Push</span>

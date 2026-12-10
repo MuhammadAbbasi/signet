@@ -106,7 +106,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
       {/* Action Header Bar */}
       <section className="bg-white border border-[#E2E8F0] rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="max-w-2xl">
-          <h2 className="font-display text-[17px] font-bold text-[#0A2540]">
+          <h2 className="font-display text-[17px] font-bold text-[#09192B]">
             Auto-Pay Recurring Bills
           </h2>
           <p className="text-[13px] text-[#3C4F65] mt-1 leading-relaxed">
@@ -118,7 +118,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
           <button
             type="button"
             onClick={() => setShowAddForm((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F5F7FA] text-[#0A2540] transition-colors duration-150 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F5F7FA] text-[#09192B] transition-colors duration-150 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             Add Historical Charge
@@ -127,7 +127,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
             type="button"
             onClick={handleScan}
             disabled={isScanning}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[#635BFF] hover:bg-[#5046E5] text-white transition-colors duration-150 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white transition-colors duration-150 disabled:opacity-60 cursor-pointer"
           >
             {isScanning ? (
               <>
@@ -151,13 +151,13 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
           className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-sm font-bold text-[#0A2540]">
+            <h3 className="font-display text-sm font-bold text-[#09192B]">
               Append Simulated Historical Charge (Pre-filled for 3rd Linear Software Renewal)
             </h3>
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
-              className="text-[#64748B] hover:text-[#0A2540] cursor-pointer"
+              className="text-[#64748B] hover:text-[#09192B] cursor-pointer"
               aria-label="Close form"
             >
               <X className="w-4 h-4" />
@@ -170,7 +170,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
                 type="text"
                 value={merchantName}
                 onChange={(e) => setMerchantName(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-lg text-[#0A2540]"
+                className="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-lg text-[#09192B]"
                 required
               />
             </div>
@@ -179,7 +179,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
               <select
                 value={merchantCategory}
                 onChange={(e) => setMerchantCategory(e.target.value as MerchantCategory)}
-                className="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-lg bg-white text-[#0A2540]"
+                className="w-full px-3 py-2 text-xs border border-[#E2E8F0] rounded-lg bg-white text-[#09192B]"
               >
                 {ALLOWED_CATEGORY_OPTIONS.map((c) => (
                   <option key={c} value={c}>
@@ -195,7 +195,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
                 step="0.01"
                 value={amountEur}
                 onChange={(e) => setAmountEur(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono-tabular border border-[#E2E8F0] rounded-lg text-[#0A2540]"
+                className="w-full px-3 py-2 text-xs font-mono-tabular border border-[#E2E8F0] rounded-lg text-[#09192B]"
                 required
               />
             </div>
@@ -205,7 +205,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
                 type="date"
                 value={chargeDate}
                 onChange={(e) => setChargeDate(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono-tabular border border-[#E2E8F0] rounded-lg text-[#0A2540]"
+                className="w-full px-3 py-2 text-xs font-mono-tabular border border-[#E2E8F0] rounded-lg text-[#09192B]"
                 required
               />
             </div>
@@ -213,7 +213,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
           <div className="flex justify-end">
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0A2540] hover:bg-[#123152] text-white cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#09192B] hover:bg-[#123152] text-white cursor-pointer"
             >
               Append to Stripe History
             </button>
@@ -234,8 +234,8 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
           <section className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#635BFF]" />
-                <h3 className="font-display text-[15px] font-bold text-[#0A2540]">
+                <Sparkles className="w-4 h-4 text-[#0F766E]" />
+                <h3 className="font-display text-[15px] font-bold text-[#09192B]">
                   Suggested Auto-Pay Bills
                 </h3>
               </div>
@@ -246,7 +246,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
 
             {pendingProposals.length === 0 ? (
               <p className="text-[13px] text-[#64748B] py-6 text-center">
-                Run <strong className="text-[#0A2540]">Scan Payment History</strong> to detect recurring merchant habits and generate co-signable proposals.
+                Run <strong className="text-[#09192B]">Scan Payment History</strong> to detect recurring merchant habits and generate co-signable proposals.
               </p>
             ) : (
               <div className="divide-y divide-[#E2E8F0]">
@@ -254,7 +254,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
                   <div key={prop.id} className="py-4 first:pt-0 last:pb-0 space-y-2.5">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <div className="text-sm font-semibold text-[#0A2540]">
+                        <div className="text-sm font-semibold text-[#09192B]">
                           {prop.merchantName}
                         </div>
                         <div className="text-xs font-mono-tabular text-[#64748B] mt-0.5">
@@ -263,7 +263,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <div className="text-xs font-mono-tabular font-bold text-[#635BFF]">
+                        <div className="text-xs font-mono-tabular font-bold text-[#0F766E]">
                           Ceiling {formatEur(prop.recommendedMaxCents)}
                         </div>
                         <div className="text-[11px] text-[#64748B]">+10% buffer</div>
@@ -284,7 +284,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
                           type="button"
                           disabled={decidingId === prop.id}
                           onClick={() => handleDecide(prop.id, 'dismiss')}
-                          className="px-2.5 py-1.5 text-xs font-medium text-[#64748B] hover:text-[#0A2540] cursor-pointer"
+                          className="px-2.5 py-1.5 text-xs font-medium text-[#64748B] hover:text-[#09192B] cursor-pointer"
                         >
                           Dismiss
                         </button>
@@ -292,7 +292,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
                           type="button"
                           disabled={decidingId === prop.id}
                           onClick={() => handleDecide(prop.id, 'approve')}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#635BFF] hover:bg-[#5046E5] text-white transition-colors duration-150 cursor-pointer disabled:opacity-60"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white transition-colors duration-150 cursor-pointer disabled:opacity-60"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Approve &amp; Co-Sign Rule
@@ -310,7 +310,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#15803D]" />
-                <h3 className="font-display text-[15px] font-bold text-[#0A2540]">
+                <h3 className="font-display text-[15px] font-bold text-[#09192B]">
                   Approved Auto-Pay Rules
                 </h3>
               </div>
@@ -322,7 +322,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
             {activeStandingRules.length === 0 ? (
               <p className="text-[13px] text-[#64748B] py-4">
                 No standing rules co-signed yet. Approving a proposal records a{' '}
-                <code className="font-mono-tabular text-xs text-[#0A2540]">
+                <code className="font-mono-tabular text-xs text-[#09192B]">
                   RULE_AMENDMENT_COSIGNED
                 </code>{' '}
                 event in the Handshake Audit Log.
@@ -335,7 +335,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
                     className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-[#0A2540]">
+                      <div className="text-xs font-semibold text-[#09192B]">
                         {rule.merchantName}
                       </div>
                       <div className="font-mono-tabular text-[11px] text-[#64748B] truncate mt-0.5">
@@ -362,7 +362,7 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
         <section className="xl:col-span-6 bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
             <div>
-              <h3 className="font-display text-[15px] font-bold text-[#0A2540]">
+              <h3 className="font-display text-[15px] font-bold text-[#09192B]">
                 Past Stripe Charges
               </h3>
               <p className="text-xs text-[#64748B] mt-0.5">
@@ -391,12 +391,12 @@ export const LearnedPatternsView: React.FC<LearnedPatternsViewProps> = ({
                     <td className="py-2.5 pr-3 font-mono-tabular text-xs text-[#64748B] whitespace-nowrap">
                       {rec.date}
                     </td>
-                    <td className="py-2.5 pr-3 font-medium text-[#0A2540]">{rec.merchantName}</td>
+                    <td className="py-2.5 pr-3 font-medium text-[#09192B]">{rec.merchantName}</td>
                     <td className="py-2.5 pr-3 text-xs text-[#3C4F65]">{rec.merchantCategory}</td>
                     <td className="py-2.5 pr-3 font-mono-tabular text-xs text-[#64748B]">
                       {rec.stripePaymentIntentId}
                     </td>
-                    <td className="py-2.5 text-right font-mono-tabular text-xs font-semibold text-[#0A2540]">
+                    <td className="py-2.5 text-right font-mono-tabular text-xs font-semibold text-[#09192B]">
                       {formatEur(rec.amountCents)}
                     </td>
                   </tr>

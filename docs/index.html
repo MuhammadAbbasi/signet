@@ -3,10 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Signet — Zero-Trust Payment Firewall for AI Agents on Stripe</title>
+    <link rel="icon" type="image/svg+xml" href="./signet-logo.svg" />
+    <title>Signet — Trust, Sealed Before Spend | Payment Control Plane for AI Agents</title>
     <meta
       name="description"
-      content="Let AI agents shop and pay on Stripe without risking stolen cards, hidden prompt-injection scams, or false declines."
+      content="Signet is the zero-trust payment firewall every agentic company embeds before its AI touches money — cryptographic rules, 5-layer prompt & merchant defense, and Stripe manual-capture Passkey holds."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,15 +17,17 @@
     />
     <style>
       :root {
-        --bg: #f7f9fc;
+        --bg: #f6f9fc;
         --surface: #ffffff;
-        --ink: #0a2540;
-        --body: #425466;
+        --ink: #09192b;
+        --body: #334e68;
         --muted: #64748b;
         --border: #e2e8f0;
-        --indigo: #635bff;
-        --indigo-dark: #4f46e5;
-        --indigo-soft: #eef2ff;
+        --teal: #0f766e;
+        --teal-dark: #115e59;
+        --teal-bright: #0d9488;
+        --teal-soft: #f0fdfa;
+        --teal-border: #99f6e4;
         --green: #15803d;
         --green-bg: #f0fdf4;
         --amber: #b45309;
@@ -76,7 +79,7 @@
         position: sticky;
         top: 0;
         z-index: 40;
-        height: 64px;
+        height: 68px;
         background: rgba(255, 255, 255, 0.92);
         backdrop-filter: blur(12px);
         border-bottom: 1px solid var(--border);
@@ -93,23 +96,24 @@
       .brand {
         display: inline-flex;
         align-items: center;
-        gap: 10px;
+        gap: 11px;
         text-decoration: none;
         color: var(--ink);
+      }
+
+      .brand-title {
         font-family: 'Plus Jakarta Sans', sans-serif;
         font-weight: 800;
         font-size: 18px;
+        line-height: 1;
       }
 
-      .brand-mark {
-        width: 32px;
-        height: 32px;
-        border-radius: 9px;
-        background: var(--indigo);
-        display: grid;
-        place-items: center;
-        color: #fff;
-        box-shadow: 0 6px 16px -4px rgba(99, 91, 255, 0.5);
+      .brand-motto {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--teal);
+        margin-top: 3px;
+        line-height: 1;
       }
 
       .nav-links {
@@ -127,7 +131,7 @@
       }
 
       .nav-links a:hover {
-        color: var(--indigo);
+        color: var(--teal);
       }
 
       .btn {
@@ -147,13 +151,13 @@
       }
 
       .btn-primary {
-        background: var(--indigo);
+        background: linear-gradient(135deg, #09192b 0%, #0f4c5c 55%, #0f766e 100%);
         color: #fff !important;
-        box-shadow: 0 10px 24px -8px rgba(99, 91, 255, 0.6);
+        box-shadow: 0 12px 26px -10px rgba(15, 118, 110, 0.55);
       }
 
       .btn-primary:hover {
-        background: var(--indigo-dark);
+        filter: brightness(1.08);
         transform: translateY(-1px);
       }
 
@@ -164,18 +168,19 @@
       }
 
       .btn-secondary:hover {
-        border-color: var(--indigo);
-        color: var(--indigo) !important;
+        border-color: var(--teal-bright);
+        background: var(--teal-soft);
+        color: var(--teal) !important;
       }
 
-      /* Hero */
+      /* Hero with Subtle Precision Grid */
       .hero {
-        padding: 64px 0 48px;
-        background: radial-gradient(
-          900px 420px at 50% -10%,
-          rgba(99, 91, 255, 0.1),
-          transparent 70%
-        );
+        padding: 68px 0 52px;
+        background-image:
+          radial-gradient(960px 420px at 50% -12%, rgba(13, 148, 136, 0.11), transparent 70%),
+          linear-gradient(to right, rgba(9, 25, 43, 0.035) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(9, 25, 43, 0.035) 1px, transparent 1px);
+        background-size: 100% 100%, 42px 42px, 42px 42px;
       }
 
       .hero-inner {
@@ -190,31 +195,33 @@
         gap: 8px;
         padding: 6px 14px;
         border-radius: 999px;
-        background: var(--indigo-soft);
-        border: 1px solid #c7d2fe;
-        color: var(--indigo-dark);
+        background: var(--teal-soft);
+        border: 1px solid var(--teal-border);
+        color: var(--teal);
         font-size: 11px;
         font-weight: 700;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.07em;
         text-transform: uppercase;
         margin-bottom: 20px;
       }
 
       .hero h1 {
-        font-size: clamp(34px, 5vw, 54px);
-        line-height: 1.06;
+        font-size: clamp(38px, 5.4vw, 60px);
+        line-height: 1.04;
         color: var(--ink);
         margin-bottom: 18px;
       }
 
       .hero h1 span {
-        color: var(--indigo);
+        background: linear-gradient(120deg, #09192b 0%, #0f766e 60%, #0d9488 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
       }
 
       .hero p {
         font-size: 17px;
         color: var(--body);
-        max-width: 640px;
+        max-width: 650px;
         margin: 0 auto 28px;
       }
 
@@ -223,7 +230,7 @@
         flex-wrap: wrap;
         justify-content: center;
         gap: 12px;
-        margin-bottom: 42px;
+        margin-bottom: 44px;
       }
 
       /* Browser Showcase Frame */
@@ -232,7 +239,7 @@
         border: 1px solid var(--border);
         border-radius: 20px;
         overflow: hidden;
-        box-shadow: 0 28px 64px -24px rgba(10, 37, 64, 0.18);
+        box-shadow: 0 28px 64px -24px rgba(9, 25, 43, 0.2);
       }
 
       .browser-bar {
@@ -296,7 +303,7 @@
         margin: 6px 0 0;
         font-size: 14px;
         color: var(--muted);
-        max-width: 560px;
+        max-width: 580px;
       }
 
       /* Architecture Flow Card */
@@ -305,12 +312,12 @@
         border: 1px solid var(--border);
         border-radius: 20px;
         padding: 28px;
-        box-shadow: 0 12px 32px -18px rgba(10, 37, 64, 0.08);
+        box-shadow: 0 12px 32px -18px rgba(9, 25, 43, 0.08);
       }
 
       .flow-grid {
         display: grid;
-        grid-template-columns: 1fr 28px 1fr 28px 1.2fr 36px 1.4fr;
+        grid-template-columns: 1fr 28px 1fr 28px 1.25fr 36px 1.4fr;
         align-items: center;
         gap: 10px;
       }
@@ -323,10 +330,10 @@
       }
 
       .flow-box.core {
-        background: linear-gradient(135deg, #635bff, #4f46e5);
+        background: linear-gradient(135deg, #09192b 0%, #0f4c5c 55%, #0d9488 100%);
         color: #fff;
         border-color: transparent;
-        box-shadow: 0 16px 32px -12px rgba(99, 91, 255, 0.55);
+        box-shadow: 0 16px 32px -12px rgba(15, 118, 110, 0.5);
       }
 
       .flow-box .step {
@@ -334,12 +341,12 @@
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        color: var(--indigo);
+        color: var(--teal);
         margin-bottom: 4px;
       }
 
       .flow-box.core .step {
-        color: #c7d2fe;
+        color: #5eead4;
       }
 
       .flow-box h3 {
@@ -354,7 +361,7 @@
       }
 
       .flow-box.core p {
-        color: rgba(255, 255, 255, 0.85);
+        color: rgba(255, 255, 255, 0.86);
       }
 
       .arrow {
@@ -418,8 +425,9 @@
         display: inline-block;
         padding: 3px 9px;
         border-radius: 6px;
-        background: var(--indigo-soft);
-        color: var(--indigo-dark);
+        background: var(--teal-soft);
+        border: 1px solid #ccfbf1;
+        color: var(--teal);
         font-size: 11px;
         font-weight: 700;
         margin-bottom: 12px;
@@ -454,7 +462,7 @@
       .layer-num {
         font-size: 11px;
         font-weight: 700;
-        color: var(--indigo);
+        color: var(--teal);
         margin-bottom: 6px;
       }
 
@@ -482,7 +490,7 @@
         border-radius: 18px;
         overflow: hidden;
         border: 1px solid var(--border);
-        box-shadow: 0 18px 42px -20px rgba(10, 37, 64, 0.16);
+        box-shadow: 0 18px 42px -20px rgba(9, 25, 43, 0.16);
       }
 
       .linkedin-preview img {
@@ -499,7 +507,7 @@
         color: var(--ink);
         white-space: pre-wrap;
         line-height: 1.55;
-        max-height: 300px;
+        max-height: 310px;
         overflow-y: auto;
       }
 
@@ -556,19 +564,17 @@
     <header>
       <div class="container nav-inner">
         <a class="brand" href="#">
-          <span class="brand-mark" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-          </span>
-          Signet
+          <img src="./signet-logo.svg" alt="Signet Logo" width="34" height="34" />
+          <div>
+            <div class="brand-title">Signet</div>
+            <div class="brand-motto">Trust, sealed before spend.</div>
+          </div>
         </a>
 
         <nav class="nav-links">
-          <a class="hide-sm" href="#how-it-works">Architecture</a>
-          <a class="hide-sm" href="#defense">5-Layer Defense</a>
-          <a class="hide-sm" href="#linkedin-kit">LinkedIn Kit</a>
+          <a class="hide-sm" href="#how-it-works">Control Plane</a>
+          <a class="hide-sm" href="#every-stack">For Agentic Companies</a>
+          <a class="hide-sm" href="#linkedin-kit">Launch Kit</a>
           <a class="btn btn-secondary" href="https://github.com/realMoai/signet" target="_blank" rel="noreferrer">
             GitHub
           </a>
@@ -584,21 +590,21 @@
       <section class="hero">
         <div class="container">
           <div class="hero-inner">
-            <div class="eyebrow">Hack the Transaction · Milan Stripe Community</div>
+            <div class="eyebrow">The Payment Control Plane for AI Agents</div>
             <h1>
-              Zero-Trust Payment Firewall for <span>AI Agents on Stripe</span>
+              <span>Trust, sealed before spend.</span>
             </h1>
             <p>
-              Authentication does not equal intent. Signet enforces cryptographic spending rules,
-              5-layer prompt-injection &amp; merchant defense, and Stripe manual-capture Passkey
-              holds so AI agents can shop safely — with zero stolen cards and zero false declines.
+              Every agentic company needs a cryptographic boundary before its AI touches money.
+              Embed Signet between your agent and Stripe to enforce spending rules, block hidden
+              webpage scams, and settle with zero false declines.
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="https://signet-eight-eta.vercel.app" target="_blank" rel="noreferrer">
-                Launch Live Interactive Demo →
+                Launch Live Interactive Prototype →
               </a>
               <a class="btn btn-secondary" href="https://github.com/realMoai/signet" target="_blank" rel="noreferrer">
-                Inspect Source Code
+                Inspect Architecture
               </a>
             </div>
           </div>
@@ -607,7 +613,7 @@
             <div class="browser-bar">
               <div class="dots"><span></span><span></span><span></span></div>
               <div class="url-pill mono">https://signet-eight-eta.vercel.app</div>
-              <div class="mono" style="font-size: 11px; color: #15803d; font-weight: 600">
+              <div class="mono" style="font-size: 11px; color: #0f766e; font-weight: 600">
                 ● Live Prototype Recording
               </div>
             </div>
@@ -624,13 +630,13 @@
         <div class="container">
           <div class="section-head">
             <div>
-              <h2>How Signet Protects Every AI Purchase</h2>
+              <h2>One Control Plane Between Any Agent and Stripe</h2>
               <p>
-                Set your boundaries once in Your Approved List, co-sign a scoped Stripe token, and
-                let Signet decide allow, pause, or block before funds move.
+                Authentication alone does not equal intent. Signet verifies who the agent is, seals
+                what the human authorized, and inspects the live checkout payload before funds move.
               </p>
             </div>
-            <span class="mono" style="font-size: 12px; color: var(--indigo); font-weight: 600">
+            <span class="mono" style="font-size: 12px; color: var(--teal); font-weight: 600">
               SRHP/1.0 · RFC 9421 · AP2 · Stripe ACP
             </span>
           </div>
@@ -638,20 +644,20 @@
           <div class="card">
             <div class="flow-grid">
               <div class="flow-box">
-                <div class="step">1. Your Rules</div>
-                <h3>Approved List</h3>
-                <p>€180 cap · €150 ask-first · allowed categories &amp; trusted auto-pay stores.</p>
+                <div class="step">1. Your Agentic App</div>
+                <h3>Any AI Agent</h3>
+                <p>Browser agents, shopping assistants, procurement copilots, or vertical SaaS AI.</p>
               </div>
               <div class="arrow">→</div>
               <div class="flow-box">
-                <div class="step">2. AI Agent</div>
-                <h3>Signed Checkout</h3>
-                <p>Ed25519 RFC 9421 request signature + scoped Stripe ACP SPT token.</p>
+                <div class="step">2. Scoped Delegation</div>
+                <h3>SRHP/1.0 + Approved List</h3>
+                <p>Ed25519 co-signed caps, allowed categories, trusted stores &amp; Stripe ACP SPT.</p>
               </div>
               <div class="arrow">→</div>
               <div class="flow-box core">
-                <div class="step">3. Signet Core</div>
-                <h3>5-Layer Firewall</h3>
+                <div class="step">3. Signet Firewall</div>
+                <h3>5-Layer Threat Core</h3>
                 <p>De-obfuscation · AP2 cart hash · Merchant Intel · Isolated Gemini Flash-Lite.</p>
               </div>
               <div class="arrow">→</div>
@@ -661,11 +667,11 @@
                   <span class="mono">€0</span>
                 </div>
                 <div class="pill amber">
-                  <span>Over €150 → Stripe Pauses</span>
+                  <span>Borderline → Stripe Pauses</span>
                   <span class="mono">Passkey</span>
                 </div>
                 <div class="pill green">
-                  <span>Safe / Approved Store → Pays</span>
+                  <span>Verified / Auto-Pay → Pays</span>
                   <span class="mono">Instant</span>
                 </div>
               </div>
@@ -684,44 +690,45 @@
         </div>
       </section>
 
-      <!-- 3 Core Capabilities + 5-Layer Defense -->
-      <section id="defense" style="padding-top: 16px">
+      <!-- Why Every Agentic Company Needs Signet + 5-Layer Defense -->
+      <section id="every-stack" style="padding-top: 16px">
         <div class="container">
           <div class="section-head">
             <div>
-              <h2>Built for All 3 Agentic Commerce Challenges</h2>
+              <h2>Why Every Agentic Company Embeds Signet</h2>
               <p>
-                Real cryptographic attestation, deterministic guardrails, and sub-second semantic
-                defense — working together without slowing down legitimate shoppers.
+                Whether you build consumer browser agents, enterprise procurement copilots, or
+                autonomous billing workflows, Signet is the missing security primitive for AI spend.
               </p>
             </div>
           </div>
 
           <div class="grid-3">
             <div class="feature-card">
-              <span class="feature-tag">Control &amp; Delegation</span>
-              <h3>Interactive Approved List &amp; SRHP/1.0</h3>
+              <span class="feature-tag">Shopping &amp; Browser Agents</span>
+              <h3>Stop Hidden Webpage Hijacks</h3>
               <p>
-                Human and AI co-sign spending limits, allowed categories, and trusted auto-pay
-                stores before minting a scoped Stripe Shared Payment Token locked by amount and TTL.
+                Even an authenticated agent can be tricked by invisible HTML comments, Unicode tag
+                smuggling, Base64 payloads, or lookalike stores. Signet intercepts and cancels
+                fraudulent intents before funds move.
               </p>
             </div>
             <div class="feature-card">
-              <span class="feature-tag">Zero False Declines</span>
-              <h3>Stripe Manual Capture + Passkey Push</h3>
+              <span class="feature-tag">Enterprise Copilots</span>
+              <h3>Zero False Declines via Passkey Holds</h3>
               <p>
-                Clean borderline orders (e.g. €168 above a €150 comfort limit) pause in Stripe
-                <span class="mono">requires_capture</span> and trigger a 1-tap Passkey rescue
-                instead of killing the sale.
+                Borderline compliant purchases pause cleanly in Stripe
+                <span class="mono">requires_capture</span> and trigger a 1-tap Passkey approval —
+                enforcing finance policy without breaking conversion.
               </p>
             </div>
             <div class="feature-card">
-              <span class="feature-tag">Red-Team Defense</span>
-              <h3>Storefront AI X-Ray &amp; 5-Layer Firewall</h3>
+              <span class="feature-tag">Vertical SaaS &amp; API Agents</span>
+              <h3>Learned Auto-Pay &amp; Dispute Proof</h3>
               <p>
-                Catches invisible HTML comments, Unicode tag smuggling, Base64 payloads, lookalike
-                typosquats, and rogue <span class="mono">x402</span> drains — canceling Stripe as
-                fraudulent and quarantining the token.
+                Co-sign trusted vendor lists (+10% buffer), stop rogue <span class="mono">x402</span>
+                wallet drains, and attach cryptographic <span class="mono">SRHP/1.0</span> + AP2
+                chargeback proof to every Stripe PaymentIntent.
               </p>
             </div>
           </div>
@@ -756,13 +763,13 @@
         </div>
       </section>
 
-      <!-- LinkedIn Ready Visual & Copy -->
+      <!-- LinkedIn Launch Kit -->
       <section id="linkedin-kit">
         <div class="container">
           <div class="section-head">
             <div>
-              <h2>LinkedIn Post Graphic &amp; Copy</h2>
-              <p>Ready to share your build directly on LinkedIn — image + crisp summary included.</p>
+              <h2>Launch Graphic &amp; LinkedIn Copy</h2>
+              <p>Ready to share — sleek Obsidian &amp; Cryptographic Teal visual plus copy-paste caption.</p>
             </div>
           </div>
 
@@ -770,27 +777,30 @@
             <div class="linkedin-preview">
               <img
                 src="./signet-linkedin-post.jpg"
-                alt="Signet LinkedIn Post Graphic — Zero-Trust Payment Firewall for AI Agents on Stripe"
+                alt="Signet Launch Graphic — Trust, sealed before spend. The Payment Control Plane for AI Agents."
               />
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 14px">
               <h3 style="font-size: 18px">Ready-to-Post LinkedIn Caption</h3>
-              <div id="linkedin-copy" class="copy-box">I built Signet — a Zero-Trust Payment Firewall for AI Agents on Stripe — at the Milan Stripe Community Hackathon (Hack the Transaction).
+              <div id="linkedin-copy" class="copy-box">Trust, sealed before spend.
 
-The core problem with agentic commerce: authentication does not equal intent.
-Even when an AI shopping agent holds a real cryptographic key, invisible text hidden inside a webpage (HTML comments, invisible Unicode tags, Base64 payloads, or rogue x402 challenges) can silently hijack it — turning a €149 purchase into an unauthorized €720 payout to an offshore payee.
+Every agentic AI company is racing to let agents shop, book, and pay autonomously — but authentication does not equal intent.
 
-What Signet does before Stripe moves €1:
-1. Mutual Handshake (SRHP/1.0) & Approved List — You set spending caps, allowed categories, and trusted auto-pay stores; human + AI co-sign with Ed25519 before minting a scoped Stripe ACP Shared Payment Token.
-2. 5-Layer Prompt Injection & Merchant Intelligence Firewall — De-obfuscates hidden payloads, checks Google AP2 cart hashes, scores merchant lookalikes, and runs an isolated Gemini Flash-Lite semantic check in under 1 second.
-3. Zero False Declines via Stripe Manual Capture — Scams are canceled as fraudulent and the agent token is quarantined; clean borderline orders pause in Stripe requires_capture for a 1-tap Passkey approval.
-4. Full Provenance — Cloudflare RFC 9421 Ed25519 signatures, live Stripe Radar DSL rules, and downloadable Dispute Evidence bundles.
+Even when an AI agent holds a valid cryptographic key, invisible text hidden inside a webpage (HTML comments, invisible Unicode tags, Base64 payloads, lookalike stores, or rogue x402 challenges) can silently hijack it — turning a routine €149 checkout into an unauthorized €720 payout.
 
-Try the interactive prototype (includes a Storefront AI X-Ray + 5 red-team attack presets):
+That's why I built Signet — the Payment Control Plane for AI Agents on Stripe:
+
+• Scoped Delegation (SRHP/1.0 + Approved List): Humans & agents co-sign spending limits, allowed categories, and trusted auto-pay stores with Ed25519 before minting a scoped Stripe ACP Shared Payment Token.
+• 5-Layer Threat Firewall: De-obfuscates hidden payloads, verifies Google AP2 cart hashes, scores merchant lookalikes, and runs an isolated Gemini Flash-Lite check in under 1 second.
+• Zero False Declines: Scams are canceled as fraudulent and quarantined; clean borderline orders pause in Stripe manual capture for a 1-tap Passkey approval.
+• Full Provenance: Cloudflare RFC 9421 signatures, live Stripe Radar DSL rules, and downloadable Dispute Evidence bundles.
+
+If your AI agent touches a credit card, it needs a Signet.
+Try the interactive prototype (with Storefront AI X-Ray & 5 red-team attacks):
 https://signet-eight-eta.vercel.app
 
-#Stripe #AgenticCommerce #AI #Payments #Security #Gemini #Hackathon</div>
+#AgenticCommerce #AI #Stripe #Payments #Cybersecurity #Fintech #Gemini</div>
               <div style="display: flex; flex-wrap: wrap; gap: 10px">
                 <button id="copy-btn" type="button" class="btn btn-primary">
                   Copy LinkedIn Caption
@@ -807,9 +817,9 @@ https://signet-eight-eta.vercel.app
 
     <footer>
       <div class="container footer-inner">
-        <span><strong>Signet</strong> · Built for Hack the Transaction — Milan Stripe Community</span>
+        <span><strong>Signet</strong> · <em>Trust, sealed before spend.</em> · Payment Control Plane for AI Agents</span>
         <span>
-          <a href="https://signet-eight-eta.vercel.app" target="_blank" rel="noreferrer" style="color: var(--indigo); text-decoration: none; font-weight: 600">
+          <a href="https://signet-eight-eta.vercel.app" target="_blank" rel="noreferrer" style="color: var(--teal); text-decoration: none; font-weight: 600">
             signet-eight-eta.vercel.app
           </a>
         </span>

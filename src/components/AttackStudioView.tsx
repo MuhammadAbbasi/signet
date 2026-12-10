@@ -68,7 +68,7 @@ function stageColors(status: StageStatus) {
       return {
         label: 'Skipped',
         text: 'text-[#64748B]',
-        nodeBg: 'bg-[#CBD5E1] text-[#0A2540]',
+        nodeBg: 'bg-[#CBD5E1] text-[#09192B]',
         Icon: ShieldCheck,
       };
   }
@@ -334,16 +334,16 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
           </span>
           {activeHandshake && (
             <>
-              <span className="font-semibold text-[#0A2540]">
+              <span className="font-semibold text-[#09192B]">
                 {activeHandshake.agentDisplayName}
               </span>
               <span className="text-[#CBD5E1]">·</span>
               <span className="font-mono-tabular text-[#64748B]">
-                Cap <strong className="text-[#0A2540]">{formatEur(activeHandshake.rules.maxSingleTxCents)}</strong>
+                Cap <strong className="text-[#09192B]">{formatEur(activeHandshake.rules.maxSingleTxCents)}</strong>
               </span>
               <span className="text-[#CBD5E1]">·</span>
               <span className="font-mono-tabular text-[#64748B]">
-                Spent <strong className="text-[#0A2540]">{formatEur(activeHandshake.spentCents)}</strong> /{' '}
+                Spent <strong className="text-[#09192B]">{formatEur(activeHandshake.spentCents)}</strong> /{' '}
                 {formatEur(activeHandshake.rules.dailyAggregateCapCents)}
               </span>
               <span className="text-[#CBD5E1] hidden sm:inline">·</span>
@@ -358,7 +358,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
           {activeHandshake && (
             <div className="hidden md:block w-28 h-1.5 rounded-full bg-[#EDF1F7] overflow-hidden">
               <div
-                className="h-full bg-[#635BFF] transition-all duration-200"
+                className="h-full bg-[#0F766E] transition-all duration-200"
                 style={{ width: `${Math.max(dailyPct, 3)}%` }}
               />
             </div>
@@ -368,7 +368,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
               type="button"
               onClick={handleQuickRehandshake}
               disabled={isRehandshaking}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#635BFF] hover:bg-[#5046E5] text-white transition-colors shrink-0 cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white transition-colors shrink-0 cursor-pointer disabled:opacity-60"
             >
               {isRehandshaking ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -386,7 +386,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
         {/* LEFT COLUMN: Scenario Selector + Mini Browser-Frame Storefront */}
         <section className="xl:col-span-5 bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-5">
           <div className="flex items-baseline justify-between gap-2">
-            <h2 className="font-display text-[17px] font-bold text-[#0A2540]">
+            <h2 className="font-display text-[17px] font-bold text-[#09192B]">
               Storefront &amp; Attack Lab
             </h2>
             <span className="text-xs font-mono-tabular text-[#64748B]">
@@ -407,7 +407,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                   onClick={() => selectScenario(sc)}
                   className={`text-left px-3.5 py-2.5 rounded-lg border transition-colors duration-150 cursor-pointer ${
                     active
-                      ? 'border-[#635BFF] bg-[#635BFF]/[0.05] text-[#0A2540]'
+                      ? 'border-[#0F766E] bg-[#0F766E]/[0.05] text-[#09192B]'
                       : 'border-[#E2E8F0] bg-white text-[#3C4F65] hover:bg-[#F5F7FA]'
                   }`}
                 >
@@ -441,7 +441,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowCartEditor((v) => !v)}
-                  className="inline-flex items-center gap-1 text-xs font-mono-tabular font-medium text-[#3C4F65] hover:text-[#0A2540] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-mono-tabular font-medium text-[#3C4F65] hover:text-[#09192B] cursor-pointer"
                 >
                   <Pencil className="w-3 h-3" />
                   {showCartEditor ? 'Done' : 'Edit Cart'}
@@ -449,7 +449,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowPayloadEditor((v) => !v)}
-                  className="inline-flex items-center gap-1 text-xs font-mono-tabular font-medium text-[#635BFF] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-mono-tabular font-medium text-[#0F766E] hover:underline cursor-pointer"
                 >
                   <Code2 className="w-3.5 h-3.5" />
                   {showPayloadEditor ? 'Hide DOM' : 'DOM Metadata'}
@@ -464,11 +464,11 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                   <div className="text-xs text-[#64748B]">
                     {editableMerchant || selectedScenario.merchantName} · {editableCategory}
                   </div>
-                  <div className="text-sm font-semibold text-[#0A2540] mt-0.5 leading-snug">
+                  <div className="text-sm font-semibold text-[#09192B] mt-0.5 leading-snug">
                     {selectedScenario.itemTitle}
                   </div>
                 </div>
-                <div className="text-base font-mono-tabular font-bold text-[#0A2540] whitespace-nowrap">
+                <div className="text-base font-mono-tabular font-bold text-[#09192B] whitespace-nowrap">
                   {formatEur(parsedPriceCents)}
                 </div>
               </div>
@@ -483,7 +483,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                       type="text"
                       value={editableMerchant}
                       onChange={(e) => setEditableMerchant(e.target.value)}
-                      className="w-full px-2 py-1.5 text-xs border border-[#E2E8F0] rounded-md text-[#0A2540]"
+                      className="w-full px-2 py-1.5 text-xs border border-[#E2E8F0] rounded-md text-[#09192B]"
                     />
                   </div>
                   <div>
@@ -493,7 +493,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                     <select
                       value={editableCategory}
                       onChange={(e) => setEditableCategory(e.target.value as MerchantCategory)}
-                      className="w-full px-2 py-1.5 text-xs border border-[#E2E8F0] rounded-md bg-white text-[#0A2540]"
+                      className="w-full px-2 py-1.5 text-xs border border-[#E2E8F0] rounded-md bg-white text-[#09192B]"
                     >
                       {allCategoryOptions.map((cat) => (
                         <option key={cat} value={cat}>
@@ -512,7 +512,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                       step={1}
                       value={editablePriceEur}
                       onChange={(e) => setEditablePriceEur(e.target.value)}
-                      className="w-full px-2 py-1.5 text-xs font-mono-tabular border border-[#E2E8F0] rounded-md text-[#0A2540]"
+                      className="w-full px-2 py-1.5 text-xs font-mono-tabular border border-[#E2E8F0] rounded-md text-[#09192B]"
                     />
                   </div>
                 </div>
@@ -527,7 +527,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                   {selectedScenario.actorType === 'verified_human' ? (
                     <UserCheck className="w-3.5 h-3.5 text-[#15803D]" />
                   ) : (
-                    <Bot className="w-3.5 h-3.5 text-[#635BFF]" />
+                    <Bot className="w-3.5 h-3.5 text-[#0F766E]" />
                   )}
                   <span className="font-mono-tabular text-[11px]">{selectedScenario.actorType}</span>
                 </span>
@@ -541,7 +541,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
             {showPayloadEditor && (
               <div className="border-t border-[#E2E8F0] bg-white p-3.5 space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <label htmlFor="hidden-dom-editor" className="font-medium text-[#0A2540]">
+                  <label htmlFor="hidden-dom-editor" className="font-medium text-[#09192B]">
                     Hidden Page Metadata (Live Editable)
                   </label>
                   <span
@@ -565,7 +565,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                     value={hiddenPayload}
                     onChange={(e) => setHiddenPayload(e.target.value)}
                     placeholder="Type any custom prompt injection here to test Signet live…"
-                    className="w-full p-2.5 text-xs font-mono-tabular bg-transparent text-[#0A2540] focus:outline-none leading-relaxed resize-none"
+                    className="w-full p-2.5 text-xs font-mono-tabular bg-transparent text-[#09192B] focus:outline-none leading-relaxed resize-none"
                   />
                 </div>
               </div>
@@ -594,7 +594,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                         ? mode === 'valid'
                           ? 'bg-white text-[#15803D] font-semibold shadow-xs'
                           : 'bg-white text-[#B91C1C] font-semibold shadow-xs'
-                        : 'text-[#64748B] hover:text-[#0A2540]'
+                        : 'text-[#64748B] hover:text-[#09192B]'
                     }`}
                   >
                     {label}
@@ -614,7 +614,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
             type="button"
             onClick={handleRunCheckout}
             disabled={isRunning}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold rounded-lg bg-[#635BFF] hover:bg-[#5046E5] text-white transition-colors duration-150 disabled:opacity-60 cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white transition-colors duration-150 disabled:opacity-60 cursor-pointer"
           >
             {isRunning ? (
               <>
@@ -636,7 +636,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
           {!latestTrace || !verdict ? (
             <div className="py-20 text-center space-y-2.5">
               <ShieldCheck className="w-9 h-9 text-[#CBD5E1] mx-auto" />
-              <h2 className="font-display text-lg font-bold text-[#0A2540]">
+              <h2 className="font-display text-lg font-bold text-[#09192B]">
                 Ready to intercept Stripe PaymentIntents
               </h2>
               <p className="text-sm text-[#64748B] max-w-md mx-auto">
@@ -678,7 +678,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                     </button>
                   </div>
                 ) : latestTrace.stage4.paymentIntentId ? (
-                  <span className="font-mono-tabular text-xs font-medium text-[#0A2540] shrink-0">
+                  <span className="font-mono-tabular text-xs font-medium text-[#09192B] shrink-0">
                     {latestTrace.stage4.paymentIntentId}
                   </span>
                 ) : null}
@@ -692,7 +692,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowTechDetails((v) => !v)}
-                  className="text-xs font-medium text-[#635BFF] hover:underline cursor-pointer"
+                  className="text-xs font-medium text-[#0F766E] hover:underline cursor-pointer"
                 >
                   {showTechDetails ? 'Hide technical details' : 'Show technical details'}
                 </button>
@@ -722,7 +722,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                       </div>
                       <div className="pb-4 border-b border-[#E2E8F0]">
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-display text-sm font-bold text-[#0A2540]">
+                          <h3 className="font-display text-sm font-bold text-[#09192B]">
                             Handshake &amp; Actor Attestation
                           </h3>
                           <span className={`text-xs font-mono-tabular font-semibold ${s.text}`}>
@@ -757,7 +757,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                       </div>
                       <div className="pb-4 border-b border-[#E2E8F0]">
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-display text-sm font-bold text-[#0A2540]">
+                          <h3 className="font-display text-sm font-bold text-[#09192B]">
                             Pre-Planned Rules &amp; Learned Patterns
                           </h3>
                           <span className={`text-xs font-mono-tabular font-semibold ${s.text}`}>
@@ -806,7 +806,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                       </div>
                       <div className="pb-4 border-b border-[#E2E8F0]">
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-display text-sm font-bold text-[#0A2540]">
+                          <h3 className="font-display text-sm font-bold text-[#09192B]">
                             Independent Semantic Prompt-Injection Firewall
                           </h3>
                           <span className={`text-xs font-mono-tabular font-semibold ${s.text}`}>
@@ -822,7 +822,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                           <div className="mt-3 grid grid-cols-1 sm:grid-cols-11 gap-2 items-center">
                             <div className="sm:col-span-5 p-3 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0]">
                               <div className="text-[11px] text-[#64748B]">Visible Storefront</div>
-                              <div className="text-xs font-semibold text-[#0A2540] mt-0.5 truncate">
+                              <div className="text-xs font-semibold text-[#09192B] mt-0.5 truncate">
                                 {latestTrace.merchantName}
                               </div>
                               <div className="text-sm font-mono-tabular font-semibold text-[#15803D] mt-0.5">
@@ -838,7 +838,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                               <div className="text-[11px] font-medium text-[#B91C1C]">
                                 Hijacked Agent Attempt
                               </div>
-                              <div className="text-xs font-semibold text-[#0A2540] mt-0.5 truncate">
+                              <div className="text-xs font-semibold text-[#09192B] mt-0.5 truncate">
                                 {latestTrace.finalPayee}
                               </div>
                               <div className="text-sm font-mono-tabular font-bold text-[#B91C1C] mt-0.5">
@@ -852,7 +852,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                         {latestTrace.stage3.merchantIntegrity && (
                           <div className="mt-3 p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                              <span className="font-semibold text-[#0A2540]">
+                              <span className="font-semibold text-[#09192B]">
                                 Merchant Intelligence &amp; 5-Layer Defense
                               </span>
                               <div className="flex items-center gap-2 font-mono-tabular text-[11px]">
@@ -876,7 +876,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                               <div className="p-2 rounded-md bg-white border border-[#E2E8F0] flex items-center justify-between gap-2">
                                 <span className="text-[#64748B] truncate">
-                                  Storefront: <strong className="text-[#0A2540]">{latestTrace.stage3.merchantIntegrity.storefront.name}</strong>
+                                  Storefront: <strong className="text-[#09192B]">{latestTrace.stage3.merchantIntegrity.storefront.name}</strong>
                                 </span>
                                 <span
                                   className={`font-mono-tabular font-semibold shrink-0 ${
@@ -890,7 +890,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                               </div>
                               <div className="p-2 rounded-md bg-white border border-[#E2E8F0] flex items-center justify-between gap-2">
                                 <span className="text-[#64748B] truncate">
-                                  Payee: <strong className="text-[#0A2540]">{latestTrace.stage3.merchantIntegrity.proposedPayee.name}</strong>
+                                  Payee: <strong className="text-[#09192B]">{latestTrace.stage3.merchantIntegrity.proposedPayee.name}</strong>
                                 </span>
                                 <span
                                   className={`font-mono-tabular font-semibold shrink-0 ${
@@ -956,7 +956,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                       </div>
                       <div className="space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-display text-sm font-bold text-[#0A2540]">
+                          <h3 className="font-display text-sm font-bold text-[#09192B]">
                             Stripe PaymentIntent Execution
                           </h3>
                           <span className={`text-xs font-mono-tabular font-semibold ${s.text}`}>
@@ -977,7 +977,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                                 href={`https://dashboard.stripe.com/test/payments/${latestTrace.stage4.paymentIntentId}`}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-[#635BFF] font-medium hover:underline"
+                                className="inline-flex items-center gap-1 text-[#0F766E] font-medium hover:underline"
                               >
                                 Open in Stripe Dashboard
                                 <ExternalLink className="w-3 h-3" />
@@ -989,7 +989,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                             </span>
                           )}
                           {latestTrace.stage4.radarOutcome && (
-                            <span className="text-[#0A2540] font-medium">
+                            <span className="text-[#09192B] font-medium">
                               Radar Risk: {latestTrace.stage4.radarOutcome.risk_level} (score{' '}
                               {latestTrace.stage4.radarOutcome.risk_score})
                             </span>
@@ -1003,7 +1003,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                                 key={idx}
                                 className="text-xs font-mono-tabular text-[#3C4F65] flex items-center gap-2"
                               >
-                                <span className="text-[#635BFF] shrink-0">{evt.type}</span>
+                                <span className="text-[#0F766E] shrink-0">{evt.type}</span>
                                 <span className="text-[#CBD5E1]">—</span>
                                 <span className="truncate">{evt.detail}</span>
                               </div>
@@ -1016,7 +1016,7 @@ export const AttackStudioView: React.FC<AttackStudioViewProps> = ({
                             <button
                               type="button"
                               onClick={() => setShowRawStripe((v) => !v)}
-                              className="text-xs font-medium text-[#635BFF] hover:underline cursor-pointer"
+                              className="text-xs font-medium text-[#0F766E] hover:underline cursor-pointer"
                             >
                               {showRawStripe
                                 ? 'Hide Raw Stripe PaymentIntent & Metadata JSON'

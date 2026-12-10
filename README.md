@@ -1,10 +1,12 @@
 <div align="center">
 
+<img src="./docs/signet-logo.svg" alt="Signet Logo" width="68" height="68" />
+
 # Signet
 
-### Zero-Trust Payment Firewall for Agentic Commerce on Stripe
+### **Trust, sealed before spend.**
 
-**Let AI agents shop and pay for you — without ever risking a stolen card, a hidden webpage scam, or a false decline.**
+**The Payment Control Plane every agentic company embeds before its AI touches money — built natively on Stripe.**
 
 <br />
 
@@ -12,9 +14,9 @@
 
 <br />
 
-<a href="https://signet-eight-eta.vercel.app"><img src="https://img.shields.io/badge/Live%20Demo-signet--eight--eta.vercel.app-635BFF?style=flat" height="18" alt="Live Demo" /></a>
-<img src="https://img.shields.io/badge/Hack%20the%20Transaction-Milan%20Stripe%202026-0A2540?style=flat" height="18" alt="Hackathon" />
-<a href="#stripe-native-capabilities"><img src="https://img.shields.io/badge/Stripe-ACP%20SPT%20%C2%B7%20Manual%20Capture%20%C2%B7%20Radar-00A3C4?style=flat" height="18" alt="Stripe Native" /></a>
+<a href="https://signet-eight-eta.vercel.app"><img src="https://img.shields.io/badge/Live%20Prototype-signet--eight--eta.vercel.app-0F766E?style=flat" height="18" alt="Live Prototype" /></a>
+<img src="https://img.shields.io/badge/Signet-Payment%20Control%20Plane-09192B?style=flat" height="18" alt="Payment Control Plane" />
+<a href="#stripe-native-capabilities"><img src="https://img.shields.io/badge/Stripe-ACP%20SPT%20%C2%B7%20Manual%20Capture%20%C2%B7%20Radar-0D9488?style=flat" height="18" alt="Stripe Native" /></a>
 
 </div>
 

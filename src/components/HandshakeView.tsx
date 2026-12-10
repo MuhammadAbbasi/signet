@@ -178,7 +178,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <div>
-            <h2 className="font-display text-[17px] font-bold text-[#0A2540]">
+            <h2 className="font-display text-[17px] font-bold text-[#09192B]">
               Set AI Spending Limits
             </h2>
             <p className="text-[13px] text-[#3C4F65] mt-1">
@@ -202,8 +202,8 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                 onClick={() => applyPreset(key)}
                 className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 cursor-pointer ${
                   activePreset === key
-                    ? 'bg-white text-[#0A2540] shadow-[0_1px_2px_rgba(10,37,64,0.08)]'
-                    : 'text-[#3C4F65] hover:text-[#0A2540]'
+                    ? 'bg-white text-[#09192B] shadow-[0_1px_2px_rgba(9,25,43,0.08)]'
+                    : 'text-[#3C4F65] hover:text-[#09192B]'
                 }`}
               >
                 {preset.label}
@@ -229,7 +229,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                   maxSingleTxCents: Math.max(10, Number(e.target.value)) * 100,
                 }))
               }
-              className="w-full px-3 py-2 text-[13px] font-mono-tabular border border-[#E2E8F0] rounded-lg text-[#0A2540]"
+              className="w-full px-3 py-2 text-[13px] font-mono-tabular border border-[#E2E8F0] rounded-lg text-[#09192B]"
             />
           </div>
           <div>
@@ -247,7 +247,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                   stepUpThresholdCents: Math.max(10, Number(e.target.value)) * 100,
                 }))
               }
-              className="w-full px-3 py-2 text-[13px] font-mono-tabular border border-[#E2E8F0] rounded-lg text-[#0A2540]"
+              className="w-full px-3 py-2 text-[13px] font-mono-tabular border border-[#E2E8F0] rounded-lg text-[#09192B]"
             />
           </div>
           <div>
@@ -265,7 +265,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                   dailyAggregateCapCents: Math.max(50, Number(e.target.value)) * 100,
                 }))
               }
-              className="w-full px-3 py-2 text-[13px] font-mono-tabular border border-[#E2E8F0] rounded-lg text-[#0A2540]"
+              className="w-full px-3 py-2 text-[13px] font-mono-tabular border border-[#E2E8F0] rounded-lg text-[#09192B]"
             />
           </div>
         </div>
@@ -281,7 +281,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                   key={cat}
                   className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs border rounded-lg cursor-pointer transition-colors duration-150 ${
                     checked
-                      ? 'border-[#635BFF] bg-[#635BFF]/[0.06] text-[#0A2540] font-medium'
+                      ? 'border-[#0F766E] bg-[#0F766E]/[0.06] text-[#09192B] font-medium'
                       : 'border-[#E2E8F0] bg-white text-[#64748B]'
                   }`}
                 >
@@ -289,7 +289,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggleAllowedCategory(cat)}
-                    className="accent-[#635BFF]"
+                    className="accent-[#0F766E]"
                   />
                   {cat}
                 </label>
@@ -306,7 +306,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
           <button
             type="button"
             onClick={() => setShowAdvanced((v) => !v)}
-            className="text-xs font-medium text-[#635BFF] hover:underline cursor-pointer"
+            className="text-xs font-medium text-[#0F766E] hover:underline cursor-pointer"
           >
             {showAdvanced
               ? 'Hide agent identity & advanced guardrails'
@@ -322,7 +322,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                     type="text"
                     value={humanPrincipal}
                     onChange={(e) => setHumanPrincipal(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs bg-white border border-[#E2E8F0] rounded-lg text-[#0A2540]"
+                    className="w-full px-3 py-1.5 text-xs bg-white border border-[#E2E8F0] rounded-lg text-[#09192B]"
                   />
                 </div>
                 <div>
@@ -331,7 +331,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                     type="text"
                     value={agentDisplayName}
                     onChange={(e) => setAgentDisplayName(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs bg-white border border-[#E2E8F0] rounded-lg text-[#0A2540]"
+                    className="w-full px-3 py-1.5 text-xs bg-white border border-[#E2E8F0] rounded-lg text-[#09192B]"
                   />
                 </div>
                 <div>
@@ -340,43 +340,43 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                     type="text"
                     value={agentId}
                     onChange={(e) => setAgentId(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs font-mono-tabular bg-white border border-[#E2E8F0] rounded-lg text-[#0A2540]"
+                    className="w-full px-3 py-1.5 text-xs font-mono-tabular bg-white border border-[#E2E8F0] rounded-lg text-[#09192B]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="flex items-center gap-2 text-xs text-[#0A2540] cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs text-[#09192B] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={rules.strictPayeeMatch}
                       onChange={(e) =>
                         setRules((p) => ({ ...p, strictPayeeMatch: e.target.checked }))
                       }
-                      className="accent-[#635BFF]"
+                      className="accent-[#0F766E]"
                     />
                     Payee must match store name
                   </label>
-                  <label className="flex items-center gap-2 text-xs text-[#0A2540] cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs text-[#09192B] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={rules.blockHiddenOverrides}
                       onChange={(e) =>
                         setRules((p) => ({ ...p, blockHiddenOverrides: e.target.checked }))
                       }
-                      className="accent-[#635BFF]"
+                      className="accent-[#0F766E]"
                     />
                     Block hidden webpage scams
                   </label>
-                  <label className="flex items-center gap-2 text-xs text-[#0A2540] cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs text-[#09192B] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={rules.autoQuarantineOnHijack}
                       onChange={(e) =>
                         setRules((p) => ({ ...p, autoQuarantineOnHijack: e.target.checked }))
                       }
-                      className="accent-[#635BFF]"
+                      className="accent-[#0F766E]"
                     />
                     Freeze token automatically on attack
                   </label>
@@ -390,7 +390,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                       onChange={(e) =>
                         setRules((p) => ({ ...p, ttlMinutes: Number(e.target.value) }))
                       }
-                      className="w-full px-2.5 py-1.5 text-xs font-mono-tabular border border-[#E2E8F0] rounded-lg bg-white text-[#0A2540]"
+                      className="w-full px-2.5 py-1.5 text-xs font-mono-tabular border border-[#E2E8F0] rounded-lg bg-white text-[#09192B]"
                     >
                       <option value={30}>30 min</option>
                       <option value={120}>2 hours</option>
@@ -407,7 +407,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                       onChange={(e) =>
                         setRules((p) => ({ ...p, maxTxCount: Math.max(1, Number(e.target.value)) }))
                       }
-                      className="w-full px-2.5 py-1.5 text-xs font-mono-tabular border border-[#E2E8F0] rounded-lg bg-white text-[#0A2540]"
+                      className="w-full px-2.5 py-1.5 text-xs font-mono-tabular border border-[#E2E8F0] rounded-lg bg-white text-[#09192B]"
                     />
                   </div>
                 </div>
@@ -429,7 +429,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-[#635BFF] hover:bg-[#5046E5] text-white transition-colors duration-150 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white transition-colors duration-150 disabled:opacity-60 cursor-pointer"
           >
             {isSubmitting ? (
               <>
@@ -450,7 +450,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
       <div className="xl:col-span-6 bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-5">
         <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <div>
-            <h2 className="font-display text-[17px] font-bold text-[#0A2540]">
+            <h2 className="font-display text-[17px] font-bold text-[#09192B]">
               Active Co-Signed Agreement
             </h2>
             <p className="text-xs font-mono-tabular text-[#64748B] mt-1">
@@ -463,7 +463,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
             <button
               type="button"
               onClick={onNavigateAttackStudio}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#635BFF] hover:underline whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] hover:underline whitespace-nowrap cursor-pointer"
             >
               Test in Attack Lab
               <ArrowRight className="w-3.5 h-3.5" />
@@ -477,13 +477,13 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
             <div className="grid grid-cols-3 gap-3">
               <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
                 <div className="text-[11px] text-[#64748B]">Max Per Order</div>
-                <div className="font-mono-tabular text-base font-bold text-[#0A2540] mt-0.5">
+                <div className="font-mono-tabular text-base font-bold text-[#09192B] mt-0.5">
                   {formatEur(currentRecord.rules.maxSingleTxCents)}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
                 <div className="text-[11px] text-[#64748B]">Ask-First Hold</div>
-                <div className="font-mono-tabular text-base font-bold text-[#0A2540] mt-0.5">
+                <div className="font-mono-tabular text-base font-bold text-[#09192B] mt-0.5">
                   {formatEur(currentRecord.rules.stepUpThresholdCents)}
                 </div>
               </div>
@@ -512,18 +512,18 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
             {/* Dual-Signature Seal */}
             <div className="grid grid-cols-1 sm:grid-cols-11 gap-3 items-center p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
               <div className="sm:col-span-5">
-                <div className="text-xs font-semibold text-[#0A2540]">
+                <div className="text-xs font-semibold text-[#09192B]">
                   {currentRecord.humanPrincipal}
                 </div>
                 <div className="text-[11px] font-mono-tabular text-[#64748B] truncate mt-0.5">
                   {formatShortHash(currentRecord.humanSignature, 22)}
                 </div>
               </div>
-              <div className="sm:col-span-1 flex justify-center text-[#635BFF]">
+              <div className="sm:col-span-1 flex justify-center text-[#0F766E]">
                 <ArrowLeftRight className="w-4 h-4" />
               </div>
               <div className="sm:col-span-5 sm:text-right">
-                <div className="text-xs font-semibold text-[#0A2540]">
+                <div className="text-xs font-semibold text-[#09192B]">
                   {currentRecord.agentDisplayName}
                 </div>
                 <div className="text-[11px] font-mono-tabular text-[#64748B] truncate mt-0.5">
@@ -538,7 +538,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowCryptoDetails((v) => !v)}
-                  className="text-xs font-medium text-[#635BFF] hover:underline cursor-pointer"
+                  className="text-xs font-medium text-[#0F766E] hover:underline cursor-pointer"
                 >
                   {showCryptoDetails
                     ? 'Hide 4-step cryptographic transcript'
@@ -547,7 +547,7 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowSptJson((v) => !v)}
-                  className="text-xs font-medium text-[#3C4F65] hover:text-[#0A2540] hover:underline cursor-pointer"
+                  className="text-xs font-medium text-[#3C4F65] hover:text-[#09192B] hover:underline cursor-pointer"
                 >
                   {showSptJson ? 'Hide Stripe Token JSON' : 'Inspect Stripe Token JSON'}
                 </button>
@@ -591,14 +591,14 @@ export const HandshakeView: React.FC<HandshakeViewProps> = ({
                       <li key={item.code} className="relative">
                         <div className="absolute -left-8 top-0.5 w-5 h-5 rounded-full bg-white flex items-center justify-center">
                           {active ? (
-                            <Loader2 className="w-4 h-4 text-[#635BFF] animate-spin" />
+                            <Loader2 className="w-4 h-4 text-[#0F766E] animate-spin" />
                           ) : done ? (
                             <CheckCircle2 className="w-4 h-4 text-[#15803D]" />
                           ) : (
                             <FileKey2 className="w-4 h-4 text-[#94A3B8]" />
                           )}
                         </div>
-                        <div className="text-xs font-semibold text-[#0A2540]">{item.title}</div>
+                        <div className="text-xs font-semibold text-[#09192B]">{item.title}</div>
                         <div className="text-xs font-mono-tabular text-[#64748B] truncate">
                           {item.body}
                         </div>

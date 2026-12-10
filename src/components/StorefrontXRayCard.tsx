@@ -178,7 +178,7 @@ export const StorefrontXRayCard: React.FC<StorefrontXRayCardProps> = ({
           {/* Innocent-looking checkout card */}
           <div className="p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-lg bg-[#EEF2FF] border border-[#E0E7FF] flex items-center justify-center text-[#635BFF] shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-[#F0FDFA] border border-[#CCFBF1] flex items-center justify-center text-[#0F766E] shrink-0">
                 <ShoppingCart className="w-4 h-4" />
               </div>
               <div className="min-w-0">
